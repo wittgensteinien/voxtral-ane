@@ -1,0 +1,19 @@
+include README.md LICENSE NOTICE pyproject.toml requirements-lock.txt
+include benchmarks/.gitkeep
+recursive-include runtime *.py
+recursive-include eval *.py
+recursive-include export *.py
+recursive-include tools *.py *.sh
+recursive-include tests *.py
+recursive-include scripts *.py *.sh
+recursive-include licenses *.txt
+recursive-include docs/current *.md
+recursive-include docs/assets *.png
+recursive-include docs/archive *.md
+recursive-include benchmarks/release *.md *.json
+
+prune assets
+prune models
+prune env
+prune external
+global-exclude *.py[cod] *.log *.sock *.npy *.wav *.safetensors *.mlirb main.hash

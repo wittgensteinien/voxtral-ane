@@ -1,0 +1,57 @@
+# Environnements Python et builds
+env/
+.venv/
+venv/
+*.egg-info/
+build/
+dist/
+
+# Poids, assets et checkouts externes locaux
+/assets/
+models/
+external/
+*.aimodel
+*.mlirb
+*.mlmodelc
+*.mlpackage
+*.litertlm
+*.safetensors
+*.gguf
+main.hash
+
+# Audio, features et sorties volumineuses
+*.wav
+*.mp3
+*.flac
+*.npy
+benchmarks/*.json
+benchmarks/**/*.json
+!benchmarks/.gitkeep
+!benchmarks/release/**/*.json
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Caches et système
+.cache/
+.DS_Store
+
+# Runtime local
+*.sock
+*.tmp
+
+# Internal release preparation (never publish)
+docs/internal/
+
+# Secrets et credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*credentials*

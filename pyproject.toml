@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools==82.0.1", "wheel==0.46.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "voxtral-ane"
+version = "0.1.0"
+description = "Export and runtime for Voxtral Mini 4B Realtime on the Apple Neural Engine"
+readme = "README.md"
+requires-python = ">=3.11,<3.15"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "licenses/*"]
+classifiers = [
+  "Development Status :: 3 - Alpha",
+  "Environment :: MacOS X",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: MacOS :: MacOS X",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+  "coreai-core==1.0.0b3",
+  "coreai-torch==0.4.3",
+  "coreai-opt==0.5.0",
+  "coreai-models @ git+https://github.com/apple/coreai-models.git@4854e6536ce29da9e4c6637b1b07d5c5d84294c0#subdirectory=python",
+  "torch==2.9.0",
+  "transformers==5.12.1",
+  "mistral-common==1.13.1",
+  "huggingface-hub==1.27.0",
+  "numpy==2.3.5",
+  "soundfile==0.14.0",
+  "safetensors==0.7.0",
+  "ninja==1.13.2",
+]
+
+[project.optional-dependencies]
+eval = [
+  "accelerate==1.13.0",
+  "datasets==4.8.5",
+]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["runtime*", "eval*", "export*", "tools*"]
+exclude = ["tests*", "external*", "models*", "assets*", "env*", "benchmarks*", "docs*"]
+
+[tool.setuptools.package-data]
+tools = ["*.sh"]

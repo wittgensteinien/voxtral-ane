@@ -1,0 +1,33 @@
+voxtral-ane — notices et attributions
+========================================
+
+Projet
+------
+Le code original de voxtral-ane est distribué sous Apache License 2.0 ;
+voir LICENSE. Ce projet est une expérience de recherche indépendante et n'est
+ni édité ni approuvé par Apple ou Mistral AI.
+
+Modèle source
+-------------
+Voxtral Mini 4B Realtime 2602 est fourni par Mistral AI sous Apache License 2.0.
+Dépôt source : https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602
+Révision validée : 8160ae27f7475eb76809dc4ac296817a05fc60e8
+Les poids du modèle ne sont pas relicenciés par ce projet et ne sont pas inclus
+dans le dépôt GitHub.
+
+Apple Core AI
+-------------
+Certaines recettes et primitives d'export sont adaptées ou utilisées depuis
+apple/coreai-models, coreai-core, coreai-torch et coreai-opt.
+Copyright 2026 Apple Inc. Ces composants sont sous BSD 3-Clause ; leur licence
+est conservée dans licenses/Apple-BSD-3-Clause.txt. Le code Apple n'est pas
+relicencié sous Apache 2.0 par ce projet.
+Commit coreai-models validé :
+4854e6536ce29da9e4c6637b1b07d5c5d84294c0
+
+kmeans1d
+--------
+coreai-opt contient du code adapté de kmeans1d :
+https://github.com/dstein64/kmeans1d
+MIT License, Copyright (c) 2019 Daniel Steinberg.
+Voir licenses/kmeans1d-MIT.txt et licenses/coreai-opt-NOTICE.txt.

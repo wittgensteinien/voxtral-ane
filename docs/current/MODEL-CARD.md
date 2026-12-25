@@ -1,0 +1,203 @@
+---
+license: apache-2.0
+library_name: coreai
+pipeline_tag: automatic-speech-recognition
+base_model: mistralai/Voxtral-Mini-4B-Realtime-2602
+tags:
+  - audio
+  - automatic-speech-recognition
+  - apple-neural-engine
+  - coreai
+  - palettization
+---
+
+# Voxtral-Mini-4B-Realtime-2602-ANE-pal4
+
+Run Mistral's **Voxtral Mini 4B Realtime** offline on the **Apple Neural Engine**, with ANE encoders, a 4-bit palettized decoder, and an FP16 ANE `lm_head`.
+
+**Up to 4.56× faster transcription and up to 93.13% lower estimated system energy per run** than the official Hugging Face PyTorch MPS FP16 pipeline on an M1 Pro, across three benchmark clips.
+
+4-bit palettized decoder · Offline inference · Apple Core AI · Apache-2.0
+
+**[Code and usage](https://github.com/wittgensteinien/voxtral-ane)** · **[Source model](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602)** · **[Benchmark report](https://github.com/wittgensteinien/voxtral-ane/blob/v0.1.0/benchmarks/release/gpu-vs-ane-v5/summary.md)**
+
+> **Research preview v0.1.0.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed. This independent community project is not affiliated with, endorsed by, or sponsored by Mistral AI or Apple.
+
+![Median hot wall time comparing HF MPS FP16 with ANE greedy and ANE spec32](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4/resolve/v0.1.0/assets/benchmark-wall-time.png)
+
+## Model provenance
+
+- Source model: [`mistralai/Voxtral-Mini-4B-Realtime-2602`](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602)
+- Frozen source revision: `8160ae27f7475eb76809dc4ac296817a05fc60e8`
+- Source model license: **Apache-2.0**, attribution **Mistral AI**
+- Code: [`wittgensteinien/voxtral-ane`](https://github.com/wittgensteinien/voxtral-ane), **Apache-2.0**
+- Apple components retain **BSD-3-Clause**; adapted kmeans1d code retains **MIT**
+
+The Voxtral name is used only to identify the source model. Trademarks and distinctive signs remain the property of their respective owners.
+
+## Repository contents
+
+| Path | Role |
+|---|---|
+| `pal4/chunk0/decoder.aimodel` | Decoder layers 0–12, 4-bit LUT group32 palettized weights |
+| `pal4/chunk1/decoder.aimodel` | Decoder layers 13–25, 4-bit LUT group32 palettized weights |
+| `lmhead/lmhead.aimodel` | FP16 language head on ANE |
+| `encoder1600/encoder.aimodel` | FP16 audio encoder for short clips and VAD slices |
+| `encoder3000/encoder.aimodel` | FP16 audio encoder for longer direct mode |
+| `tekken.json` | Mistral tokenizer |
+| `config.json` | Source model configuration |
+| `processor_config.json` | Audio/text processor configuration |
+| `generation_config.json` | Generation configuration |
+| `manifest.json` | Size and SHA256 of every manifested file, versions, and provenance |
+| `manifest.sha256` | Manifest digest to pin during download |
+| `assets/benchmark-wall-time.png` | Chart generated from the validated `/5` results |
+
+Each `.aimodel` is a **directory** containing `metadata.json`, `main.mlirb`, and `main.hash`. The machine-dependent compiled cache is not published. The manifest covers 19 model/configuration files in five complete `.aimodel` bundles; this Model Card and the chart are documentation artifacts outside that manifest.
+
+## Integrity and provenance
+
+SHA256 of this release's `manifest.json`:
+
+```text
+30e382f1b60981a1b0b1ce80da78c046418c6cf4fcb22c0bcf170c652a702763
+```
+
+The loader downloads the manifest first, verifies its pinned SHA256, then downloads only declared files and checks every size and SHA256. It rejects incomplete bundles, undeclared files inside an `.aimodel`, and any manifest change between the two download phases.
+
+Benchmark metadata copied from the validated `/5` summary:
+
+- Schema: `bench-gpu-vs-ane/5`
+- Campaign timestamp: `2026-12-25T17:34:27+00:00`
+- Benchmark source-tree SHA256: `bbea7615761899d835d982819588560780885b55b804e5317a4f45b61cf0c34e`
+- `summary.json` SHA256: `1a20f1ad8602c679c2e9e64ab62999d201251c9d9d2f7660c6460dae71674d78`
+- `release_metrics_complete=true`
+- `powermetrics_validated=true`
+
+The benchmark artifacts retain their own source-tree hash. Later packaging and documentation changes are not presented as a new performance measurement.
+
+## Validated environment
+
+- MacBook Pro **M1 Pro, 32 GB**, macOS **27.2.1**
+- Python **3.11.14**
+- `coreai-core==1.0.0b3`, `coreai-torch==0.4.3`, `coreai-opt==0.5.0`
+- Apple `coreai-models` `python/` subproject at `4854e6536ce29da9e4c6637b1b07d5c5d84294c0`
+- `torch==2.9.0`, `transformers==5.12.1`, `mistral-common==1.13.1`
+- `huggingface-hub==1.27.0`, `numpy==2.3.5`, `soundfile==0.14.0`
+- `ninja==1.13.2` on `PATH` for relevant exports/JIT steps
+
+Expect about **6.6 GiB** of model bundles, plus space for the virtual environment, Core AI compilation cache, and temporary MPSGraph files. First ANE compilation can take several minutes.
+
+## Quick start
+
+From a fresh clone of the code repository:
+
+```bash
+git clone https://github.com/wittgensteinien/voxtral-ane.git
+cd voxtral-ane
+uv venv --python 3.11 .venv
+uv pip install --python .venv/bin/python -r requirements-lock.txt
+uv pip install --python .venv/bin/python --no-deps -e .
+export USE_OS_COREAI=1
+export VOXTRAL_PYTHON="$PWD/.venv/bin/python"
+
+export SNAPSHOT="$("$VOXTRAL_PYTHON" -c 'from runtime.hf_assets import download_and_verify; print(download_and_verify("wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4", revision="v0.1.0", manifest_sha256="30e382f1b60981a1b0b1ce80da78c046418c6cf4fcb22c0bcf170c652a702763").root)')"
+```
+
+Put your own **16 kHz WAV** at `./audio.wav`, then transcribe a short clip:
+
+```bash
+"$VOXTRAL_PYTHON" runtime/transcribe_ane.py \
+  --wav "$PWD/audio.wav" \
+  --model-dir "$SNAPSHOT" \
+  --encoder "$SNAPSHOT/encoder1600/encoder.aimodel" \
+  --chunks "$SNAPSHOT/pal4/chunk0/decoder.aimodel" \
+           "$SNAPSHOT/pal4/chunk1/decoder.aimodel" \
+  --lm-head "$SNAPSHOT/lmhead/lmhead.aimodel" \
+  --t-mel 1600 --spec-draft 32 --max-new 1024 --fallback auto \
+  --output-dir "$PWD/transcription-out"
+
+cat "$PWD/transcription-out/text.txt"
+```
+
+Stereo input is downmixed; a sampling rate other than 16 kHz is rejected. `encoder1600` covers short clips and VAD slices up to about 10.5 seconds. For direct inference up to about 25 seconds, substitute `encoder3000/encoder.aimodel` and `--t-mel 3000`. `--spec-draft -1` selects greedy decoding; `--spec-draft 32` is the release configuration.
+
+There is no installed `voxtral-ane` console command in v0.1.0; the Python script above is the supported entry point.
+
+## Long audio with VAD
+
+The VAD evaluator accepts an audio manifest. With `$SNAPSHOT` set as above:
+
+```bash
+"$VOXTRAL_PYTHON" eval/vad_chunk_validate.py \
+  --manifest /path/to/audio-manifest.json \
+  --names en_long_58 \
+  --model-dir "$SNAPSHOT" \
+  --encoder "$SNAPSHOT/encoder1600/encoder.aimodel" \
+  --chunks "$SNAPSHOT/pal4/chunk0/decoder.aimodel" \
+           "$SNAPSHOT/pal4/chunk1/decoder.aimodel" \
+  --lm-head "$SNAPSHOT/lmhead/lmhead.aimodel" \
+  --output-dir ./vad-out
+```
+
+Validated slicing parameters: 8.5 s target, 10.5 s maximum, 3 s minimum, 0.5 s overlap, relative −80 dB threshold, 250 ms minimum silence, 80 ms maximum gap, and 40 ms margin. Forced cuts are disabled by default.
+
+## `/5` benchmark results
+
+Protocol: official Mistral PyTorch **MPS FP16, non-quantized, greedy** baseline versus Core AI/ANE with a 4-bit group32 LUT decoder, FP16 encoders and `lm_head`. One warmup was ignored, followed by the median of three hot runs in the same process. Nine children ran strictly sequentially with no resumed runs. `preconditions_compliant=true`, `warnings=[]`, and `release_metrics_reasons=[]`.
+
+| Case | HF MPS FP16 | ANE pal4 greedy | ANE pal4 spec32 | Greedy vs HF | Spec32 vs HF | Spec32 vs greedy |
+|---|---:|---:|---:|---:|---:|---:|
+| `fr_10` | 22.868 s | 10.100 s | **6.514 s** | 2.26× | **3.51×** | 1.55× |
+| `fr_long_24` | 56.585 s | 21.850 s | **12.413 s** | 2.59× | **4.56×** | 1.76× |
+| `en_long_58` | 149.882 s | 65.522 s | **39.043 s** | 2.29× | **3.84×** | 1.68× |
+
+Spec32 RTF: **0.610 / 0.501 / 0.672**. This is **offline** transcription, not real-time streaming. `en_long_58` also compares single-pass HF with an ANE VAD/chunking/fusion pipeline.
+
+WER against ground truth was identical between HF and both ANE decoding modes on these three cases: **0% / 4.48% / 0.68%**. `fr_long_24` has different ANE and HF text, with **4.35% WER ANE vs HF**. On `en_long_58`, normalized WER vs HF is zero, but VAD token IDs are not directly comparable with single-pass HF IDs.
+
+Historical evaluation on 40 FLEURS clips before the release refactoring gave mean WER **13.8% for ANE pal4+spec32 versus 13.7% for HF MPS** (medians 7.9% and 9.7%). These historical figures do not establish general quality equivalence and are not mixed into the `/5` table.
+
+Reports: [`summary.md`](https://github.com/wittgensteinien/voxtral-ane/blob/v0.1.0/benchmarks/release/gpu-vs-ane-v5/summary.md) and [`powermetrics-release.md`](https://github.com/wittgensteinien/voxtral-ane/blob/v0.1.0/benchmarks/release/gpu-vs-ane-v5/powermetrics-release.md).
+
+### What the speedup does and does not attribute
+
+This comparison measures **complete pipelines**: hardware, runtime, decoder palettization, and decoding strategy all differ. It does not isolate the ANE at equal precision and runtime. The greedy column separates the ANE pal4 pipeline without speculative decoding; the spec32-versus-greedy column shows the additional speculative-decoding contribution (**1.55× / 1.76× / 1.68×**).
+
+## Validated power and energy over absolute windows
+
+The `/5` campaign records `parsed=true`, `alignment_valid=true`, and nine validated children. Independent revalidation from raw captures and receipt sidecars returned `release_power_metrics_validated=true`.
+
+| Case | Power: spec32 vs HF | Energy/run: spec32 vs HF | Energy/run: spec32 vs greedy |
+|---|---:|---:|---:|
+| `fr_10` | **−68.31%** | **−91.23%** | −49.45% |
+| `fr_long_24` | **−67.89%** | **−93.13%** | −47.66% |
+| `en_long_58` | **−71.57%** | **−92.25%** | −46.84% |
+
+Mean combined power for spec32: **2.107 / 2.329 / 1.967 W**, versus **6.648 / 7.252 / 6.921 W** for HF. Estimated system energy per spec32 run: **13.34 / 28.91 / 77.31 J**, versus **152.11 / 420.79 / 997.84 J** for HF.
+
+Mean `ANE Power` for spec32: **1.887 / 2.094 / 1.760 W**, versus nearly zero for HF. GPU active residency for spec32: **0.18 / 0.07 / 0.03%**, versus **64.39 / 58.87 / 55.69%** for HF. These signals strongly support execution being moved toward the ANE, but do not prove exclusive ANE execution.
+
+Method: absolute `time.time()` run boundaries, sub-second receipt timestamps for every powermetrics header, JSONL sidecars matched to raw output by index/timestamp/`elapsed`, then overlap-weighted means. Hot coverage was **100%** for all nine children. Tolerances: receipt jitter ≤ **0.5 s**, header residual ≤ **1.5 s**, run skew ≤ **0.05 s**, coverage ≥ **95%**, Combined residual ≤ **5 mW**. Observed maxima: jitter **0.499 s**, header residual **1.395 s**.
+
+**Limits:** powermetrics values are estimates; validation covers format and alignment, not metrological certification. Energy is combined system energy during hot windows, including CPU and background activity—not model-only energy or battery consumption.
+
+## Software validation
+
+- Development suite: **191/191 tests passing**.
+- Coverage includes pure logic, fake runners, wrappers, manifest generation, mocked HF downloads, benchmark protocols, and real process-group/SIGINT powermetrics capture tests.
+- Two corpus-dependent tests skip cleanly when optional local corpora are absent. Fake-runner tests are not a substitute for real ANE inference.
+
+## Intended use and limitations
+
+- Intended for local ASR research and experimentation, not uncritically for production or safety-critical use.
+- No incremental microphone streaming, `launchd` service, or polished end-user CLI.
+- Release protocol uses `ctx=512` and `max_new=1024`.
+- Never run concurrent ANE loads or benchmarks.
+- `NDArray` states and wrappers are recreated for every request.
+- Temporary MPSGraph files can remain after process exit; use `tools/clean_ane_temps.sh` between campaigns.
+- Max RSS is not an exhaustive measure of unified ANE memory.
+- Same-machine functional validation is not independent validation on another Mac.
+
+## License and attribution
+
+The source model is **Voxtral Mini 4B Realtime by Mistral AI**, under **Apache-2.0**. Original project code is **Apache-2.0**; see `LICENSE` and `NOTICE` in the code repository. Apple BSD-3-Clause and kmeans1d MIT licenses are preserved in `licenses/`. This independent community project is not endorsed or sponsored by Mistral AI or Apple.

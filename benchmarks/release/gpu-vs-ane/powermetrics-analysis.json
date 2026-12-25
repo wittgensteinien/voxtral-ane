@@ -1,0 +1,5175 @@
+{
+  "schema": "powermetrics-analysis/1",
+  "status": "exploratory_estimated_alignment_not_release_grade",
+  "release_power_metrics_validated": false,
+  "archive": "~/.local/share/voxtral-ane-bench-archive/2026-12-25T16-02-35Z",
+  "campaign_generated_at_utc": "2026-12-25T16:02:35+00:00",
+  "benchmark_source_tree_sha256": "acf3e69ec0a735f376a39aba5e08435399a120924dc3be5ed1cc8e6277b847ef",
+  "archive_manifest_sha256": "59bf5cb144aa1f4eb809f55e3b05ff479c36774310744504a6cb0353b293897c",
+  "timing_metadata_sha256": "a801d72521db1c3bdabeea5233148863d5f4a47369421c5381cc09ccd0c6e02d",
+  "analysis_code_sha256": "1b5edc5dbe9fcf81595aa66f6da6d0dcb4d3aa2f71285791651a50303a196871",
+  "alignment_shift_seconds": 0.0,
+  "sensitivity_shift_seconds": 0.75,
+  "startup_grace_seconds": 1.5,
+  "warning": "Les fenêtres utilisent un alignement estimé. Les moyennes full_capture mélangent chargement, warmup et runs chauds. Aucune valeur ici ne prouve une exécution exclusive ANE ni une consommation de release validée.",
+  "children": [
+    {
+      "config": "ane-pal4-greedy",
+      "case": "en_long_58",
+      "audio_seconds": 58.07,
+      "wall_median_seconds": 65.78572112500001,
+      "rtf_median": 1.132869315050801,
+      "generated_tokens_median": 810,
+      "quality_median": {
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "wer_vs_hf": 0.0,
+        "cer_vs_hf": 0.0,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": 1.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 195.81919956207275,
+        "combined_power_mean_w": 2.315292993675056,
+        "cpu_power_mean_w": 0.3026782154154442,
+        "processor_gpu_power_mean_w": 0.01843622736562348,
+        "ane_power_mean_w": 1.9941620874357335,
+        "gpu_usage_power_mean_w": 0.01845022236209048,
+        "gpu_active_residency_mean_percent": 2.816764205978655,
+        "hot_all_energy_j": 453.37882077312463,
+        "energy_per_hot_run_j": 151.12627359104155,
+        "energy_per_hot_run_per_audio_second_j": 2.6024844772006466,
+        "energy_per_hot_run_per_1k_tokens_j": 186.5756464086933
+      },
+      "raw_file": "logs/ane-pal4-greedy__en_long_58.powermetrics.raw",
+      "result_file": "results/ane-pal4-greedy/en_long_58.json",
+      "raw_sha256": "4fc3005d1ddcf015c10fe9925bb2d4118741efbb2f2dea20db55737ef5b76609",
+      "format": {
+        "sample_count": 1257,
+        "section_counts": {
+          "Processor usage": 1257,
+          "GPU usage": 1257
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20663,
+        "max_elapsed_seconds": 0.23274,
+        "raw_sha256": "4fc3005d1ddcf015c10fe9925bb2d4118741efbb2f2dea20db55737ef5b76609"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798215697.297355,
+        "capture_start_estimate_utc": "2026-12-25T16:21:37.297355+00:00",
+        "header_residual_max_seconds": 0.5828649997711182,
+        "header_residual_median_seconds": 0.25032496452331543,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 266.0015800000001,
+        "parent_start_estimate_unix": 1798215698.797355,
+        "parent_start_estimate_utc": "2026-12-25T16:21:38.797355+00:00",
+        "raw_birthtime_unix": 1798215697.2527692,
+        "raw_start_crosscheck_unix": 1798215698.7527692,
+        "crosscheck_delta_seconds": 0.0445857048034668,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 266.0015800000001,
+        "duration_seconds": 266.0015800000001,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 342.6871448282377,
+            "min": 18.0,
+            "max": 17003.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "processor_gpu_power_mw": {
+            "mean": 17.313874564203655,
+            "min": 0.0,
+            "max": 1199.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "ane_power_mw": {
+            "mean": 1958.1149440916863,
+            "min": 0.0,
+            "max": 3675.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "combined_power_mw": {
+            "mean": 2318.133580184,
+            "min": 40.0,
+            "max": 19459.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "gpu_usage_power_mw": {
+            "mean": 17.3246567182044,
+            "min": 0.0,
+            "max": 1120.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 2.776558782470394,
+            "min": 0.0,
+            "max": 63.54,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 97.22344121752967,
+            "min": 36.46,
+            "max": 100.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          },
+          "combined_residual_mw": {
+            "mean": 0.017616699870729922,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 1257,
+            "coverage_seconds": 266.0015800000001
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798215698.797355,
+          "end_unix": 1798215703.0256066,
+          "duration_seconds": 4.228251695632935,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3366.0288758009565,
+              "min": 66.0,
+              "max": 4373.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "processor_gpu_power_mw": {
+              "mean": 11.709695463206247,
+              "min": 0.0,
+              "max": 34.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "ane_power_mw": {
+              "mean": 315.2043432339758,
+              "min": 0.0,
+              "max": 3611.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "combined_power_mw": {
+              "mean": 3692.896879276428,
+              "min": 2219.0,
+              "max": 4373.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "gpu_usage_power_mw": {
+              "mean": 11.709695463206247,
+              "min": 0.0,
+              "max": 34.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.1859077148347468,
+              "min": 0.0,
+              "max": 5.46,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.81409228516526,
+              "min": 94.54,
+              "max": 100.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            },
+            "combined_residual_mw": {
+              "mean": -0.04603522171072289,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.228251695632935
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798215703.0256066,
+          "end_unix": 1798215766.9619527,
+          "duration_seconds": 63.93634605407715,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 226.73772512676285,
+              "min": 18.0,
+              "max": 1034.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "processor_gpu_power_mw": {
+              "mean": 14.34199846580026,
+              "min": 0.0,
+              "max": 124.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "ane_power_mw": {
+              "mean": 2018.1584820008222,
+              "min": 105.0,
+              "max": 3654.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "combined_power_mw": {
+              "mean": 2259.264119720979,
+              "min": 124.0,
+              "max": 4165.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "gpu_usage_power_mw": {
+              "mean": 14.343994296988052,
+              "min": 0.0,
+              "max": 119.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.716436532740508,
+              "min": 0.0,
+              "max": 43.59,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.28356346725946,
+              "min": 56.41,
+              "max": 100.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            },
+            "combined_residual_mw": {
+              "mean": 0.025914127593641954,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.93634605407715
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798215766.9619527,
+          "end_unix": 1798215962.7811522,
+          "duration_seconds": 195.81919956207275,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 302.6782154154442,
+              "min": 18.0,
+              "max": 17003.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "processor_gpu_power_mw": {
+              "mean": 18.43622736562348,
+              "min": 0.0,
+              "max": 1199.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "ane_power_mw": {
+              "mean": 1994.1620874357336,
+              "min": 0.0,
+              "max": 3675.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "combined_power_mw": {
+              "mean": 2315.292993675056,
+              "min": 125.0,
+              "max": 19459.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "gpu_usage_power_mw": {
+              "mean": 18.450222362090482,
+              "min": 0.0,
+              "max": 1120.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.816764205978655,
+              "min": 0.0,
+              "max": 63.54,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.18323579402123,
+              "min": 36.46,
+              "max": 100.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            },
+            "combined_residual_mw": {
+              "mean": 0.01646345825490338,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 926,
+              "coverage_seconds": 195.81919956207275
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798215766.9619527,
+          "end_unix": 1798215832.7476737,
+          "duration_seconds": 65.78572106361389,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 216.21053622579382,
+              "min": 22.0,
+              "max": 1082.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "processor_gpu_power_mw": {
+              "mean": 14.453861994894249,
+              "min": 0.0,
+              "max": 120.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "ane_power_mw": {
+              "mean": 1964.7491015258902,
+              "min": 105.0,
+              "max": 3661.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "combined_power_mw": {
+              "mean": 2195.4614084899126,
+              "min": 132.0,
+              "max": 3742.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "gpu_usage_power_mw": {
+              "mean": 14.452941300097393,
+              "min": 0.0,
+              "max": 125.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 3.0000366459310657,
+              "min": 0.0,
+              "max": 43.59,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 96.99996335406888,
+              "min": 56.41,
+              "max": 100.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            },
+            "combined_residual_mw": {
+              "mean": 0.04790874333446892,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 311,
+              "coverage_seconds": 65.78572106361389
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798215832.7476737,
+          "end_unix": 1798215899.2341151,
+          "duration_seconds": 66.48644137382507,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 215.3429215567668,
+              "min": 22.0,
+              "max": 1107.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "processor_gpu_power_mw": {
+              "mean": 16.788381219632928,
+              "min": 0.0,
+              "max": 365.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "ane_power_mw": {
+              "mean": 1962.6929885016818,
+              "min": 105.0,
+              "max": 3675.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "combined_power_mw": {
+              "mean": 2194.8622906032515,
+              "min": 129.0,
+              "max": 3797.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "gpu_usage_power_mw": {
+              "mean": 16.843501410382878,
+              "min": 0.0,
+              "max": 351.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.533288056181669,
+              "min": 0.0,
+              "max": 41.09,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.46671194381835,
+              "min": 58.91,
+              "max": 100.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            },
+            "combined_residual_mw": {
+              "mean": 0.037999325170097846,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 314,
+              "coverage_seconds": 66.48644137382507
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798215899.2341151,
+          "end_unix": 1798215962.7811522,
+          "duration_seconds": 63.54703712463379,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 483.567081982807,
+              "min": 18.0,
+              "max": 17003.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "processor_gpu_power_mw": {
+              "mean": 24.2829547732597,
+              "min": 0.0,
+              "max": 1199.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "ane_power_mw": {
+              "mean": 2057.535976609833,
+              "min": 0.0,
+              "max": 3654.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "combined_power_mw": {
+              "mean": 2565.347391739712,
+              "min": 125.0,
+              "max": 19459.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "gpu_usage_power_mw": {
+              "mean": 24.26936345897099,
+              "min": 0.0,
+              "max": 1120.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.9236238033455577,
+              "min": 0.0,
+              "max": 63.54,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.07637619665448,
+              "min": 36.46,
+              "max": 100.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            },
+            "combined_residual_mw": {
+              "mean": -0.03862162618792015,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 303,
+              "coverage_seconds": 63.54703712463379
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 292.0901042002785,
+            "max_mean": 310.17161657514464
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 18.376296618655047,
+            "max_mean": 18.52245796285343
+          },
+          "ane_power_mw": {
+            "min_mean": 1994.1620874357336,
+            "max_mean": 1994.8356875801333
+          },
+          "combined_power_mw": {
+            "min_mean": 2305.049639451485,
+            "max_mean": 2323.400077172064
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 18.394970346251505,
+            "max_mean": 18.54665573340974
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 2.7643027827876967,
+            "max_mean": 2.844887779817099
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 97.15511222018279,
+            "max_mean": 97.23569721721219
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.01646345825490338,
+            "max_mean": 0.018209650760865684
+          }
+        }
+      }
+    },
+    {
+      "config": "ane-pal4-greedy",
+      "case": "fr_10",
+      "audio_seconds": 10.67,
+      "wall_median_seconds": 10.159326624999949,
+      "rtf_median": 0.9521393275538846,
+      "generated_tokens_median": 144,
+      "quality_median": {
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "wer_vs_hf": 0.0,
+        "cer_vs_hf": 0.0,
+        "exact_truth_rate": 1.0,
+        "exact_vs_hf_rate": 1.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 31.041009187698364,
+        "combined_power_mean_w": 3.1992359740141105,
+        "cpu_power_mean_w": 1.035133533681893,
+        "processor_gpu_power_mean_w": 0.009561767909685985,
+        "ane_power_mean_w": 2.1545807390749485,
+        "gpu_usage_power_mean_w": 0.00959599024017963,
+        "gpu_active_residency_mean_percent": 1.7483721934661764,
+        "hot_all_energy_j": 99.30751326298714,
+        "energy_per_hot_run_j": 33.102504420995714,
+        "energy_per_hot_run_per_audio_second_j": 3.1023902925019415,
+        "energy_per_hot_run_per_1k_tokens_j": 229.87850292358132
+      },
+      "raw_file": "logs/ane-pal4-greedy__fr_10.powermetrics.raw",
+      "result_file": "results/ane-pal4-greedy/fr_10.json",
+      "raw_sha256": "55d9e48ac520089868996d4bb25351f8d0067ea2c28ba9cde7ec91021ff81cfb",
+      "format": {
+        "sample_count": 236,
+        "section_counts": {
+          "Processor usage": 236,
+          "GPU usage": 236
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20631,
+        "max_elapsed_seconds": 0.22735,
+        "raw_sha256": "55d9e48ac520089868996d4bb25351f8d0067ea2c28ba9cde7ec91021ff81cfb"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798215552.2564437,
+        "capture_start_estimate_utc": "2026-12-25T16:19:12.256444+00:00",
+        "header_residual_max_seconds": 0.5591938495635986,
+        "header_residual_median_seconds": 0.23829495906829834,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 49.647590000000044,
+        "parent_start_estimate_unix": 1798215553.7564437,
+        "parent_start_estimate_utc": "2026-12-25T16:19:13.756444+00:00",
+        "raw_birthtime_unix": 1798214367.0174487,
+        "raw_start_crosscheck_unix": 1798214368.5174487,
+        "crosscheck_delta_seconds": 1185.2389950752258,
+        "raw_birthtime_plausible": false,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [
+        "birthtime du brut réutilisé/incohérent : recoupement brut indisponible ; alignement fondé sur le JSON atomique et les résidus des samples"
+      ],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 49.647590000000044,
+        "duration_seconds": 49.647590000000044,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 1369.109149306139,
+            "min": 18.0,
+            "max": 5616.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "processor_gpu_power_mw": {
+            "mean": 10.80804184050019,
+            "min": 0.0,
+            "max": 86.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "ane_power_mw": {
+            "mean": 1797.3371746745408,
+            "min": 0.0,
+            "max": 3641.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "combined_power_mw": {
+            "mean": 3177.2292981391433,
+            "min": 27.0,
+            "max": 6466.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "gpu_usage_power_mw": {
+            "mean": 10.829438649489308,
+            "min": 0.0,
+            "max": 86.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 1.8888615801894895,
+            "min": 0.0,
+            "max": 7.33,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 98.11113841981052,
+            "min": 92.67,
+            "max": 100.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          },
+          "combined_residual_mw": {
+            "mean": -0.02506768203652997,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 236,
+            "coverage_seconds": 49.647590000000044
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798215553.7564437,
+          "end_unix": 1798215561.1034396,
+          "duration_seconds": 7.346995830535889,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3294.4597899228356,
+              "min": 126.0,
+              "max": 4369.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "processor_gpu_power_mw": {
+              "mean": 14.892901450288027,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "ane_power_mw": {
+              "mean": 165.7376894718099,
+              "min": 0.0,
+              "max": 3315.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "combined_power_mw": {
+              "mean": 3475.141379084977,
+              "min": 954.0,
+              "max": 4379.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "gpu_usage_power_mw": {
+              "mean": 14.892901450288027,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.2851585846281295,
+              "min": 0.0,
+              "max": 6.79,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.7148414153719,
+              "min": 93.21,
+              "max": 100.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            },
+            "combined_residual_mw": {
+              "mean": 0.05099824004347937,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 37,
+              "coverage_seconds": 7.346995830535889
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798215561.1034396,
+          "end_unix": 1798215570.7696066,
+          "duration_seconds": 9.66616702079773,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 977.0142232995353,
+              "min": 137.0,
+              "max": 3973.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "processor_gpu_power_mw": {
+              "mean": 10.922885427645022,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "ane_power_mw": {
+              "mean": 2186.53635871071,
+              "min": 150.0,
+              "max": 2805.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "combined_power_mw": {
+              "mean": 3174.4346180163043,
+              "min": 314.0,
+              "max": 6466.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "gpu_usage_power_mw": {
+              "mean": 10.922885427645022,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.929240992053764,
+              "min": 0.0,
+              "max": 4.9,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.07075900794625,
+              "min": 95.1,
+              "max": 100.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            },
+            "combined_residual_mw": {
+              "mean": -0.03884942158595045,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 47,
+              "coverage_seconds": 9.66616702079773
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798215570.7696066,
+          "end_unix": 1798215601.8106158,
+          "duration_seconds": 31.041009187698364,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1035.133533681893,
+              "min": 18.0,
+              "max": 5616.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "processor_gpu_power_mw": {
+              "mean": 9.561767909685985,
+              "min": 0.0,
+              "max": 86.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "ane_power_mw": {
+              "mean": 2154.5807390749487,
+              "min": 0.0,
+              "max": 3641.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "combined_power_mw": {
+              "mean": 3199.2359740141105,
+              "min": 168.0,
+              "max": 5616.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "gpu_usage_power_mw": {
+              "mean": 9.59599024017963,
+              "min": 0.0,
+              "max": 86.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.7483721934661764,
+              "min": 0.0,
+              "max": 5.84,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.25162780653382,
+              "min": 94.16,
+              "max": 100.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            },
+            "combined_residual_mw": {
+              "mean": -0.04006665241680643,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 148,
+              "coverage_seconds": 31.041009187698364
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798215570.7696066,
+          "end_unix": 1798215580.3202343,
+          "duration_seconds": 9.550627708435059,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1822.0063652078939,
+              "min": 571.0,
+              "max": 2686.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "processor_gpu_power_mw": {
+              "mean": 7.742212862293787,
+              "min": 0.0,
+              "max": 41.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "ane_power_mw": {
+              "mean": 2328.568127637972,
+              "min": 150.0,
+              "max": 3641.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "combined_power_mw": {
+              "mean": 4158.253722330659,
+              "min": 725.0,
+              "max": 5090.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "gpu_usage_power_mw": {
+              "mean": 7.742212862293787,
+              "min": 0.0,
+              "max": 41.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.592581280663482,
+              "min": 0.0,
+              "max": 5.03,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.40741871933653,
+              "min": 94.97,
+              "max": 100.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            },
+            "combined_residual_mw": {
+              "mean": -0.06298337750069674,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 46,
+              "coverage_seconds": 9.550627708435059
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798215580.3202343,
+          "end_unix": 1798215590.4795609,
+          "duration_seconds": 10.159326553344727,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 753.9878681018539,
+              "min": 18.0,
+              "max": 2816.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "processor_gpu_power_mw": {
+              "mean": 7.001091470939261,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "ane_power_mw": {
+              "mean": 2191.913688043905,
+              "min": 149.0,
+              "max": 3560.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "combined_power_mw": {
+              "mean": 2952.7735154502666,
+              "min": 168.0,
+              "max": 5282.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "gpu_usage_power_mw": {
+              "mean": 7.10375084977451,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.5000669413918901,
+              "min": 0.0,
+              "max": 4.6,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.49993305860811,
+              "min": 95.4,
+              "max": 100.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            },
+            "combined_residual_mw": {
+              "mean": -0.12913216643170555,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 50,
+              "coverage_seconds": 10.159326553344727
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798215590.4795609,
+          "end_unix": 1798215601.8106158,
+          "duration_seconds": 11.331054925918579,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 623.9733308092353,
+              "min": 22.0,
+              "max": 5616.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "processor_gpu_power_mw": {
+              "mean": 13.391300223758044,
+              "min": 0.0,
+              "max": 86.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "ane_power_mw": {
+              "mean": 1974.4592581319205,
+              "min": 0.0,
+              "max": 3628.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "combined_power_mw": {
+              "mean": 2611.882993751048,
+              "min": 181.0,
+              "max": 5616.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "gpu_usage_power_mw": {
+              "mean": 13.393007524804007,
+              "min": 0.0,
+              "max": 86.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.1023123319166106,
+              "min": 0.0,
+              "max": 5.84,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.89768766808338,
+              "min": 94.16,
+              "max": 100.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            },
+            "combined_residual_mw": {
+              "mean": 0.059104586134096304,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 54,
+              "coverage_seconds": 11.331054925918579
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 971.66730198339,
+            "max_mean": 1050.1683504977545
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 9.41875434571859,
+            "max_mean": 9.561767909685985
+          },
+          "ane_power_mw": {
+            "min_mean": 2140.5097523158934,
+            "max_mean": 2156.945123449764
+          },
+          "combined_power_mw": {
+            "min_mean": 3138.1139294145264,
+            "max_mean": 3200.067961883444
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 9.45371619222005,
+            "max_mean": 9.59599024017963
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 1.7437331690039586,
+            "max_mean": 1.7483721934661764
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 98.25162780653382,
+            "max_mean": 98.25626683099603
+          },
+          "combined_residual_mw": {
+            "min_mean": -0.05381368650046846,
+            "max_mean": -0.02889527592278322
+          }
+        }
+      }
+    },
+    {
+      "config": "ane-pal4-greedy",
+      "case": "fr_long_24",
+      "audio_seconds": 24.76,
+      "wall_median_seconds": 21.996651250000014,
+      "rtf_median": 0.8883946385298874,
+      "generated_tokens_median": 320,
+      "quality_median": {
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.02040816326530612,
+        "wer_vs_hf": 0.043478260869565216,
+        "cer_vs_hf": 0.027210884353741496,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": 0.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 67.36149883270264,
+        "combined_power_mean_w": 3.0529057425121633,
+        "cpu_power_mean_w": 0.8177814450579654,
+        "processor_gpu_power_mean_w": 0.011279408822432243,
+        "ane_power_mean_w": 2.223854207309771,
+        "gpu_usage_power_mean_w": 0.011319008647875217,
+        "gpu_active_residency_mean_percent": 2.107476996233707,
+        "hot_all_energy_j": 205.64830661058426,
+        "energy_per_hot_run_j": 68.54943553686142,
+        "energy_per_hot_run_per_audio_second_j": 2.768555554800542,
+        "energy_per_hot_run_per_1k_tokens_j": 214.21698605269194
+      },
+      "raw_file": "logs/ane-pal4-greedy__fr_long_24.powermetrics.raw",
+      "result_file": "results/ane-pal4-greedy/fr_long_24.json",
+      "raw_sha256": "31cc7cc43d0dcbf6cd5b91c4fbc69935602e03843db4c98236b32a2a7bfbfa49",
+      "format": {
+        "sample_count": 448,
+        "section_counts": {
+          "Processor usage": 448,
+          "GPU usage": 448
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20652,
+        "max_elapsed_seconds": 0.22756,
+        "raw_sha256": "31cc7cc43d0dcbf6cd5b91c4fbc69935602e03843db4c98236b32a2a7bfbfa49"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798215602.5050654,
+        "capture_start_estimate_utc": "2026-12-25T16:20:02.505065+00:00",
+        "header_residual_max_seconds": 0.5486555099487305,
+        "header_residual_median_seconds": 0.2507145404815674,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 94.05616,
+        "parent_start_estimate_unix": 1798215604.0050654,
+        "parent_start_estimate_utc": "2026-12-25T16:20:04.005065+00:00",
+        "raw_birthtime_unix": 1798215602.4807632,
+        "raw_start_crosscheck_unix": 1798215603.9807632,
+        "crosscheck_delta_seconds": 0.024302244186401367,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 94.05616,
+        "duration_seconds": 94.05616,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 809.5552133959102,
+            "min": 22.0,
+            "max": 6930.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "processor_gpu_power_mw": {
+            "mean": 11.251403629491152,
+            "min": 0.0,
+            "max": 58.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "ane_power_mw": {
+            "mean": 2117.1432894985296,
+            "min": 0.0,
+            "max": 2640.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "combined_power_mw": {
+            "mean": 2937.9656914549782,
+            "min": 80.0,
+            "max": 9151.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "gpu_usage_power_mw": {
+            "mean": 11.290783719003624,
+            "min": 0.0,
+            "max": 58.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 2.052608007811505,
+            "min": 0.0,
+            "max": 6.17,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 97.9473919921886,
+            "min": 93.83,
+            "max": 100.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          },
+          "combined_residual_mw": {
+            "mean": 0.015784931045451932,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 448,
+            "coverage_seconds": 94.05616
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798215604.0050654,
+          "end_unix": 1798215608.257911,
+          "duration_seconds": 4.252845525741577,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3087.621340375935,
+              "min": 60.0,
+              "max": 4277.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "processor_gpu_power_mw": {
+              "mean": 11.356792432129946,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "ane_power_mw": {
+              "mean": 198.74149991195628,
+              "min": 0.0,
+              "max": 2475.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "combined_power_mw": {
+              "mean": 3297.717702204995,
+              "min": 1083.0,
+              "max": 4291.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "gpu_usage_power_mw": {
+              "mean": 11.356792432129946,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.9240599522573698,
+              "min": 0.0,
+              "max": 5.32,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.07594004774265,
+              "min": 94.68,
+              "max": 100.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            },
+            "combined_residual_mw": {
+              "mean": -0.0019305150258213952,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.252845525741577
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798215608.257911,
+          "end_unix": 1798215629.1033366,
+          "duration_seconds": 20.845425605773926,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 278.5238170551001,
+              "min": 36.0,
+              "max": 2411.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "processor_gpu_power_mw": {
+              "mean": 10.835970668971603,
+              "min": 0.0,
+              "max": 58.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "ane_power_mw": {
+              "mean": 2325.833952907796,
+              "min": 116.0,
+              "max": 2568.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "combined_power_mw": {
+              "mean": 2615.2747799628446,
+              "min": 170.0,
+              "max": 4902.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "gpu_usage_power_mw": {
+              "mean": 10.885690913442133,
+              "min": 0.0,
+              "max": 58.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.872967037648848,
+              "min": 0.0,
+              "max": 6.06,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.12703296235118,
+              "min": 93.94,
+              "max": 100.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            },
+            "combined_residual_mw": {
+              "mean": 0.08103933097669948,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 100,
+              "coverage_seconds": 20.845425605773926
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798215629.1033366,
+          "end_unix": 1798215696.4648354,
+          "duration_seconds": 67.36149883270264,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 817.7814450579654,
+              "min": 22.0,
+              "max": 6930.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "processor_gpu_power_mw": {
+              "mean": 11.279408822432243,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "ane_power_mw": {
+              "mean": 2223.854207309771,
+              "min": 0.0,
+              "max": 2640.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "combined_power_mw": {
+              "mean": 3052.905742512163,
+              "min": 132.0,
+              "max": 9151.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "gpu_usage_power_mw": {
+              "mean": 11.319008647875217,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.107476996233707,
+              "min": 0.0,
+              "max": 6.17,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.89252300376634,
+              "min": 93.83,
+              "max": 100.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            },
+            "combined_residual_mw": {
+              "mean": -0.009318678005190472,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 322,
+              "coverage_seconds": 67.36149883270264
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798215629.1033366,
+          "end_unix": 1798215652.5782943,
+          "duration_seconds": 23.474957704544067,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 381.1743512760962,
+              "min": 22.0,
+              "max": 1380.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "processor_gpu_power_mw": {
+              "mean": 13.667200579672528,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "ane_power_mw": {
+              "mean": 2178.027404982814,
+              "min": 115.0,
+              "max": 2640.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "combined_power_mw": {
+              "mean": 2572.914761390713,
+              "min": 142.0,
+              "max": 3811.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "gpu_usage_power_mw": {
+              "mean": 13.702183955697675,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.475545016256114,
+              "min": 0.0,
+              "max": 6.17,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.52445498374392,
+              "min": 93.83,
+              "max": 100.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            },
+            "combined_residual_mw": {
+              "mean": 0.04580455213032386,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 113,
+              "coverage_seconds": 23.474957704544067
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798215652.5782943,
+          "end_unix": 1798215674.468184,
+          "duration_seconds": 21.88988971710205,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 543.9018935715013,
+              "min": 31.0,
+              "max": 6930.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "processor_gpu_power_mw": {
+              "mean": 9.769925794266799,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "ane_power_mw": {
+              "mean": 2257.401447642646,
+              "min": 110.0,
+              "max": 2566.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "combined_power_mw": {
+              "mean": 2811.0343271114157,
+              "min": 147.0,
+              "max": 9151.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "gpu_usage_power_mw": {
+              "mean": 9.911492489090742,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.936861135301624,
+              "min": 0.0,
+              "max": 5.82,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.06313886469836,
+              "min": 94.18,
+              "max": 100.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            },
+            "combined_residual_mw": {
+              "mean": -0.03893989699829823,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 105,
+              "coverage_seconds": 21.88988971710205
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798215674.468184,
+          "end_unix": 1798215696.4648354,
+          "duration_seconds": 21.99665141105652,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1556.2814073602326,
+              "min": 22.0,
+              "max": 5979.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "processor_gpu_power_mw": {
+              "mean": 10.233299891482439,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "ane_power_mw": {
+              "mean": 2239.3764269776443,
+              "min": 0.0,
+              "max": 2567.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "combined_power_mw": {
+              "mean": 3805.8524651622038,
+              "min": 132.0,
+              "max": 8359.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "gpu_usage_power_mw": {
+              "mean": 10.176354450510388,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.8844603774330946,
+              "min": 0.0,
+              "max": 5.95,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.1155396225669,
+              "min": 94.05,
+              "max": 100.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            },
+            "combined_residual_mw": {
+              "mean": -0.03866906715575351,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 106,
+              "coverage_seconds": 21.99665141105652
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 783.5823364454146,
+            "max_mean": 830.3868928499379
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 11.279408822432243,
+            "max_mean": 11.329862461079061
+          },
+          "ane_power_mw": {
+            "min_mean": 2223.854207309771,
+            "max_mean": 2226.9925488565814
+          },
+          "combined_power_mw": {
+            "min_mean": 3019.59956819307,
+            "max_mean": 3068.6998941843344
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 11.319008647875217,
+            "max_mean": 11.369850289230618
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 2.107476996233707,
+            "max_mean": 2.1185335878008056
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 97.88146641219927,
+            "max_mean": 97.89252300376634
+          },
+          "combined_residual_mw": {
+            "min_mean": -0.009409983263887093,
+            "max_mean": -0.006033565361076974
+          }
+        }
+      }
+    },
+    {
+      "config": "ane-pal4-spec32",
+      "case": "en_long_58",
+      "audio_seconds": 58.07,
+      "wall_median_seconds": 38.34784033400001,
+      "rtf_median": 0.6603726594454971,
+      "generated_tokens_median": 810,
+      "quality_median": {
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "wer_vs_hf": 0.0,
+        "cer_vs_hf": 0.0,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": 1.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 116.62616205215454,
+        "combined_power_mean_w": 2.104606049604332,
+        "cpu_power_mean_w": 0.2774886001688369,
+        "processor_gpu_power_mean_w": 0.02887098561338263,
+        "ane_power_mean_w": 1.798193656982953,
+        "gpu_usage_power_mean_w": 0.028825369447806892,
+        "gpu_active_residency_mean_percent": 3.75993693454448,
+        "hot_all_energy_j": 245.45212619709966,
+        "energy_per_hot_run_j": 81.81737539903322,
+        "energy_per_hot_run_per_audio_second_j": 1.4089439538321546,
+        "energy_per_hot_run_per_1k_tokens_j": 101.00910543090521
+      },
+      "raw_file": "logs/ane-pal4-spec32__en_long_58.powermetrics.raw",
+      "result_file": "results/ane-pal4-spec32/en_long_58.json",
+      "raw_sha256": "8f37922143c5c526faf9b1dd7222c8f6b764e508a38bbe583755b5cad1d6caa0",
+      "format": {
+        "sample_count": 754,
+        "section_counts": {
+          "Processor usage": 754,
+          "GPU usage": 754
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20647,
+        "max_elapsed_seconds": 0.22957,
+        "raw_sha256": "8f37922143c5c526faf9b1dd7222c8f6b764e508a38bbe583755b5cad1d6caa0"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798216049.4836311,
+        "capture_start_estimate_utc": "2026-12-25T16:27:29.483631+00:00",
+        "header_residual_max_seconds": 0.5753011703491211,
+        "header_residual_median_seconds": 0.2529311180114746,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 160.41202999999996,
+        "parent_start_estimate_unix": 1798216050.9836311,
+        "parent_start_estimate_utc": "2026-12-25T16:27:30.983631+00:00",
+        "raw_birthtime_unix": 1798216049.4537036,
+        "raw_start_crosscheck_unix": 1798216050.9537036,
+        "crosscheck_delta_seconds": 0.029927492141723633,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 160.41202999999996,
+        "duration_seconds": 160.41202999999996,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 358.17252721008464,
+            "min": 18.0,
+            "max": 4360.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "processor_gpu_power_mw": {
+            "mean": 25.160922905844405,
+            "min": 0.0,
+            "max": 381.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "ane_power_mw": {
+            "mean": 1742.6892063519197,
+            "min": 0.0,
+            "max": 3677.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "combined_power_mw": {
+            "mean": 2126.0629520117645,
+            "min": 62.0,
+            "max": 5608.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "gpu_usage_power_mw": {
+            "mean": 25.148046003781644,
+            "min": 0.0,
+            "max": 405.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 3.3714598393898525,
+            "min": 0.0,
+            "max": 42.51,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 96.62854016061013,
+            "min": 57.49,
+            "max": 100.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          },
+          "combined_residual_mw": {
+            "mean": 0.04029554391899362,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 754,
+            "coverage_seconds": 160.41202999999996
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798216050.9836311,
+          "end_unix": 1798216055.2636213,
+          "duration_seconds": 4.279990196228027,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3377.6169741604917,
+              "min": 156.0,
+              "max": 4360.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "processor_gpu_power_mw": {
+              "mean": 18.973141584194817,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "ane_power_mw": {
+              "mean": 304.00296497578483,
+              "min": 0.0,
+              "max": 3618.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "combined_power_mw": {
+              "mean": 3700.642421892669,
+              "min": 2386.0,
+              "max": 4389.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "gpu_usage_power_mw": {
+              "mean": 18.973141584194817,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.6281375193715544,
+              "min": 0.0,
+              "max": 6.41,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.37186248062842,
+              "min": 93.59,
+              "max": 100.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            },
+            "combined_residual_mw": {
+              "mean": 0.04934117219765614,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 22,
+              "coverage_seconds": 4.279990196228027
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798216055.2636213,
+          "end_unix": 1798216092.764463,
+          "duration_seconds": 37.50084161758423,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 214.8701184366984,
+              "min": 18.0,
+              "max": 645.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "processor_gpu_power_mw": {
+              "mean": 14.594203239838684,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "ane_power_mw": {
+              "mean": 1827.4459279815308,
+              "min": 107.0,
+              "max": 3641.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "combined_power_mw": {
+              "mean": 2056.913134108458,
+              "min": 134.0,
+              "max": 3756.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "gpu_usage_power_mw": {
+              "mean": 14.68098626530001,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.2615730420885827,
+              "min": 0.0,
+              "max": 6.71,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.7384269579114,
+              "min": 93.29,
+              "max": 100.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            },
+            "combined_residual_mw": {
+              "mean": 0.002884450390435039,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.50084161758423
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798216092.764463,
+          "end_unix": 1798216209.390625,
+          "duration_seconds": 116.62616205215454,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 277.4886001688369,
+              "min": 18.0,
+              "max": 4082.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "processor_gpu_power_mw": {
+              "mean": 28.870985613382633,
+              "min": 0.0,
+              "max": 381.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "ane_power_mw": {
+              "mean": 1798.1936569829531,
+              "min": 0.0,
+              "max": 3677.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "combined_power_mw": {
+              "mean": 2104.6060496043324,
+              "min": 129.0,
+              "max": 5608.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "gpu_usage_power_mw": {
+              "mean": 28.825369447806892,
+              "min": 0.0,
+              "max": 405.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 3.75993693454448,
+              "min": 0.0,
+              "max": 42.51,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 96.24006306545547,
+              "min": 57.49,
+              "max": 100.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            },
+            "combined_residual_mw": {
+              "mean": 0.05280683915988872,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 548,
+              "coverage_seconds": 116.62616205215454
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798216092.764463,
+          "end_unix": 1798216131.1123033,
+          "duration_seconds": 38.347840309143066,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 270.55522353233755,
+              "min": 27.0,
+              "max": 958.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "processor_gpu_power_mw": {
+              "mean": 58.316998088191866,
+              "min": 0.0,
+              "max": 381.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "ane_power_mw": {
+              "mean": 1824.0722246545533,
+              "min": 107.0,
+              "max": 3648.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "combined_power_mw": {
+              "mean": 2153.0764201377124,
+              "min": 138.0,
+              "max": 4379.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "gpu_usage_power_mw": {
+              "mean": 58.15274858945863,
+              "min": 0.0,
+              "max": 405.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 6.851676474750143,
+              "min": 0.0,
+              "max": 42.51,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 93.14832352524981,
+              "min": 57.49,
+              "max": 100.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            },
+            "combined_residual_mw": {
+              "mean": 0.13197386262959107,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 181,
+              "coverage_seconds": 38.347840309143066
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798216131.1123033,
+          "end_unix": 1798216169.3130078,
+          "duration_seconds": 38.20070457458496,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 201.10496093852004,
+              "min": 18.0,
+              "max": 540.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "processor_gpu_power_mw": {
+              "mean": 13.447296810078164,
+              "min": 0.0,
+              "max": 67.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "ane_power_mw": {
+              "mean": 1827.8858101483654,
+              "min": 107.0,
+              "max": 3677.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "combined_power_mw": {
+              "mean": 2042.460003543259,
+              "min": 129.0,
+              "max": 3793.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "gpu_usage_power_mw": {
+              "mean": 13.535769329610776,
+              "min": 0.0,
+              "max": 67.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.1278739930246258,
+              "min": 0.0,
+              "max": 7.43,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.87212600697539,
+              "min": 92.57,
+              "max": 100.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            },
+            "combined_residual_mw": {
+              "mean": 0.0219356462954106,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 180,
+              "coverage_seconds": 38.20070457458496
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798216169.3130078,
+          "end_unix": 1798216209.390625,
+          "duration_seconds": 40.077617168426514,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 356.92917277695216,
+              "min": 22.0,
+              "max": 4082.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "processor_gpu_power_mw": {
+              "mean": 15.397250325420853,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "ane_power_mw": {
+              "mean": 1745.1304136564383,
+              "min": 0.0,
+              "max": 3645.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "combined_power_mw": {
+              "mean": 2117.4633189113642,
+              "min": 129.0,
+              "max": 5608.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "gpu_usage_power_mw": {
+              "mean": 15.337338146962264,
+              "min": 0.0,
+              "max": 62.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.3572692147323124,
+              "min": 0.0,
+              "max": 5.99,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.64273078526763,
+              "min": 94.01,
+              "max": 100.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            },
+            "combined_residual_mw": {
+              "mean": 0.006482152552821808,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 189,
+              "coverage_seconds": 40.077617168426514
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 264.2640168315359,
+            "max_mean": 286.40870667293194
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 28.814572471674897,
+            "max_mean": 28.870985613382633
+          },
+          "ane_power_mw": {
+            "min_mean": 1785.825018736244,
+            "max_mean": 1798.768199834372
+          },
+          "combined_power_mw": {
+            "min_mean": 2091.952706700879,
+            "max_mean": 2104.6060496043324
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 28.803138228549553,
+            "max_mean": 28.854049125263675
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 3.755888278281888,
+            "max_mean": 3.763833560320548
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 96.23616643967941,
+            "max_mean": 96.24411172171806
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.05113144563334405,
+            "max_mean": 0.05474513580757311
+          }
+        }
+      }
+    },
+    {
+      "config": "ane-pal4-spec32",
+      "case": "fr_10",
+      "audio_seconds": 10.67,
+      "wall_median_seconds": 6.500950541999828,
+      "rtf_median": 0.6092737152764599,
+      "generated_tokens_median": 144,
+      "quality_median": {
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "wer_vs_hf": 0.0,
+        "cer_vs_hf": 0.0,
+        "exact_truth_rate": 1.0,
+        "exact_vs_hf_rate": 1.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 19.589730739593506,
+        "combined_power_mean_w": 2.256254367823901,
+        "cpu_power_mean_w": 0.39578698390948214,
+        "processor_gpu_power_mean_w": 0.01799806325751729,
+        "ane_power_mean_w": 1.8423951649605406,
+        "gpu_usage_power_mean_w": 0.018005697150497352,
+        "gpu_active_residency_mean_percent": 2.5686498413697483,
+        "hot_all_energy_j": 44.19941554570198,
+        "energy_per_hot_run_j": 14.733138515233994,
+        "energy_per_hot_run_per_audio_second_j": 1.3808002357295215,
+        "energy_per_hot_run_per_1k_tokens_j": 102.31346191134718
+      },
+      "raw_file": "logs/ane-pal4-spec32__fr_10.powermetrics.raw",
+      "result_file": "results/ane-pal4-spec32/fr_10.json",
+      "raw_sha256": "c2af9f35fbcb2dd6ed1ad43137ab6f476ef202820a46418272d7c1b7ab6939bd",
+      "format": {
+        "sample_count": 142,
+        "section_counts": {
+          "Processor usage": 142,
+          "GPU usage": 142
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20689,
+        "max_elapsed_seconds": 0.22644999999999998,
+        "raw_sha256": "c2af9f35fbcb2dd6ed1ad43137ab6f476ef202820a46418272d7c1b7ab6939bd"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798215963.91488,
+        "capture_start_estimate_utc": "2026-12-25T16:26:03.914880+00:00",
+        "header_residual_max_seconds": 0.5718100070953369,
+        "header_residual_median_seconds": 0.24523496627807617,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 29.98555,
+        "parent_start_estimate_unix": 1798215965.41488,
+        "parent_start_estimate_utc": "2026-12-25T16:26:05.414880+00:00",
+        "raw_birthtime_unix": 1798215963.8913543,
+        "raw_start_crosscheck_unix": 1798215965.3913543,
+        "crosscheck_delta_seconds": 0.023525714874267578,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 29.98555,
+        "duration_seconds": 29.98555,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 862.7566984764325,
+            "min": 22.0,
+            "max": 4284.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "processor_gpu_power_mw": {
+            "mean": 16.450272881437897,
+            "min": 0.0,
+            "max": 72.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "ane_power_mw": {
+            "mean": 1602.3752770917993,
+            "min": 0.0,
+            "max": 3667.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "combined_power_mw": {
+            "mean": 2481.63036729358,
+            "min": 159.0,
+            "max": 6146.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "gpu_usage_power_mw": {
+            "mean": 16.490858763637828,
+            "min": 0.0,
+            "max": 72.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 2.427164781036199,
+            "min": 0.0,
+            "max": 6.54,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 97.57283521896382,
+            "min": 93.46,
+            "max": 100.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          },
+          "combined_residual_mw": {
+            "mean": 0.04811884390981648,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 142,
+            "coverage_seconds": 29.98555
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798215965.41488,
+          "end_unix": 1798215969.2804062,
+          "duration_seconds": 3.8655261993408203,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3322.230632561435,
+              "min": 71.0,
+              "max": 4284.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "processor_gpu_power_mw": {
+              "mean": 9.025442183130872,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "ane_power_mw": {
+              "mean": 333.58230162203716,
+              "min": 0.0,
+              "max": 3598.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "combined_power_mw": {
+              "mean": 3665.0005224757715,
+              "min": 2136.0,
+              "max": 4328.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "gpu_usage_power_mw": {
+              "mean": 9.025442183130872,
+              "min": 0.0,
+              "max": 43.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 1.801239176098081,
+              "min": 0.0,
+              "max": 5.66,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 98.1987608239019,
+              "min": 94.34,
+              "max": 100.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            },
+            "combined_residual_mw": {
+              "mean": 0.16214610916838584,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.8655261993408203
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798215969.2804062,
+          "end_unix": 1798215974.17128,
+          "duration_seconds": 4.890873670578003,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 612.2474228216298,
+              "min": 116.0,
+              "max": 3578.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "processor_gpu_power_mw": {
+              "mean": 16.013266428163934,
+              "min": 0.0,
+              "max": 67.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "ane_power_mw": {
+              "mean": 2180.920813446122,
+              "min": 121.0,
+              "max": 3550.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "combined_power_mw": {
+              "mean": 2809.0942606422573,
+              "min": 692.0,
+              "max": 5637.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "gpu_usage_power_mw": {
+              "mean": 16.01317429511269,
+              "min": 0.0,
+              "max": 67.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.32037001072107,
+              "min": 0.0,
+              "max": 5.05,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.67962998927894,
+              "min": 94.95,
+              "max": 100.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            },
+            "combined_residual_mw": {
+              "mean": -0.08724205365838654,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 24,
+              "coverage_seconds": 4.890873670578003
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798215974.17128,
+          "end_unix": 1798215993.7610106,
+          "duration_seconds": 19.589730739593506,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 395.78698390948216,
+              "min": 22.0,
+              "max": 2542.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "processor_gpu_power_mw": {
+              "mean": 17.99806325751729,
+              "min": 0.0,
+              "max": 72.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "ane_power_mw": {
+              "mean": 1842.3951649605406,
+              "min": 0.0,
+              "max": 3667.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "combined_power_mw": {
+              "mean": 2256.254367823901,
+              "min": 159.0,
+              "max": 6146.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "gpu_usage_power_mw": {
+              "mean": 18.00569715049735,
+              "min": 0.0,
+              "max": 72.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.5686498413697483,
+              "min": 0.0,
+              "max": 6.54,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.4313501586302,
+              "min": 93.46,
+              "max": 100.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            },
+            "combined_residual_mw": {
+              "mean": 0.07415569636062606,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 94,
+              "coverage_seconds": 19.589730739593506
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798215974.17128,
+          "end_unix": 1798215980.6650453,
+          "duration_seconds": 6.493765354156494,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 561.9967973874783,
+              "min": 46.0,
+              "max": 2445.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "processor_gpu_power_mw": {
+              "mean": 17.148260667377322,
+              "min": 0.0,
+              "max": 67.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "ane_power_mw": {
+              "mean": 1855.678915928016,
+              "min": 116.0,
+              "max": 3667.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "combined_power_mw": {
+              "mean": 2434.768749486449,
+              "min": 220.0,
+              "max": 6146.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "gpu_usage_power_mw": {
+              "mean": 17.193624396616553,
+              "min": 0.0,
+              "max": 72.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.597645259032751,
+              "min": 0.0,
+              "max": 6.54,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.40235474096723,
+              "min": 93.46,
+              "max": 100.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            },
+            "combined_residual_mw": {
+              "mean": -0.055224496422600786,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.493765354156494
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798215980.6650453,
+          "end_unix": 1798215987.1659956,
+          "duration_seconds": 6.500950336456299,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 215.87339770378526,
+              "min": 22.0,
+              "max": 351.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "processor_gpu_power_mw": {
+              "mean": 15.82578953973677,
+              "min": 0.0,
+              "max": 72.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "ane_power_mw": {
+              "mean": 1853.2012510231245,
+              "min": 116.0,
+              "max": 3515.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "combined_power_mw": {
+              "mean": 2084.95176312638,
+              "min": 159.0,
+              "max": 3573.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "gpu_usage_power_mw": {
+              "mean": 15.759072976300036,
+              "min": 0.0,
+              "max": 53.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.3766010430498272,
+              "min": 0.0,
+              "max": 6.54,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.6233989569502,
+              "min": 93.46,
+              "max": 100.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            },
+            "combined_residual_mw": {
+              "mean": 0.05132485973318186,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.500950336456299
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798215987.1659956,
+          "end_unix": 1798215993.7610106,
+          "duration_seconds": 6.595015048980713,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 409.4763780688956,
+              "min": 44.0,
+              "max": 2542.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "processor_gpu_power_mw": {
+              "mean": 20.976109862162925,
+              "min": 0.0,
+              "max": 68.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "ane_power_mw": {
+              "mean": 1818.6633933925054,
+              "min": 0.0,
+              "max": 3626.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "combined_power_mw": {
+              "mean": 2249.339936109028,
+              "min": 191.0,
+              "max": 3717.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "gpu_usage_power_mw": {
+              "mean": 21.019883160340775,
+              "min": 0.0,
+              "max": 68.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.7294091805874,
+              "min": 0.0,
+              "max": 5.75,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.27059081941259,
+              "min": 94.25,
+              "max": 100.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            },
+            "combined_residual_mw": {
+              "mean": 0.22405478546389643,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 32,
+              "coverage_seconds": 6.595015048980713
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 383.0292131865951,
+            "max_mean": 410.76679109958917
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 17.98361578971997,
+            "max_mean": 18.49810158270489
+          },
+          "ane_power_mw": {
+            "min_mean": 1842.3951649605406,
+            "max_mean": 1881.5058225919258
+          },
+          "combined_power_mw": {
+            "min_mean": 2256.254367823901,
+            "max_mean": 2282.6110977638464
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 17.991495273655044,
+            "max_mean": 18.50573547568495
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 2.555561652083602,
+            "max_mean": 2.5785274114423453
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 97.42147258855763,
+            "max_mean": 97.44443834791636
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.04887409507708645,
+            "max_mean": 0.09244619560557796
+          }
+        }
+      }
+    },
+    {
+      "config": "ane-pal4-spec32",
+      "case": "fr_long_24",
+      "audio_seconds": 24.76,
+      "wall_median_seconds": 12.386054584000021,
+      "rtf_median": 0.5002445308562206,
+      "generated_tokens_median": 320,
+      "quality_median": {
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.02040816326530612,
+        "wer_vs_hf": 0.043478260869565216,
+        "cer_vs_hf": 0.027210884353741496,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": 0.0,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 37.20022130012512,
+        "combined_power_mean_w": 2.4060645090567343,
+        "cpu_power_mean_w": 0.2936508733050759,
+        "processor_gpu_power_mean_w": 0.014514522838463715,
+        "ane_power_mean_w": 2.0978213633658456,
+        "gpu_usage_power_mean_w": 0.014514892564516692,
+        "gpu_active_residency_mean_percent": 2.2754468302589093,
+        "hot_all_energy_j": 89.50613219928742,
+        "energy_per_hot_run_j": 29.835377399762475,
+        "energy_per_hot_run_per_audio_second_j": 1.2049829321390337,
+        "energy_per_hot_run_per_1k_tokens_j": 93.23555437425773
+      },
+      "raw_file": "logs/ane-pal4-spec32__fr_long_24.powermetrics.raw",
+      "result_file": "results/ane-pal4-spec32/fr_long_24.json",
+      "raw_sha256": "b6acf34222c9f4e8fa06351e48bd2bd37cc92fdf8139f99db425fdf57a366a3f",
+      "format": {
+        "sample_count": 259,
+        "section_counts": {
+          "Processor usage": 259,
+          "GPU usage": 259
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20643999999999998,
+        "max_elapsed_seconds": 0.22696,
+        "raw_sha256": "b6acf34222c9f4e8fa06351e48bd2bd37cc92fdf8139f99db425fdf57a366a3f"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798215994.5299869,
+        "capture_start_estimate_utc": "2026-12-25T16:26:34.529987+00:00",
+        "header_residual_max_seconds": 0.5725569725036621,
+        "header_residual_median_seconds": 0.2478930950164795,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 54.30073999999997,
+        "parent_start_estimate_unix": 1798215996.0299869,
+        "parent_start_estimate_utc": "2026-12-25T16:26:36.029987+00:00",
+        "raw_birthtime_unix": 1798215994.5017812,
+        "raw_start_crosscheck_unix": 1798215996.0017812,
+        "crosscheck_delta_seconds": 0.02820563316345215,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 54.30073999999997,
+        "duration_seconds": 54.30073999999997,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 536.9432059305269,
+            "min": 18.0,
+            "max": 4330.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "processor_gpu_power_mw": {
+            "mean": 15.499986740512199,
+            "min": 0.0,
+            "max": 67.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "ane_power_mw": {
+            "mean": 1915.51410312272,
+            "min": 0.0,
+            "max": 2575.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "combined_power_mw": {
+            "mean": 2468.0217888375014,
+            "min": 31.0,
+            "max": 4334.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "gpu_usage_power_mw": {
+            "mean": 15.461991309879023,
+            "min": 0.0,
+            "max": 67.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 2.356375358788851,
+            "min": 0.0,
+            "max": 8.04,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 97.64362464121112,
+            "min": 91.96,
+            "max": 100.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          },
+          "combined_residual_mw": {
+            "mean": 0.06449304374120869,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 259,
+            "coverage_seconds": 54.30073999999997
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798215996.0299869,
+          "end_unix": 1798215999.974034,
+          "duration_seconds": 3.944047212600708,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3267.9293206790035,
+              "min": 67.0,
+              "max": 4330.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "processor_gpu_power_mw": {
+              "mean": 21.017689370787412,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "ane_power_mw": {
+              "mean": 213.58490510491956,
+              "min": 0.0,
+              "max": 2353.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "combined_power_mw": {
+              "mean": 3502.5381143867144,
+              "min": 2346.0,
+              "max": 4334.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "gpu_usage_power_mw": {
+              "mean": 20.806782673487792,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.6796980655864493,
+              "min": 0.0,
+              "max": 5.41,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.32030193441358,
+              "min": 94.59,
+              "max": 100.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            },
+            "combined_residual_mw": {
+              "mean": 0.00619923200395006,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 20,
+              "coverage_seconds": 3.944047212600708
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798215999.974034,
+          "end_unix": 1798216011.3756955,
+          "duration_seconds": 11.401661396026611,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 282.5485582440931,
+              "min": 44.0,
+              "max": 1189.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "processor_gpu_power_mw": {
+              "mean": 15.138582792191565,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "ane_power_mw": {
+              "mean": 2204.242359243858,
+              "min": 111.0,
+              "max": 2575.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "combined_power_mw": {
+              "mean": 2501.9282907749175,
+              "min": 180.0,
+              "max": 3580.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "gpu_usage_power_mw": {
+              "mean": 15.029378988773251,
+              "min": 0.0,
+              "max": 63.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.3544912085922562,
+              "min": 0.0,
+              "max": 5.23,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.64550879140774,
+              "min": 94.77,
+              "max": 100.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            },
+            "combined_residual_mw": {
+              "mean": -0.0012095052251437067,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 56,
+              "coverage_seconds": 11.401661396026611
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798216011.3756955,
+          "end_unix": 1798216048.5759168,
+          "duration_seconds": 37.20022130012512,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 293.6508733050759,
+              "min": 18.0,
+              "max": 2508.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "processor_gpu_power_mw": {
+              "mean": 14.514522838463716,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "ane_power_mw": {
+              "mean": 2097.8213633658456,
+              "min": 0.0,
+              "max": 2557.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "combined_power_mw": {
+              "mean": 2406.064509056734,
+              "min": 147.0,
+              "max": 3515.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "gpu_usage_power_mw": {
+              "mean": 14.514892564516693,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.2754468302589093,
+              "min": 0.0,
+              "max": 5.43,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.72455316974109,
+              "min": 94.57,
+              "max": 100.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            },
+            "combined_residual_mw": {
+              "mean": 0.07774954734867716,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 178,
+              "coverage_seconds": 37.20022130012512
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798216011.3756955,
+          "end_unix": 1798216023.8229845,
+          "duration_seconds": 12.447288990020752,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 232.53895769119484,
+              "min": 27.0,
+              "max": 790.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "processor_gpu_power_mw": {
+              "mean": 15.310497793486993,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "ane_power_mw": {
+              "mean": 2088.6286874196408,
+              "min": 120.0,
+              "max": 2548.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "combined_power_mw": {
+              "mean": 2336.5451318171104,
+              "min": 147.0,
+              "max": 2840.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "gpu_usage_power_mw": {
+              "mean": 15.31160276429648,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.3275662228765657,
+              "min": 0.0,
+              "max": 5.35,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.67243377712344,
+              "min": 94.65,
+              "max": 100.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            },
+            "combined_residual_mw": {
+              "mean": 0.06698891278786885,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.447288990020752
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798216023.8229845,
+          "end_unix": 1798216036.189862,
+          "duration_seconds": 12.366877555847168,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 321.8240964931783,
+              "min": 36.0,
+              "max": 974.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "processor_gpu_power_mw": {
+              "mean": 13.005008478431378,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "ane_power_mw": {
+              "mean": 2106.601971423264,
+              "min": 120.0,
+              "max": 2529.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "combined_power_mw": {
+              "mean": 2441.451974538718,
+              "min": 170.0,
+              "max": 3515.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "gpu_usage_power_mw": {
+              "mean": 13.005008478431378,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.1742903288045885,
+              "min": 0.0,
+              "max": 5.4,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.82570967119544,
+              "min": 94.6,
+              "max": 100.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            },
+            "combined_residual_mw": {
+              "mean": 0.020898143844691207,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.366877555847168
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798216036.189862,
+          "end_unix": 1798216048.5759168,
+          "duration_seconds": 12.386054754257202,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 326.93531141215146,
+              "min": 18.0,
+              "max": 2508.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "processor_gpu_power_mw": {
+              "mean": 15.221789933525475,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "ane_power_mw": {
+              "mean": 2098.2924729724014,
+              "min": 0.0,
+              "max": 2557.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "combined_power_mw": {
+              "mean": 2440.594901079537,
+              "min": 155.0,
+              "max": 3298.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "gpu_usage_power_mw": {
+              "mean": 15.221789933525475,
+              "min": 0.0,
+              "max": 48.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 2.324069651449016,
+              "min": 0.0,
+              "max": 5.43,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 97.67593034855098,
+              "min": 94.57,
+              "max": 100.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            },
+            "combined_residual_mw": {
+              "mean": 0.14532676145864634,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 60,
+              "coverage_seconds": 12.386054754257202
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 265.435376179371,
+            "max_mean": 313.00598500598176
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 14.514522838463716,
+            "max_mean": 14.628336782242473
+          },
+          "ane_power_mw": {
+            "min_mean": 2097.8213633658456,
+            "max_mean": 2121.784783860638
+          },
+          "combined_power_mw": {
+            "min_mean": 2379.326655903157,
+            "max_mean": 2449.503575002504
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 14.514892564516693,
+            "max_mean": 14.628711496293066
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 2.272050126990145,
+            "max_mean": 2.2975950287381677
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 97.70240497126184,
+            "max_mean": 97.72794987300985
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.07681057468809475,
+            "max_mean": 0.08446935364164662
+          }
+        }
+      }
+    },
+    {
+      "config": "hf-mps-fp16",
+      "case": "en_long_58",
+      "audio_seconds": 58.07,
+      "wall_median_seconds": 167.69740345800005,
+      "rtf_median": 2.8878492071293276,
+      "generated_tokens_median": 736,
+      "quality_median": {
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "wer_vs_hf": null,
+        "cer_vs_hf": null,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": null,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 487.16596245765686,
+        "combined_power_mean_w": 6.735934106791076,
+        "cpu_power_mean_w": 2.3900563579346907,
+        "processor_gpu_power_mean_w": 4.34388409033858,
+        "ane_power_mean_w": 0.0019927961530510404,
+        "gpu_usage_power_mean_w": 4.343786656568536,
+        "gpu_active_residency_mean_percent": 52.26946049120913,
+        "hot_all_energy_j": 3281.5178221862316,
+        "energy_per_hot_run_j": 1093.8392740620773,
+        "energy_per_hot_run_per_audio_second_j": 18.836564044464907,
+        "energy_per_hot_run_per_1k_tokens_j": 1486.1946658452136
+      },
+      "raw_file": "logs/hf-mps-fp16__en_long_58.powermetrics.raw",
+      "result_file": "results/hf-mps-fp16/en_long_58.json",
+      "raw_sha256": "558832656fb049fc4ee5d3e87a3c1d07276c2537319a3e83f630278b416d5147",
+      "format": {
+        "sample_count": 3054,
+        "section_counts": {
+          "Processor usage": 3054,
+          "GPU usage": 3054
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20665,
+        "max_elapsed_seconds": 0.44473,
+        "raw_sha256": "558832656fb049fc4ee5d3e87a3c1d07276c2537319a3e83f630278b416d5147"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798214914.1594822,
+        "capture_start_estimate_utc": "2026-12-25T16:08:34.159482+00:00",
+        "header_residual_max_seconds": 0.5883421897888184,
+        "header_residual_median_seconds": 0.24940001964569092,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 637.4448699999975,
+        "parent_start_estimate_unix": 1798214915.6594822,
+        "parent_start_estimate_utc": "2026-12-25T16:08:35.659482+00:00",
+        "raw_birthtime_unix": 1798214914.0902057,
+        "raw_start_crosscheck_unix": 1798214915.5902057,
+        "crosscheck_delta_seconds": 0.06927657127380371,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 637.4448699999975,
+        "duration_seconds": 637.4448699999975,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 2777.345239220454,
+            "min": 262.0,
+            "max": 12774.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "processor_gpu_power_mw": {
+            "mean": 4454.286553674824,
+            "min": 0.0,
+            "max": 12851.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "ane_power_mw": {
+            "mean": 1.5246307339486638,
+            "min": 0.0,
+            "max": 3240.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "combined_power_mw": {
+            "mean": 7233.1600260113455,
+            "min": 262.0,
+            "max": 15644.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "gpu_usage_power_mw": {
+            "mean": 4454.279461485033,
+            "min": 0.0,
+            "max": 10385.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 52.45159703410893,
+            "min": 0.0,
+            "max": 100.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 47.54840296589111,
+            "min": 0.0,
+            "max": 100.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          },
+          "combined_residual_mw": {
+            "mean": 0.003602382116591624,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 3054,
+            "coverage_seconds": 637.4448699999975
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798214915.6594822,
+          "end_unix": 1798214929.5943384,
+          "duration_seconds": 13.934856176376343,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 3743.746247503487,
+              "min": 781.0,
+              "max": 7727.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "processor_gpu_power_mw": {
+              "mean": 183.6036889167135,
+              "min": 0.0,
+              "max": 5242.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "ane_power_mw": {
+              "mean": 0.07504565288124256,
+              "min": 0.0,
+              "max": 5.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "combined_power_mw": {
+              "mean": 3927.4698257257687,
+              "min": 824.0,
+              "max": 7756.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "gpu_usage_power_mw": {
+              "mean": 183.70708520090065,
+              "min": 0.0,
+              "max": 5242.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 14.76304659315155,
+              "min": 0.0,
+              "max": 79.64,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 85.23695340684847,
+              "min": 20.36,
+              "max": 100.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            },
+            "combined_residual_mw": {
+              "mean": 0.044843652686981164,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.934856176376343
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798214929.5943384,
+          "end_unix": 1798215060.672742,
+          "duration_seconds": 131.0784034729004,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 4103.58585659826,
+              "min": 1152.0,
+              "max": 10046.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "processor_gpu_power_mw": {
+              "mean": 5497.045514517416,
+              "min": 0.0,
+              "max": 10889.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "combined_power_mw": {
+              "mean": 9600.640915707143,
+              "min": 1848.0,
+              "max": 15644.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "gpu_usage_power_mw": {
+              "mean": 5497.36221119388,
+              "min": 1386.0,
+              "max": 10385.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 59.155315728466555,
+              "min": 29.61,
+              "max": 100.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 40.84468427153346,
+              "min": 0.0,
+              "max": 70.39,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            },
+            "combined_residual_mw": {
+              "mean": 0.009544591467226162,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 627,
+              "coverage_seconds": 131.0784034729004
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798215060.672742,
+          "end_unix": 1798215547.8387043,
+          "duration_seconds": 487.16596245765686,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2390.056357934691,
+              "min": 651.0,
+              "max": 12774.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4343.88409033858,
+              "min": 0.0,
+              "max": 12851.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "ane_power_mw": {
+              "mean": 1.9927961530510403,
+              "min": 0.0,
+              "max": 3240.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "combined_power_mw": {
+              "mean": 6735.9341067910755,
+              "min": 1174.0,
+              "max": 15626.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4343.786656568536,
+              "min": 0.0,
+              "max": 10385.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 52.26946049120913,
+              "min": 0.0,
+              "max": 100.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 47.730539508790905,
+              "min": 0.0,
+              "max": 100.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            },
+            "combined_residual_mw": {
+              "mean": 0.0008623647545306665,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 2337,
+              "coverage_seconds": 487.16596245765686
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798215060.672742,
+          "end_unix": 1798215207.0849645,
+          "duration_seconds": 146.41222262382507,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2581.7312018210873,
+              "min": 651.0,
+              "max": 10625.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4839.311779076155,
+              "min": 0.0,
+              "max": 12174.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "combined_power_mw": {
+              "mean": 7421.055309101787,
+              "min": 3470.0,
+              "max": 15626.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4838.988593554816,
+              "min": 67.0,
+              "max": 10385.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 56.05409120144242,
+              "min": 5.84,
+              "max": 99.16,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 43.94590879855758,
+              "min": 0.84,
+              "max": 94.16,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            },
+            "combined_residual_mw": {
+              "mean": 0.01232820454461773,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 701,
+              "coverage_seconds": 146.41222262382507
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798215207.0849645,
+          "end_unix": 1798215374.7823682,
+          "duration_seconds": 167.6974036693573,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2356.940746835313,
+              "min": 704.0,
+              "max": 12774.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4218.364200857151,
+              "min": 0.0,
+              "max": 12201.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "ane_power_mw": {
+              "mean": 5.789132298059667,
+              "min": 0.0,
+              "max": 3240.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "combined_power_mw": {
+              "mean": 6581.094178134627,
+              "min": 1174.0,
+              "max": 14278.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4218.43578844612,
+              "min": 0.0,
+              "max": 9778.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 52.14149728963991,
+              "min": 0.0,
+              "max": 100.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 47.85850271036009,
+              "min": 0.0,
+              "max": 100.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            },
+            "combined_residual_mw": {
+              "mean": 9.814410356042062e-05,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 806,
+              "coverage_seconds": 167.6974036693573
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798215374.7823682,
+          "end_unix": 1798215547.8387043,
+          "duration_seconds": 173.0563361644745,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2259.982311464654,
+              "min": 1073.0,
+              "max": 5547.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4046.3664690616624,
+              "min": 0.0,
+              "max": 12851.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "combined_power_mw": {
+              "mean": 6306.340682911314,
+              "min": 1569.0,
+              "max": 14024.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4046.296242458384,
+              "min": 14.0,
+              "max": 9365.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 49.191520039950134,
+              "min": 2.79,
+              "max": 82.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 50.80847996004984,
+              "min": 18.0,
+              "max": 97.21,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            },
+            "combined_residual_mw": {
+              "mean": -0.008097615002832476,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 832,
+              "coverage_seconds": 173.0563361644745
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 2388.7471515329757,
+            "max_mean": 2391.892951389219
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 4335.440657737794,
+            "max_mean": 4351.195048105838
+          },
+          "ane_power_mw": {
+            "min_mean": 1.9927961530510403,
+            "max_mean": 1.9927961530510403
+          },
+          "combined_power_mw": {
+            "min_mean": 6729.327696369189,
+            "max_mean": 6741.935436923482
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 4335.407991114881,
+            "max_mean": 4351.174254723795
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 52.18044100661874,
+            "max_mean": 52.34354500303729
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 47.656454996962744,
+            "max_mean": 47.81955899338129
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.0004411316160820055,
+            "max_mean": 0.0012910891248623941
+          }
+        }
+      }
+    },
+    {
+      "config": "hf-mps-fp16",
+      "case": "fr_10",
+      "audio_seconds": 10.67,
+      "wall_median_seconds": 23.665278291999925,
+      "rtf_median": 2.21792673776944,
+      "generated_tokens_median": 144,
+      "quality_median": {
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "wer_vs_hf": null,
+        "cer_vs_hf": null,
+        "exact_truth_rate": 1.0,
+        "exact_vs_hf_rate": null,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 70.87063384056091,
+        "combined_power_mean_w": 6.501563978542142,
+        "cpu_power_mean_w": 1.913061094720789,
+        "processor_gpu_power_mean_w": 4.588499916564336,
+        "ane_power_mean_w": 0.0,
+        "gpu_usage_power_mean_w": 4.588565019591409,
+        "gpu_active_residency_mean_percent": 64.10300773617475,
+        "hot_all_energy_j": 460.76996011424063,
+        "energy_per_hot_run_j": 153.58998670474688,
+        "energy_per_hot_run_per_audio_second_j": 14.394562952647318,
+        "energy_per_hot_run_per_1k_tokens_j": 1066.5971298940756
+      },
+      "raw_file": "logs/hf-mps-fp16__fr_10.powermetrics.raw",
+      "result_file": "results/hf-mps-fp16/fr_10.json",
+      "raw_sha256": "7498ca55a281094f2a4295cc5a412cba6ae5d0408ed97d123dc9b6b45b1506c2",
+      "format": {
+        "sample_count": 555,
+        "section_counts": {
+          "Processor usage": 555,
+          "GPU usage": 555
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20687,
+        "max_elapsed_seconds": 0.22561,
+        "raw_sha256": "7498ca55a281094f2a4295cc5a412cba6ae5d0408ed97d123dc9b6b45b1506c2"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798214556.0286734,
+        "capture_start_estimate_utc": "2026-12-25T16:02:36.028673+00:00",
+        "header_residual_max_seconds": 0.597933292388916,
+        "header_residual_median_seconds": 0.25019335746765137,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 115.52984000000001,
+        "parent_start_estimate_unix": 1798214557.5286734,
+        "parent_start_estimate_utc": "2026-12-25T16:02:37.528673+00:00",
+        "raw_birthtime_unix": 1798214555.98965,
+        "raw_start_crosscheck_unix": 1798214557.48965,
+        "crosscheck_delta_seconds": 0.039023399353027344,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 115.52984000000001,
+        "duration_seconds": 115.52984000000001,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 2357.4780460182387,
+            "min": 36.0,
+            "max": 9404.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "processor_gpu_power_mw": {
+            "mean": 3787.180932129745,
+            "min": 0.0,
+            "max": 11985.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "ane_power_mw": {
+            "mean": 0.0,
+            "min": 0.0,
+            "max": 0.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "combined_power_mw": {
+            "mean": 6144.63017805616,
+            "min": 45.0,
+            "max": 12809.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "gpu_usage_power_mw": {
+            "mean": 3787.1753502818015,
+            "min": 0.0,
+            "max": 11985.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 53.2168760434534,
+            "min": 0.0,
+            "max": 99.74,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 46.783123956546724,
+            "min": 0.26,
+            "max": 100.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          },
+          "combined_residual_mw": {
+            "mean": -0.02880009182043332,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 555,
+            "coverage_seconds": 115.52984000000001
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798214557.5286734,
+          "end_unix": 1798214571.8099327,
+          "duration_seconds": 14.281259298324585,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 5159.060628872385,
+              "min": 524.0,
+              "max": 9404.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "processor_gpu_power_mw": {
+              "mean": 31.51901787285507,
+              "min": 0.0,
+              "max": 188.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "combined_power_mw": {
+              "mean": 5190.506754705927,
+              "min": 524.0,
+              "max": 9452.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "gpu_usage_power_mw": {
+              "mean": 31.32870256654501,
+              "min": 0.0,
+              "max": 188.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 12.630918702710623,
+              "min": 0.0,
+              "max": 40.08,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 87.36908129728938,
+              "min": 59.92,
+              "max": 100.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            },
+            "combined_residual_mw": {
+              "mean": -0.07289203931295894,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 70,
+              "coverage_seconds": 14.281259298324585
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798214571.8099327,
+          "end_unix": 1798214598.9497085,
+          "duration_seconds": 27.13977575302124,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2078.949695811749,
+              "min": 799.0,
+              "max": 6871.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4121.512249272989,
+              "min": 0.0,
+              "max": 11116.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "combined_power_mw": {
+              "mean": 6200.369955751641,
+              "min": 1517.0,
+              "max": 11916.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4121.41861995088,
+              "min": 0.0,
+              "max": 11116.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 52.242416890540966,
+              "min": 0.0,
+              "max": 99.13,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 47.75758310945905,
+              "min": 0.87,
+              "max": 100.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            },
+            "combined_residual_mw": {
+              "mean": -0.0919893330962598,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 131,
+              "coverage_seconds": 27.13977575302124
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798214598.9497085,
+          "end_unix": 1798214669.8203423,
+          "duration_seconds": 70.87063384056091,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1913.0610947207888,
+              "min": 824.0,
+              "max": 7426.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4588.499916564336,
+              "min": 0.0,
+              "max": 11985.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "combined_power_mw": {
+              "mean": 6501.563978542143,
+              "min": 1782.0,
+              "max": 12809.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4588.5650195914095,
+              "min": 0.0,
+              "max": 11985.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 64.10300773617475,
+              "min": 0.0,
+              "max": 99.74,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 35.89699226382531,
+              "min": 0.26,
+              "max": 100.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            },
+            "combined_residual_mw": {
+              "mean": 0.0029672570182415967,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 342,
+              "coverage_seconds": 70.87063384056091
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798214598.9497085,
+          "end_unix": 1798214622.3545294,
+          "duration_seconds": 23.404820919036865,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1896.4400269239334,
+              "min": 828.0,
+              "max": 6968.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4659.279136995356,
+              "min": 0.0,
+              "max": 11093.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "combined_power_mw": {
+              "mean": 6555.66122652868,
+              "min": 1829.0,
+              "max": 11921.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4662.886538251261,
+              "min": 3412.0,
+              "max": 11598.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 64.47197249778628,
+              "min": 52.2,
+              "max": 99.67,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 35.528027502213725,
+              "min": 0.33,
+              "max": 47.8,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            },
+            "combined_residual_mw": {
+              "mean": -0.057937390608532195,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 114,
+              "coverage_seconds": 23.404820919036865
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798214622.3545294,
+          "end_unix": 1798214646.0198078,
+          "duration_seconds": 23.665278434753418,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1885.2246027004885,
+              "min": 824.0,
+              "max": 3319.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4644.104520498075,
+              "min": 0.0,
+              "max": 11985.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "combined_power_mw": {
+              "mean": 6529.368896017194,
+              "min": 1782.0,
+              "max": 12809.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4640.676375657505,
+              "min": 3587.0,
+              "max": 11985.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 64.82904359177286,
+              "min": 52.01,
+              "max": 99.74,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 35.17095640822713,
+              "min": 0.26,
+              "max": 47.99,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            },
+            "combined_residual_mw": {
+              "mean": 0.03977281863117167,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.665278434753418
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798214646.0198078,
+          "end_unix": 1798214669.8203423,
+          "duration_seconds": 23.80053448677063,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1957.084116563351,
+              "min": 1324.0,
+              "max": 7426.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4463.608880399775,
+              "min": 0.0,
+              "max": 5913.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "combined_power_mw": {
+              "mean": 6420.7192598527545,
+              "min": 2604.0,
+              "max": 8108.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4463.66397641384,
+              "min": 0.0,
+              "max": 5614.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 63.01826760726494,
+              "min": 0.0,
+              "max": 82.16,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 36.98173239273508,
+              "min": 17.84,
+              "max": 100.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            },
+            "combined_residual_mw": {
+              "mean": 0.026262889628190268,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 115,
+              "coverage_seconds": 23.80053448677063
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 1897.776630534268,
+            "max_mean": 1931.9370511985744
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 4536.077560839818,
+            "max_mean": 4648.146038359521
+          },
+          "ane_power_mw": {
+            "min_mean": 0.0,
+            "max_mean": 0.0
+          },
+          "combined_power_mw": {
+            "min_mean": 6468.020511400553,
+            "max_mean": 6545.933331225813
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 4536.142663866892,
+            "max_mean": 4648.985863058606
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 63.48478981050299,
+            "max_mean": 64.59265290767503
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 35.40734709232505,
+            "max_mean": 36.51521018949706
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.0029672570182415967,
+            "max_mean": 0.0106623320244359
+          }
+        }
+      }
+    },
+    {
+      "config": "hf-mps-fp16",
+      "case": "fr_long_24",
+      "audio_seconds": 24.76,
+      "wall_median_seconds": 53.11091920900003,
+      "rtf_median": 2.145029047213248,
+      "generated_tokens_median": 320,
+      "quality_median": {
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.017006802721088437,
+        "wer_vs_hf": null,
+        "cer_vs_hf": null,
+        "exact_truth_rate": 0.0,
+        "exact_vs_hf_rate": null,
+        "n_runs_interpretable": 3,
+        "n_runs_excluded": 0
+      },
+      "texts_ids_identical_across_runs": true,
+      "derived_energy": {
+        "scope": "system_combined_power_during_estimated_hot_all_not_model_only",
+        "estimated_alignment": true,
+        "hot_run_count": 3,
+        "hot_all_duration_seconds": 169.30144667625427,
+        "combined_power_mean_w": 6.769015132690811,
+        "cpu_power_mean_w": 2.0359589931744075,
+        "processor_gpu_power_mean_w": 4.733030299152839,
+        "ane_power_mean_w": 6.124580163150848e-06,
+        "gpu_usage_power_mean_w": 4.732999695511236,
+        "gpu_active_residency_mean_percent": 60.32948493178945,
+        "hot_all_energy_j": 1146.0040545380116,
+        "energy_per_hot_run_j": 382.0013515126705,
+        "energy_per_hot_run_per_audio_second_j": 15.428164439122394,
+        "energy_per_hot_run_per_1k_tokens_j": 1193.7542234770954
+      },
+      "raw_file": "logs/hf-mps-fp16__fr_long_24.powermetrics.raw",
+      "result_file": "results/hf-mps-fp16/fr_long_24.json",
+      "raw_sha256": "3934ad507ee2e4704f38d3db7b06391d5872808fe77575d69f7a6e0930d3e100",
+      "format": {
+        "sample_count": 1159,
+        "section_counts": {
+          "Processor usage": 1159,
+          "GPU usage": 1159
+        },
+        "missing_power_metrics": {
+          "cpu_power_mw": 0,
+          "processor_gpu_power_mw": 0,
+          "ane_power_mw": 0,
+          "combined_power_mw": 0,
+          "gpu_usage_power_mw": 0
+        },
+        "unparsed_power_lines": [],
+        "min_elapsed_seconds": 0.20661000000000002,
+        "max_elapsed_seconds": 0.22488999999999998,
+        "raw_sha256": "3934ad507ee2e4704f38d3db7b06391d5872808fe77575d69f7a6e0930d3e100"
+      },
+      "timing": {
+        "capture_start_estimate_unix": 1798214672.0783422,
+        "capture_start_estimate_utc": "2026-12-25T16:04:32.078342+00:00",
+        "header_residual_max_seconds": 0.6151022911071777,
+        "header_residual_median_seconds": 0.2504920959472656,
+        "header_residual_tolerance_seconds": 1.0,
+        "timing_consistent": true,
+        "capture_duration_seconds": 241.36151999999993,
+        "parent_start_estimate_unix": 1798214673.5783422,
+        "parent_start_estimate_utc": "2026-12-25T16:04:33.578342+00:00",
+        "raw_birthtime_unix": 1798214672.0099554,
+        "raw_start_crosscheck_unix": 1798214673.5099554,
+        "crosscheck_delta_seconds": 0.06838679313659668,
+        "raw_birthtime_plausible": true,
+        "alignment_grade": "estimated_from_atomic_result_birthtime_not_release_grade"
+      },
+      "warnings": [],
+      "full_capture": {
+        "start_relative_seconds": 0.0,
+        "end_relative_seconds": 241.36151999999993,
+        "duration_seconds": 241.36151999999993,
+        "estimated_alignment": false,
+        "metrics": {
+          "cpu_power_mw": {
+            "mean": 2092.90053319187,
+            "min": 37.0,
+            "max": 9425.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "processor_gpu_power_mw": {
+            "mean": 4433.410468868441,
+            "min": 0.0,
+            "max": 12159.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "ane_power_mw": {
+            "mean": 0.06230218470615915,
+            "min": 0.0,
+            "max": 53.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "combined_power_mw": {
+            "mean": 6526.387177666095,
+            "min": 37.0,
+            "max": 13967.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "gpu_usage_power_mw": {
+            "mean": 4433.351910155355,
+            "min": 0.0,
+            "max": 11956.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "gpu_hw_active_residency_percent": {
+            "mean": 56.45751111900524,
+            "min": 0.0,
+            "max": 99.72,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "gpu_idle_residency_percent": {
+            "mean": 43.54248888099476,
+            "min": 0.28,
+            "max": 100.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          },
+          "combined_residual_mw": {
+            "mean": 0.013873421082200727,
+            "min": -1.0,
+            "max": 1.0,
+            "sample_count": 1159,
+            "coverage_seconds": 241.36151999999993
+          }
+        }
+      },
+      "windows": {
+        "load": {
+          "start_unix": 1798214673.5783422,
+          "end_unix": 1798214687.4830618,
+          "duration_seconds": 13.904719591140747,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2977.9796303780786,
+              "min": 460.0,
+              "max": 5254.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "processor_gpu_power_mw": {
+              "mean": 189.25536084398004,
+              "min": 0.0,
+              "max": 5257.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "combined_power_mw": {
+              "mean": 3167.220008528373,
+              "min": 702.0,
+              "max": 5717.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "gpu_usage_power_mw": {
+              "mean": 189.14959355456796,
+              "min": 0.0,
+              "max": 5257.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 18.03844289209472,
+              "min": 0.0,
+              "max": 92.48,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 81.96155710790529,
+              "min": 7.52,
+              "max": 100.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            },
+            "combined_residual_mw": {
+              "mean": -0.014982693685651942,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 68,
+              "coverage_seconds": 13.904719591140747
+            }
+          }
+        },
+        "warmup": {
+          "start_unix": 1798214687.4830618,
+          "end_unix": 1798214741.4368489,
+          "duration_seconds": 53.953787088394165,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1880.6222904487008,
+              "min": 460.0,
+              "max": 6704.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4931.497038560802,
+              "min": 1040.0,
+              "max": 11956.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "combined_power_mw": {
+              "mean": 6812.119245606418,
+              "min": 4813.0,
+              "max": 13017.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4931.35839633288,
+              "min": 1040.0,
+              "max": 11956.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 58.4580460737304,
+              "min": 26.9,
+              "max": 99.72,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 41.5419539262696,
+              "min": 0.28,
+              "max": 73.1,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            },
+            "combined_residual_mw": {
+              "mean": -8.340308446913179e-05,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 261,
+              "coverage_seconds": 53.953787088394165
+            }
+          }
+        },
+        "hot_all": {
+          "start_unix": 1798214741.4368489,
+          "end_unix": 1798214910.7382956,
+          "duration_seconds": 169.30144667625427,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2035.9589931744076,
+              "min": 1075.0,
+              "max": 9425.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4733.030299152839,
+              "min": 0.0,
+              "max": 12159.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "ane_power_mw": {
+              "mean": 0.006124580163150848,
+              "min": 0.0,
+              "max": 5.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "combined_power_mw": {
+              "mean": 6769.015132690811,
+              "min": 1427.0,
+              "max": 13967.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4732.999695511236,
+              "min": 24.0,
+              "max": 11720.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 60.32948493178945,
+              "min": 1.48,
+              "max": 99.6,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 39.670515068210634,
+              "min": 0.4,
+              "max": 98.52,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            },
+            "combined_residual_mw": {
+              "mean": 0.01971578340109252,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 814,
+              "coverage_seconds": 169.30144667625427
+            }
+          }
+        },
+        "hot_run_1": {
+          "start_unix": 1798214741.4368489,
+          "end_unix": 1798214793.5806396,
+          "duration_seconds": 52.14379072189331,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1842.1796304286866,
+              "min": 1075.0,
+              "max": 4602.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "processor_gpu_power_mw": {
+              "mean": 5181.316779442405,
+              "min": 0.0,
+              "max": 12159.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "ane_power_mw": {
+              "mean": 0.01988540279774425,
+              "min": 0.0,
+              "max": 5.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "combined_power_mw": {
+              "mean": 7023.576122908051,
+              "min": 3433.0,
+              "max": 13915.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "gpu_usage_power_mw": {
+              "mean": 5181.366824317531,
+              "min": 3368.0,
+              "max": 11720.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 64.69536626510798,
+              "min": 52.99,
+              "max": 98.02,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 35.30463373489205,
+              "min": 1.98,
+              "max": 47.01,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            },
+            "combined_residual_mw": {
+              "mean": 0.05982763416117031,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 252,
+              "coverage_seconds": 52.14379072189331
+            }
+          }
+        },
+        "hot_run_2": {
+          "start_unix": 1798214793.5806396,
+          "end_unix": 1798214846.6915588,
+          "duration_seconds": 53.11091923713684,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 1775.6889632706666,
+              "min": 1096.0,
+              "max": 3633.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "processor_gpu_power_mw": {
+              "mean": 5043.059373193725,
+              "min": 0.0,
+              "max": 11123.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "combined_power_mw": {
+              "mean": 6818.731210109656,
+              "min": 1427.0,
+              "max": 13967.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "gpu_usage_power_mw": {
+              "mean": 5044.692201909469,
+              "min": 1017.0,
+              "max": 11383.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 63.24594646140632,
+              "min": 34.64,
+              "max": 99.6,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 36.75405353859367,
+              "min": 0.4,
+              "max": 65.36,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            },
+            "combined_residual_mw": {
+              "mean": -0.017126354735360158,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 256,
+              "coverage_seconds": 53.11091923713684
+            }
+          }
+        },
+        "hot_run_3": {
+          "start_unix": 1798214846.6915588,
+          "end_unix": 1798214910.7382956,
+          "duration_seconds": 64.04673671722412,
+          "estimated_alignment": true,
+          "metrics": {
+            "cpu_power_mw": {
+              "mean": 2409.554468943037,
+              "min": 1169.0,
+              "max": 9425.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "processor_gpu_power_mw": {
+              "mean": 4110.964483370088,
+              "min": 24.0,
+              "max": 7672.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "ane_power_mw": {
+              "mean": 0.0,
+              "min": 0.0,
+              "max": 0.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "combined_power_mw": {
+              "mean": 6520.536562382241,
+              "min": 3674.0,
+              "max": 11969.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "gpu_usage_power_mw": {
+              "mean": 4109.488814051297,
+              "min": 24.0,
+              "max": 7523.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "gpu_hw_active_residency_percent": {
+              "mean": 54.35650996184051,
+              "min": 1.48,
+              "max": 74.58,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "gpu_idle_residency_percent": {
+              "mean": 45.643490038159484,
+              "min": 25.42,
+              "max": 98.52,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            },
+            "combined_residual_mw": {
+              "mean": 0.017610069116098095,
+              "min": -1.0,
+              "max": 1.0,
+              "sample_count": 308,
+              "coverage_seconds": 64.04673671722412
+            }
+          }
+        }
+      },
+      "hot_all_sensitivity": {
+        "shift_seconds": 0.75,
+        "metrics": {
+          "cpu_power_mw": {
+            "min_mean": 2029.302096542547,
+            "max_mean": 2054.1880572380237
+          },
+          "processor_gpu_power_mw": {
+            "min_mean": 4706.542349970458,
+            "max_mean": 4755.51990818048
+          },
+          "ane_power_mw": {
+            "min_mean": 0.006124580163150848,
+            "max_mean": 0.08882001393786201
+          },
+          "combined_power_mw": {
+            "min_mean": 6760.838550176194,
+            "max_mean": 6784.845387931632
+          },
+          "gpu_usage_power_mw": {
+            "min_mean": 4705.936036169522,
+            "max_mean": 4755.732191734471
+          },
+          "gpu_hw_active_residency_percent": {
+            "min_mean": 60.0123999382568,
+            "max_mean": 60.57507877101588
+          },
+          "gpu_idle_residency_percent": {
+            "min_mean": 39.4249212289842,
+            "max_mean": 39.98760006174329
+          },
+          "combined_residual_mw": {
+            "min_mean": 0.01725862844145846,
+            "max_mean": 0.01971578340109252
+          }
+        }
+      }
+    }
+  ],
+  "comparisons": [
+    {
+      "case": "fr_10",
+      "wall_speedup_greedy_vs_hf": 2.329414061141089,
+      "wall_speedup_spec32_vs_hf": 3.6402797005005354,
+      "wall_speedup_spec32_vs_greedy": 1.5627447954518245,
+      "combined_power_mean_w": {
+        "hf": 6.501563978542142,
+        "greedy": 3.1992359740141105,
+        "spec32": 2.256254367823901
+      },
+      "ane_power_mean_w": {
+        "hf": 0.0,
+        "greedy": 2.1545807390749485,
+        "spec32": 1.8423951649605406
+      },
+      "gpu_active_residency_mean_percent": {
+        "hf": 64.10300773617475,
+        "greedy": 1.7483721934661764,
+        "spec32": 2.5686498413697483
+      },
+      "energy_per_hot_run_j": {
+        "hf": 153.58998670474688,
+        "greedy": 33.102504420995714,
+        "spec32": 14.733138515233994
+      },
+      "energy_per_hot_run_per_audio_second_j": {
+        "hf": 14.394562952647318,
+        "greedy": 3.1023902925019415,
+        "spec32": 1.3808002357295215
+      },
+      "combined_power_reduction_greedy_vs_hf_percent": 50.79282485609746,
+      "combined_power_reduction_spec32_vs_hf_percent": 65.29674436381036,
+      "combined_power_reduction_spec32_vs_greedy_percent": 29.47521263981794,
+      "energy_reduction_greedy_vs_hf_percent": 78.44748532687214,
+      "energy_reduction_spec32_vs_hf_percent": 90.40748760298014,
+      "energy_reduction_spec32_vs_greedy_percent": 55.49237505459163,
+      "scope": "estimated_hot_all_system_power_not_model_only"
+    },
+    {
+      "case": "fr_long_24",
+      "wall_speedup_greedy_vs_hf": 2.4145002166636615,
+      "wall_speedup_spec32_vs_hf": 4.287961016868707,
+      "wall_speedup_spec32_vs_greedy": 1.7759207422204248,
+      "combined_power_mean_w": {
+        "hf": 6.769015132690811,
+        "greedy": 3.0529057425121633,
+        "spec32": 2.4060645090567343
+      },
+      "ane_power_mean_w": {
+        "hf": 6.124580163150848e-06,
+        "greedy": 2.223854207309771,
+        "spec32": 2.0978213633658456
+      },
+      "gpu_active_residency_mean_percent": {
+        "hf": 60.32948493178945,
+        "greedy": 2.107476996233707,
+        "spec32": 2.2754468302589093
+      },
+      "energy_per_hot_run_j": {
+        "hf": 382.0013515126705,
+        "greedy": 68.54943553686142,
+        "spec32": 29.835377399762475
+      },
+      "energy_per_hot_run_per_audio_second_j": {
+        "hf": 15.428164439122394,
+        "greedy": 2.768555554800542,
+        "spec32": 1.2049829321390337
+      },
+      "combined_power_reduction_greedy_vs_hf_percent": 54.89881936046764,
+      "combined_power_reduction_spec32_vs_hf_percent": 64.45473289848773,
+      "combined_power_reduction_spec32_vs_greedy_percent": 21.18772369706897,
+      "energy_reduction_greedy_vs_hf_percent": 82.05518507580784,
+      "energy_reduction_spec32_vs_hf_percent": 92.18971941287153,
+      "energy_reduction_spec32_vs_greedy_percent": 56.47611513340769,
+      "scope": "estimated_hot_all_system_power_not_model_only"
+    },
+    {
+      "case": "en_long_58",
+      "wall_speedup_greedy_vs_hf": 2.5491459330415607,
+      "wall_speedup_spec32_vs_hf": 4.373059916735805,
+      "wall_speedup_spec32_vs_greedy": 1.715500026912154,
+      "combined_power_mean_w": {
+        "hf": 6.735934106791076,
+        "greedy": 2.315292993675056,
+        "spec32": 2.104606049604332
+      },
+      "ane_power_mean_w": {
+        "hf": 0.0019927961530510404,
+        "greedy": 1.9941620874357335,
+        "spec32": 1.798193656982953
+      },
+      "gpu_active_residency_mean_percent": {
+        "hf": 52.26946049120913,
+        "greedy": 2.816764205978655,
+        "spec32": 3.75993693454448
+      },
+      "energy_per_hot_run_j": {
+        "hf": 1093.8392740620773,
+        "greedy": 151.12627359104155,
+        "spec32": 81.81737539903322
+      },
+      "energy_per_hot_run_per_audio_second_j": {
+        "hf": 18.836564044464907,
+        "greedy": 2.6024844772006466,
+        "spec32": 1.4089439538321546
+      },
+      "combined_power_reduction_greedy_vs_hf_percent": 65.62773689634508,
+      "combined_power_reduction_spec32_vs_hf_percent": 68.75554279127378,
+      "combined_power_reduction_spec32_vs_greedy_percent": 9.099796209217615,
+      "energy_reduction_greedy_vs_hf_percent": 86.1838684005357,
+      "energy_reduction_spec32_vs_hf_percent": 92.52016476833964,
+      "energy_reduction_spec32_vs_greedy_percent": 45.86158087875781,
+      "scope": "estimated_hot_all_system_power_not_model_only"
+    }
+  ]
+}
