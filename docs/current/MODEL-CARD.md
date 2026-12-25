@@ -184,8 +184,10 @@ Method: absolute `time.time()` run boundaries, sub-second receipt timestamps for
 ## Software validation
 
 - Development suite: **191/191 tests passing**.
+- Fresh-clone/fresh-venv clean-room at commit `58ea5c2b36b63121a527310319675ea86d333b02`: exact-lock installation, **19/19** verified HF files in **5/5** bundles, short and long-VAD transcription, explicit cold recompilation of `encoder1600`, both decoder chunks and `lm_head`, then **191/191 tests with 0 skips**. The recompiled `fr_10` output was identical to the preserved warm-cache output. See the [clean-room report](https://github.com/wittgensteinien/voxtral-ane/blob/v0.1.0/docs/current/CLEANROOM.md).
 - Coverage includes pure logic, fake runners, wrappers, manifest generation, mocked HF downloads, benchmark protocols, and real process-group/SIGINT powermetrics capture tests.
 - Two corpus-dependent tests skip cleanly when optional local corpora are absent. Fake-runner tests are not a substitute for real ANE inference.
+- `encoder3000` was SHA256-verified but not cold-recompiled in this pass; no cold-compilation claim is made for it.
 
 ## Intended use and limitations
 

@@ -142,6 +142,7 @@ See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and a
 - Maximum RSS does not capture all unified ANE memory.
 - Temporary MPSGraph directories can remain after a process exits; see [OPERATIONS.md](docs/current/OPERATIONS.md) for safe cleanup and cache recovery.
 - Same-machine clean-room validation is not independent validation on a different Mac.
+- `encoder3000` was SHA256-verified but not cold-recompiled in the clean-room pass; see the [validation limits](docs/current/CLEANROOM.md#limits).
 
 ## Tests and reproduction
 
@@ -151,11 +152,14 @@ See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and a
 
 The development suite reports **191/191 tests passing**. It covers pure logic, fake runners, wrappers, manifests, mocked HF downloads, benchmark protocols, and `powermetrics` capture/validation. Two corpus-dependent tests skip cleanly when their optional local corpora are absent; fake-runner tests do not replace real ANE inference.
 
+A fresh-clone/fresh-venv functional clean-room also passed: exact-lock installation, 19/19 verified HF files, short and long-VAD transcription, explicit cold recompilation of four bundles, and 191/191 tests with no skips. See the [clean-room report](docs/current/CLEANROOM.md).
+
 To reproduce performance measurements, follow the sequential protocol and machine preflight in [BENCHMARK.md](docs/current/BENCHMARK.md). A future optimized MLX comparison would be a useful separate baseline; it is not part of v0.1.0.
 
 ## Documentation and license
 
 - [Model card](docs/current/MODEL-CARD.md)
+- [Clean-room validation](docs/current/CLEANROOM.md)
 - [Architecture](docs/current/ARCHITECTURE.md)
 - [Operations and hygiene](docs/current/OPERATIONS.md)
 - [Benchmark protocol](docs/current/BENCHMARK.md)

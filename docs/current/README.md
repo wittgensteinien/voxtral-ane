@@ -1,6 +1,7 @@
 # Current documentation
 
 - [MODEL-CARD.md](MODEL-CARD.md): Hugging Face model card, verified download, usage, results, and limitations.
+- [CLEANROOM.md](CLEANROOM.md): fresh-clone installation, verified download, functional transcription, cold specialization, and test evidence.
 - [ARCHITECTURE.md](ARCHITECTURE.md): assets, inference chain, and runtime invariants.
 - [OPERATIONS.md](OPERATIONS.md): environment variables, tests, worker, and disk/cache hygiene.
 - [BENCHMARK.md](BENCHMARK.md): release benchmark protocol and separation from historical measurements.
