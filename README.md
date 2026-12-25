@@ -8,7 +8,9 @@ Run Mistral's **Voxtral Mini 4B Realtime** locally on the **Apple Neural Engine 
 
 **[Hugging Face model](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model card](docs/current/MODEL-CARD.md)**
 
-> **Research preview v0.1.0.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed.
+> **Research preview v0.1.1.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed.
+
+v0.1.1 is a documentation and package-version update. The model bundles and pinned `manifest.json` are byte-identical to v0.1.0; the manifest's own `tag` field therefore remains `v0.1.0`.
 
 ![Median hot wall time for HF MPS FP16, ANE greedy and ANE spec32 on three clips](docs/assets/benchmark-wall-time.png)
 
@@ -37,7 +39,19 @@ This uses `requirements-lock.txt` so transitive dependency versions match the va
 ### 2. Download and verify the model
 
 ```bash
-export SNAPSHOT="$("$VOXTRAL_PYTHON" -c 'from runtime.hf_assets import download_and_verify; print(download_and_verify("wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4", revision="v0.1.0", manifest_sha256="30e382f1b60981a1b0b1ce80da78c046418c6cf4fcb22c0bcf170c652a702763").root)')"
+export SNAPSHOT="$(
+  "$VOXTRAL_PYTHON" - <<'PY'
+from runtime.hf_assets import download_and_verify
+
+print(
+    download_and_verify(
+        "wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4",
+        revision="v0.1.1",
+        manifest_sha256="30e382f1b60981a1b0b1ce80da78c046418c6cf4fcb22c0bcf170c652a702763",
+    ).root
+)
+PY
+)"
 ```
 
 The loader downloads `manifest.json` first, checks its pinned SHA256, then downloads only declared files and verifies every file's size and SHA256. The model bundles total about **6.6 GiB**; allow additional space for the virtual environment and machine-specific Core AI compilation cache. The first ANE compilation can take several minutes.
@@ -62,7 +76,7 @@ cat "$PWD/transcription-out/text.txt"
 
 `encoder1600` is intended for short clips and VAD slices up to about 10.5 seconds. For direct inference up to about 25 seconds, use `encoder3000/encoder.aimodel` with `--t-mel 3000`. For longer files, use the VAD workflow in the [Model card](docs/current/MODEL-CARD.md).
 
-The v0.1.0 entry point is the Python script above; there is no installed `voxtral-ane` console command.
+The v0.1.1 entry point is the Python script above; there is no installed `voxtral-ane` console command.
 
 ## Compatibility
 
@@ -80,27 +94,29 @@ The compiled Core AI cache is machine-dependent and is not distributed. Each `.a
 
 ### Speed
 
-One warmup was ignored, followed by the median of three hot runs in the same process. Nine children ran strictly sequentially with no resumed runs.
+One warmup was ignored, followed by the median of three hot runs in the same process. All nine (config × clip) benchmarks ran strictly sequentially in isolated subprocesses, with no resumed runs.
 
 | Case | HF MPS FP16 | ANE pal4 greedy | ANE pal4 spec32 | Greedy vs HF | Spec32 vs HF | Spec32 vs greedy |
 |---|---:|---:|---:|---:|---:|---:|
-| `fr_10` | 22.868 s | 10.100 s | **6.514 s** | 2.26× | **3.51×** | 1.55× |
-| `fr_long_24` | 56.585 s | 21.850 s | **12.413 s** | 2.59× | **4.56×** | 1.76× |
-| `en_long_58` | 149.882 s | 65.522 s | **39.043 s** | 2.29× | **3.84×** | 1.68× |
+| `fr_10` (10.7 s) | 22.868 s | 10.100 s | **6.514 s** | 2.26× | **3.51×** | 1.55× |
+| `fr_long_24` (24.8 s) | 56.585 s | 21.850 s | **12.413 s** | 2.59× | **4.56×** | 1.76× |
+| `en_long_58` (58.1 s) | 149.882 s | 65.522 s | **39.043 s** | 2.29× | **3.84×** | 1.68× |
+
+Child max RSS ranged from **2.19–4.62 GiB** for ANE spec32 versus **9.62–9.63 GiB** for HF MPS; ANE greedy reached **8.23 GiB** on `en_long_58`. These are process RSS values, not total unified ANE memory ([summary.json](benchmarks/release/gpu-vs-ane-v5/summary.json)).
 
 Spec32 RTF is **0.610 / 0.501 / 0.672** on the three cases. These are offline transcription results, not incremental real-time streaming. `en_long_58` compares a single-pass HF run with an ANE VAD/chunking/fusion pipeline.
 
 ### Estimated power and energy
 
-The independent `/5` power report validated all nine captures with 100% hot-window coverage.
+The independent v5 release power report validated all nine captures with 100% hot-window coverage. Values below are mean combined system power; GPU % is active residency during the same hot windows.
 
-| Case | Power: spec32 vs HF | Energy/run: spec32 vs HF | Energy/run: spec32 vs greedy |
+| Case | HF MPS FP16, W (GPU %) | ANE spec32, W (GPU %) | Estimated system energy/run, HF → spec32 |
 |---|---:|---:|---:|
-| `fr_10` | −68.31% | **−91.23%** | −49.45% |
-| `fr_long_24` | −67.89% | **−93.13%** | −47.66% |
-| `en_long_58` | −71.57% | **−92.25%** | −46.84% |
+| `fr_10` (10.7 s) | 6.65 W (64.39%) | 2.11 W (0.18%) | 152.11 → 13.34 J (**−91.23%**) |
+| `fr_long_24` (24.8 s) | 7.25 W (58.87%) | 2.33 W (0.07%) | 420.79 → 28.91 J (**−93.13%**) |
+| `en_long_58` (58.1 s) | 6.92 W (55.69%) | 1.97 W (0.03%) | 997.84 → 77.31 J (**−92.25%**) |
 
-Mean combined power for spec32 was **2.107 / 2.329 / 1.967 W**, versus **6.648 / 7.252 / 6.921 W** for HF. GPU active residency for spec32 was **0.18 / 0.07 / 0.03%**, versus **64.39 / 58.87 / 55.69%** for HF.
+Spec32 also reduced estimated energy/run versus ANE greedy by **49.45% / 47.66% / 46.84%**. Mean `ANE Power` for spec32 was **1.887 / 2.094 / 1.760 W**, versus nearly zero for HF.
 
 These are `powermetrics` estimates over absolute hot windows, including CPU and background activity. They are not model-only energy, battery measurements, metrological certification, or proof of exclusive ANE execution. See [powermetrics-release.md](benchmarks/release/gpu-vs-ane-v5/powermetrics-release.md).
 
@@ -115,7 +131,7 @@ Historical evaluation on 40 FLEURS clips, before the release refactoring:
 | HF MPS FP16 | 13.7% | 9.7% |
 | ANE pal4 group32 + spec32 | 13.8% | 7.9% |
 
-These historical results are encouraging for a 4-bit conversion, but do **not** establish general quality equivalence. They are kept separate from the `/5` release campaign in [the archive](docs/archive/VALIDATION-REAL-2026-12-24.md).
+These historical results are encouraging for a 4-bit conversion, but do **not** establish general quality equivalence. They are kept separate from the v5 release campaign in [the archive](docs/archive/VALIDATION-REAL-2026-12-24.md).
 
 ### What the comparison measures
 
@@ -133,16 +149,18 @@ Full protocol and artifacts: [BENCHMARK.md](docs/current/BENCHMARK.md), [summary
 - Reliability: degeneracy detection with resident fallback (120 ms shift, then low-temperature sampling).
 - Long audio: warm Unix-socket worker and VAD chunking with fingerprinted resume.
 
-See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and asset verification.
+FP16 exports were residence-bound: working sets above the ~3.3 GB cap caused repeated ~600 ms asset switches, and even the best chunked FP16 setup reached only ~1.15 tok/s. The 2×13 + 4-bit group32 design brought decoder + `lm_head` to ~3.1 GB of `main.mlirb` and removed that switch tax in the isolated bench; spec32 later reached 37.5–37.9 tok/s on the historical short clip and 37.0 tok/s on `fr_long_24` in v5. These are different clips and protocols, not a controlled before/after comparison ([historical measurements](docs/archive/PALETTIZATION-2026-12-24.md), [v5 data](benchmarks/release/gpu-vs-ane-v5/summary.json)).
+
+See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and asset verification. To re-export the `.aimodel` bundles from the original Mistral checkpoint instead of downloading them, start with [`export/`](export/) and the pinned source revision above.
 
 ## Known limitations
 
 - Offline research preview; no incremental microphone streaming, `launchd` service, or polished end-user CLI.
 - Do not run concurrent ANE loads or benchmarks.
-- Maximum RSS does not capture all unified ANE memory.
+- Child max RSS does not capture all unified ANE memory; the measured process values are reported above.
 - Temporary MPSGraph directories can remain after a process exits; see [OPERATIONS.md](docs/current/OPERATIONS.md) for safe cleanup and cache recovery.
 - Same-machine clean-room validation is not independent validation on a different Mac.
-- `encoder3000` was SHA256-verified but not cold-recompiled in the clean-room pass; see the [validation limits](docs/current/CLEANROOM.md#limits).
+- `encoder3000` was SHA256-verified but not cold-recompiled in the v0.1.0 clean-room pass; see the [validation limits](docs/current/CLEANROOM.md#limits).
 
 ## Tests and reproduction
 
@@ -152,9 +170,9 @@ See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and a
 
 The development suite reports **191/191 tests passing**. It covers pure logic, fake runners, wrappers, manifests, mocked HF downloads, benchmark protocols, and `powermetrics` capture/validation. Two corpus-dependent tests skip cleanly when their optional local corpora are absent; fake-runner tests do not replace real ANE inference.
 
-A fresh-clone/fresh-venv functional clean-room also passed: exact-lock installation, 19/19 verified HF files, short and long-VAD transcription, explicit cold recompilation of four bundles, and 191/191 tests with no skips. See the [clean-room report](docs/current/CLEANROOM.md).
+The **v0.1.0** fresh-clone/fresh-venv functional clean-room passed: exact-lock installation, 19/19 verified HF files, short and long-VAD transcription, explicit cold recompilation of four bundles, and 191/191 tests with no skips. See the [historical v0.1.0 clean-room report](docs/current/CLEANROOM.md). v0.1.1 makes no inference-runtime code changes and claims no new clean-room transcription or performance measurement; its release checks are the offline test suite and package builds.
 
-To reproduce performance measurements, follow the sequential protocol and machine preflight in [BENCHMARK.md](docs/current/BENCHMARK.md). A future optimized MLX comparison would be a useful separate baseline; it is not part of v0.1.0.
+To reproduce performance measurements, follow the sequential protocol and machine preflight in [BENCHMARK.md](docs/current/BENCHMARK.md). A future optimized MLX comparison would be a useful separate baseline; it is not part of this release.
 
 ## Documentation and license
 

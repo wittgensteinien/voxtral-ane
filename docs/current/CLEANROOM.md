@@ -4,7 +4,7 @@ Date: 2026-12-25.
 
 ## Scope
 
-This was a **functional clean-room validation**, not a performance benchmark. No new speed, energy, RTF, or quality metrics are claimed here. The release performance figures remain those of the separately traced `/5` campaign.
+This was a **functional clean-room validation**, not a performance benchmark. No new speed, energy, RTF, or quality metrics are claimed here. The release performance figures remain those of the separately traced v5 release campaign.
 
 - Tested Git commit: `58ea5c2b36b63121a527310319675ea86d333b02`.
 - Runtime source-tree SHA256: `878e6f0951e3ae503ae3b922cb1382f359bbd5db91efb38b9613fc43f8204a77` (143 files). Documentation files are outside this hash.

@@ -20,6 +20,14 @@
 
 An `.aimodel` is a **directory**, not a single file. `main.hash` is a 32-byte binary file, not a hexadecimal digest. The distribution manifest covers every file in every bundle.
 
+## Why these choices
+
+The initial FP16 pipeline reached only ~0.48 tok/s. Its working sets exceeded the ~3.3 GB ANE residency cap, causing repeated ~600 ms asset switches; even the best chunked FP16 setup reached only ~1.15 tok/s. Splitting the 26-layer decoder into two 13-layer chunks and palettizing their weights to 4-bit group32 brought decoder + FP16 `lm_head` to 3,127,687,999 bytes (~3.1 GB) of `main.mlirb` and removed the old switch tax in the isolated bench.
+
+With spec32, the historical 4.65 s clip then decoded at 37.5–37.9 tok/s; the v5 `fr_long_24` case measured 37.0 tok/s. These historical and v5 figures use different clips and protocols: they explain the design but are **not** a controlled before/after speedup. Sources: [palettization report](../archive/PALETTIZATION-2026-12-24.md), [performance findings](../archive/PERF-FINDINGS.md), and [v5 summary](../../benchmarks/release/gpu-vs-ane-v5/summary.json).
+
+To re-export the bundles from the original Mistral checkpoint, start with [`export/`](../../export/) in the Git checkout and run `export/build_assets.sh`, using the pinned source revision above; then generate and verify the distribution metadata with [`tools/build_hf_manifest.py`](../../tools/build_hf_manifest.py). The published bundles can instead be downloaded and verified through `runtime/hf_assets.py`.
+
 ## Inference chain
 
 1. Mono 16 kHz WAV and Mistral processor: log-mel features and input metadata.
