@@ -39,6 +39,7 @@ __all__ = [
 ]
 
 _MANIFEST_NAME = "manifest.json"
+_HF_HUB_METADATA_DIR = ".cache/huggingface"
 _FORMAT_VERSION = 1
 _REQUIRED_BUNDLE_FILES = ("metadata.json", "main.mlirb", "main.hash")
 _MANIFEST_KEYS = frozenset(
@@ -293,6 +294,13 @@ def _scan_aimodel_content(root: Path) -> tuple[set[str], set[str]]:
         next_ancestors = ancestors | {identity}
         for child in children:
             relative = f"{prefix}/{child.name}" if prefix else child.name
+            # snapshot_download stores bookkeeping here, sometimes mirroring
+            # .aimodel directory names. It is not model payload. Do not prune
+            # any other hidden directory or anything inside a real bundle.
+            if relative == _HF_HUB_METADATA_DIR or relative.startswith(
+                _HF_HUB_METADATA_DIR + "/"
+            ):
+                continue
             try:
                 is_directory = child.is_dir(follow_symlinks=True)
             except OSError as error:

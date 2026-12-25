@@ -73,6 +73,11 @@ class SnapshotTest(unittest.TestCase):
         write_manifest(self.root, self.manifest)
 
     def test_complete_snapshot_and_binary_main_hash_verify(self) -> None:
+        # Hugging Face bookkeeping may mirror bundle names; it is not payload.
+        hf_metadata = self.root / ".cache/huggingface/download/decoder.aimodel/main.mlirb.metadata"
+        hf_metadata.parent.mkdir(parents=True)
+        hf_metadata.write_bytes(b"hub bookkeeping")
+
         verified = verify_snapshot(self.root, self.manifest)
 
         self.assertEqual(verified.root, self.root)
