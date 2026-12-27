@@ -1,8 +1,8 @@
-"""Session Voxtral ANE réutilisable : assets chargés une fois, états neufs par requis.
+"""Reusable Voxtral ANE session: assets loaded once, fresh state per request.
 
-Ce module contient la chaîne de `transcribe_ane.py` sous une forme importable pour le
-worker chaud. Les programmes AIModel, la table d'embedding et les fonctions sont réutilisés ;
-les states KV, les masques et les wrappers NDArray d'entrée sont recréés à chaque essai.
+This module exposes the `transcribe_ane.py` pipeline in an importable form for
+the warm worker. AIModel programs, the embedding table, and functions are
+reused; KV states, masks, and input NDArray wrappers are recreated on each attempt.
 """
 from __future__ import annotations
 
@@ -26,7 +26,7 @@ from runtime.ane_defaults import (
 )
 from runtime.degeneracy import WAIT_TOKENS, detect_degeneracy, energy_vad
 
-# Le paquet « export » s'importe via importlib (pas de syntaxe import dédiée).
+# The `export` package is imported via importlib (no dedicated import syntax).
 ex_dec = importlib.import_module("export.export_voxtral_decoder")
 ex_enc = importlib.import_module("export.export_voxtral_encoder")
 
@@ -36,7 +36,7 @@ SILENCE_MEL = -0.625
 
 @contextmanager
 def _fp16_default():
-    """Conserve la numérique historique sans fuite de dtype global."""
+    """Preserve historical numerics without leaking the global dtype."""
     previous = torch.get_default_dtype()
     torch.set_default_dtype(torch.float16)
     try:
@@ -64,7 +64,7 @@ class PipelineConfig:
 
 
 class Chunk:
-    """Fonctions d'un chunk ; les états KV sont créés par `new_state`."""
+    """Functions for a single chunk; KV states are created via `new_state`."""
 
     def __init__(self, ai, ctx, qlen, prefill_qlen):
         self.ctx = ctx
@@ -74,19 +74,19 @@ class Chunk:
             name = f"extend_{ctx}_{prefill_qlen}"
             if name not in ai.function_names:
                 raise ValueError(
-                    f"{name} absent de l'asset ; ré-exporte avec --query-lens {qlen},{prefill_qlen}"
+                    f"{name} missing from asset; re-export with --query-lens {qlen},{prefill_qlen}"
                 )
             self.fns[prefill_qlen] = ai.load_function(name)
         self.desc = self.fns[qlen].desc
         for fn in self.fns.values():
             other = fn.desc
             if tuple(other.state_names) != tuple(self.desc.state_names):
-                raise ValueError("Les rungs n'ont pas les mêmes states KV")
+                raise ValueError("Rungs do not share the same KV states")
             for name in self.desc.state_names:
                 left = self.desc.state_descriptor(name)
                 right = other.state_descriptor(name)
                 if tuple(left.shape) != tuple(right.shape) or str(left.dtype) != str(right.dtype):
-                    raise ValueError(f"Descripteurs KV incompatibles entre rungs pour {name}")
+                    raise ValueError(f"Incompatible KV descriptors across rungs for {name}")
 
     def new_state(self):
         return {
@@ -111,15 +111,15 @@ class Chunk:
 def _argmax_row(row: np.ndarray) -> int:
     values = np.asarray(row, dtype=np.float32)
     if not np.all(np.isfinite(values)):
-        raise ValueError("logits non finis")
+        raise ValueError("non-finite logits")
     return int(values.argmax())
 
 
 def _sample_from_logits(row: np.ndarray, temperature: float, rng: np.random.Generator) -> int:
-    """Échantillonne un token sur les logits déjà produits par le lm_head."""
+    """Sample a token from logits already produced by lm_head."""
     values = np.asarray(row, dtype=np.float32)
     if not np.all(np.isfinite(values)):
-        raise ValueError("logits non finis")
+        raise ValueError("non-finite logits")
     if temperature <= 0:
         return int(values.argmax())
     scaled = (values - float(values.max())) / float(temperature)
@@ -131,7 +131,7 @@ def _sample_from_logits(row: np.ndarray, temperature: float, rng: np.random.Gene
 
 
 def _prediction_confidence(row: np.ndarray, token: int) -> tuple[float, float] | None:
-    """Marge top1-top2 et log-probabilité, seulement pour les tokens de texte."""
+    """Top1-top2 margin and log-probability, for text tokens only."""
     if token in WAIT_TOKENS or token == EOS:
         return None
     values = np.asarray(row, dtype=np.float32)
@@ -151,7 +151,7 @@ def _ceil_div(value: int, divisor: int) -> int:
 
 
 def _prefix_embeds(embeds: np.ndarray, slots: int, t_tok_max: int) -> np.ndarray:
-    """Décale les features audio de `slots` positions, avec des slots nuls en tête."""
+    """Shift audio features by `slots` positions, prepending zero slots."""
     if slots <= 0:
         return embeds
     result = np.zeros((1, t_tok_max, embeds.shape[2]), dtype=np.float32)
@@ -201,7 +201,7 @@ class AnePipeline:
         self.enc_fn = None
         if load_encoder:
             if cfg.encoder is None:
-                raise ValueError("encodeur requis pour ce pipeline")
+                raise ValueError("encoder is required for this pipeline")
             self.enc_ai = await AIModel.load(cfg.encoder, specialization_options=self.opts)
             self.enc_fn = self.enc_ai.load_function("encode")
 
@@ -217,7 +217,7 @@ class AnePipeline:
                     name = f"gather_embeddings_{qlen}"
                     if name not in ai.function_names:
                         raise ValueError(
-                            f"{name} absent du premier chunk ; ré-exporte avec "
+                            f"{name} missing from first chunk; re-export with "
                             f"--gather-query-lens 8,{cfg.prefill_qlen}"
                         )
                     self.gather_fns[qlen] = ai.load_function(name)
@@ -228,7 +228,7 @@ class AnePipeline:
         self.lm_torch_device = None
         if cfg.lm_device == "ane":
             if cfg.lm_head is None:
-                raise ValueError("lm_head ANE requis avec --lm-device ane")
+                raise ValueError("ANE lm_head is required with --lm-device ane")
             self.lm_ai = await AIModel.load(cfg.lm_head, specialization_options=self.opts)
             self.lm_fn = self.lm_ai.load_function("lm_head")
         else:
@@ -243,12 +243,12 @@ class AnePipeline:
             self.lm_W_T = weights.t().contiguous()
         self.load_seconds = time.perf_counter() - started
         self.loaded = True
-        print(f"assets chargés en {self.load_seconds:.2f}s", flush=True)
+        print(f"assets loaded in {self.load_seconds:.2f}s", flush=True)
 
     def _encoder_inputs(self, mel: np.ndarray, t_proc: int):
         cfg = self.cfg
         if t_proc > cfg.t_mel:
-            raise AudioTooLongError(f"mel {t_proc} > T_mel {cfg.t_mel} : audio trop long pour cet asset")
+            raise AudioTooLongError(f"mel {t_proc} > T_mel {cfg.t_mel}: audio too long for this asset")
         t_enc = cfg.t_mel // 2
         inputs = ex_enc.make_encoder_inputs(
             cfg.t_mel,
@@ -281,19 +281,19 @@ class AnePipeline:
         rng = np.random.default_rng(seed)
         original_duration = len(wav) / sr
 
-        # Le décalage WAV est un vrai préfixe de silence. Le chemin injecté
-        # utilise des vectors nuls (sa convention de padding) : ce n'est pas
-        # équivalent à encoder(silence), et `shift_kind` le rend explicite.
+        # A WAV shift prepends real silence. The injected path uses zero vectors
+        # (its padding convention): this is not equivalent to encode(silence),
+        # and `shift_kind` makes the distinction explicit.
         shift_slots = 0
         shift_kind = "none"
         original_t_proc = None
         processor_started = time.perf_counter()
-        # Le processeur historique tournait avec le dtype global fp16. On
-        # conserve ce calcul dans une portée restaurée après l'appel.
+        # Historically the processor ran with global fp16 default dtype. Keep
+        # that computation inside a scope restored right after the call.
         with _fp16_default():
             if shift_ms and audio_embeds is None:
-                # Mesure la borne d'origine pour compter les slots réellement
-                # ajoutés ; ce second appel ne concerne que les replis WAV.
+                # Measure the original bound to count the slots actually added;
+                # this second call only happens on WAV fallbacks.
                 original_encoded = self.proc(wav, return_tensors="pt")
                 original_t_proc = int(original_encoded["input_features"].shape[-1])
                 wav = np.concatenate([
@@ -310,7 +310,7 @@ class AnePipeline:
         encoder_started = time.perf_counter()
         if audio_embeds is None:
             if self.enc_fn is None:
-                raise ValueError("encodeur non chargé")
+                raise ValueError("encoder not loaded")
             out = await self.enc_fn(
                 inputs={key: NDArray(value.numpy()) for key, value in enc_inputs.items()},
                 state={},
@@ -326,8 +326,8 @@ class AnePipeline:
             shift_kind = "injected_zero_prefix" if shift_ms else "injected"
             base_slots = max(1, _ceil_div(t_proc, 8))
             if shift_ms:
-                # Estimation par la cadence mel mesurée du fichier, avec la
-                # même arithmétique de plafond que le chemin WAV.
+                # Estimate from the file's measured mel frame rate, using the
+                # same ceiling arithmetic as the WAV path.
                 frames_per_second = t_proc / max(original_duration, 1e-6)
                 shifted_t_proc = t_proc + frames_per_second * shift_ms / 1000.0
                 shift_slots = max(1, _ceil_div(int(np.ceil(shifted_t_proc)), 8) - base_slots)
@@ -345,7 +345,7 @@ class AnePipeline:
 
         if generation_slots > t_tok_max:
             raise AudioTooLongError(
-                f"génération {generation_slots} slots > capacité encodeur {t_tok_max}"
+                f"generation {generation_slots} slots > encoder capacity {t_tok_max}"
             )
         bound = min(
             generation_slots,
@@ -354,7 +354,7 @@ class AnePipeline:
         )
         prompt = list(input_ids)
         if bound > cfg.ctx:
-            raise AudioTooLongError(f"borne {bound} > contexte {cfg.ctx} : chunking requis")
+            raise AudioTooLongError(f"bound {bound} > context {cfg.ctx}: chunking required")
         states = [chunk.new_state() for chunk in self.chunks]
 
         async def run_chain(ids, offset, qlen):
@@ -518,7 +518,7 @@ class AnePipeline:
 
     @classmethod
     def _acceptable_candidate(cls, result: dict, min_margin: float, min_logprob: float) -> bool:
-        # Un candidat de repli doit être non dégénéré ET assez confiant.
+        # A fallback candidate must be non-degenerate AND sufficiently confident.
         return (
             not result["detection"]["reasons"]
             and cls._confidence_passes(result, min_margin, min_logprob)
@@ -542,14 +542,14 @@ class AnePipeline:
         suppress_non_speech: bool = True,
     ) -> dict:
         if not self.loaded:
-            raise RuntimeError("AnePipeline.load() doit être appelé avant transcribe()")
+            raise RuntimeError("AnePipeline.load() must be called before transcribe()")
         if fallback not in {"none", "auto", "shift", "sample"}:
-            raise ValueError(f"fallback inconnu: {fallback}")
+            raise ValueError(f"unknown fallback: {fallback}")
         if sr != 16000:
-            raise ValueError(f"WAV 16 kHz requis (reçu {sr} Hz)")
+            raise ValueError(f"16 kHz WAV required (got {sr} Hz)")
         wav = np.asarray(wav, dtype=np.float32).reshape(-1)
         if not len(wav):
-            raise ValueError("WAV vide")
+            raise ValueError("empty WAV")
         max_new = self.cfg.max_new if max_new is None else int(max_new)
         started = time.perf_counter()
         rms_db = 20 * np.log10(max(float(np.sqrt(np.mean(wav * wav))), 1e-12))
@@ -574,9 +574,9 @@ class AnePipeline:
             return result
 
         async def attempt_safe(*args, **kwargs):
-            # Seuls les replis sont rattrapés : une erreur de l'essai initial
-            # doit rester visible. Un repli en erreur ne perd pas la sortie
-            # initiale ni les autres températures.
+            # Only fallbacks are caught: an error on the initial attempt must
+            # remain visible. A failing fallback must not lose the initial
+            # output or remaining temperatures.
             label = args[0] if args else kwargs.get("label", "attempt")
             try:
                 return await attempt(*args, **kwargs)
@@ -598,10 +598,10 @@ class AnePipeline:
             gate = "disabled" if initial_reasons else "not_triggered"
         elif not vad["speech"]:
             gate = "vad_no_speech"
-            # Ne jamais effacer une sortie propre et confiante à cause d'un
-            # faux négatif du VAD-énergie. On supprime seulement un texte non
-            # vide suspect (répétition ou confiance insuffisante) ; le texte
-            # initial reste dans initial_detection et attempts.
+            # Never erase a clean, confident output due to an energy-VAD false
+            # negative. Only suppress non-empty suspicious text (repetition or
+            # insufficient confidence); the initial text remains in
+            # initial_detection and attempts.
             suspicious = bool(initial_reasons) and (
                 "repetition" in initial_reasons
                 or not self._confidence_passes(initial, min_text_margin, min_text_logprob)
@@ -626,9 +626,9 @@ class AnePipeline:
                 selected["detection"] = detect_degeneracy("", [], vad)
                 gate = "vad_no_speech_text_suppressed"
         elif initial["detection"]["triggered"]:
-            # Un ratio d'attente juste au-dessus du seuil peut être normal sur
-            # une phrase valide avec beaucoup de slots de streaming. Ne pas
-            # remplacer une sortie initiale confiante pour ce seul motif.
+            # A waiting-token ratio just above the threshold can be normal on a
+            # valid utterance with many streaming slots. Do not replace a
+            # confident initial output for that reason alone.
             only_waiting = initial_reasons == {"waiting_tokens"}
             if only_waiting and self._confidence_passes(initial, min_text_margin, min_text_logprob):
                 gate = "confident_initial"
@@ -659,8 +659,8 @@ class AnePipeline:
                             gate = f"recovered_sample_T{temperature}"
                             break
                 if gate == "speech_detected" and not recovered:
-                    # Aucun candidat validé : conserver l'initial évite
-                    # d'accepter une hallucination mieux scorée.
+                    # No validated candidate: keeping the initial output avoids
+                    # accepting a higher-scoring hallucination.
                     gate = "fallback_exhausted"
                     selected = initial
 
@@ -674,9 +674,9 @@ class AnePipeline:
         all_generated = sum(int(item.get("generated_tokens", 0) or 0) for item in attempt_timings)
         all_passes = sum(int(item.get("passes", 0) or 0) for item in attempt_timings)
         all_decode = total("decode_seconds")
-        # Les champs historiques décrivent la sortie sélectionnée, sauf
-        # total_seconds qui est le temps de requête complet. Les scopes sont
-        # dupliqués explicitement pour éviter toute ambiguïté en fallback.
+        # Historical fields describe the selected output, except total_seconds
+        # which is the full request wall time. Scopes are duplicated explicitly
+        # to avoid ambiguity when fallbacks run.
         timing = dict(selected_timing)
         timing["selected_timing"] = dict(selected_timing)
         timing["selected_total_seconds"] = selected_timing.get("total_seconds")

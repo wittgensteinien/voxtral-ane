@@ -1,12 +1,12 @@
 #!/bin/zsh
-# Pré-chauffe les assets ANE : sonde chaque asset ; si le chargement échoue,
-# met l'entrée de cache compilé en quarantaine puis re-sonde (recompilation).
+# Pre-warms ANE assets: probes each asset; if loading fails,
+# quarantines the compiled cache entry and re-probes (recompilation).
 #
-# Contexte : des entrées de ~/Library/Caches/coreai-cache corrompues (pression
-# disque) provoquent « Foundation._GenericObjCError error 0 » dans load_function,
-# y compris après reboot. La recompilation fraîche répare le chargement.
+# Context: corrupted entries in ~/Library/Caches/coreai-cache (from disk
+# pressure) cause "Foundation._GenericObjCError error 0" in load_function,
+# even after a reboot. Fresh recompilation repairs loading.
 #
-# Usage : zsh tools/ane_prewarm.sh [label:asset:fonction ...]
+# Usage: zsh tools/ane_prewarm.sh [label:asset:function ...]
 set -u
 ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$ROOT"
@@ -14,9 +14,9 @@ PY=${VOXTRAL_PYTHON:-python3}
 export PATH="$(dirname "$PY"):$PATH"
 export USE_OS_COREAI=1
 export PYTHONUNBUFFERED=1
-# Le sous-répertoire du cache dépend de la build OS : il est découvert à partir
-# du SHA256, sans build codé en dur. VOXTRAL_COREAI_CACHE_DIR peut imposer le
-# répertoire « python » exact ; VOXTRAL_COREAI_CACHE_ROOT change sa racine.
+# The cache subdirectory depends on the OS build: it is discovered from the
+# SHA256 without hardcoding a build. VOXTRAL_COREAI_CACHE_DIR can force the
+# exact "python" directory; VOXTRAL_COREAI_CACHE_ROOT changes its root.
 C=${VOXTRAL_COREAI_CACHE_DIR:-}
 CACHE_ROOT=${VOXTRAL_COREAI_CACHE_ROOT:-"$HOME/Library/Caches/coreai-cache"}
 Q=${VOXTRAL_CACHE_QUARANTINE_DIR:-"$HOME/.local/share/ane-cache-quarantine"}
@@ -39,11 +39,11 @@ prewarm () {
   if [ -n "$entry" ]; then
     local destination=$(mktemp -d "$Q/prewarm-$label-$h.XXXXXX")
     rmdir "$destination"
-    mv "$entry" "$destination" && echo "    quarantaine de l'entrée de cache $h"
+    mv "$entry" "$destination" && echo "    quarantined cache entry $h"
   else
-    echo "    pas d'entrée de cache à mettre en quarantaine"
+    echo "    no cache entry to quarantine"
   fi
-  echo "    recompilation…"
+  echo "    recompiling..."
   "$PY" "$ROOT/tools/ane_load_probe.py" "$asset" "$fn" 2>&1 | tail -1
 }
 
@@ -58,5 +58,5 @@ else
   prewarm enc1600     "$ASSETS_DIR/encoder1600/encoder.aimodel" encode
   prewarm enc3000     "$ASSETS_DIR/encoder3000/encoder.aimodel" encode
 fi
-echo "=== pré-chauffage terminé ==="
+echo "=== pre-warming complete ==="
 df -h /System/Volumes/Data | tail -1

@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
-"""Exporte l'encodeur audio Voxtral Mini 4B Realtime (conv stem causal + 32 couches
-Whisper-style + projector) en asset Core AI **fully-static** pour l'ANE.
+"""Export the Voxtral Mini 4B Realtime audio encoder (causal conv stem + 32
+Whisper-style layers + projector) to a **fully-static** Core AI asset for ANE.
 
-Une seule fonction `encode` :
-  inputs : input_features [1, 128, T_mel] fp16 (log-mel 100 Hz)
-           causal_mask   [1, T_enc, 1, T_enc] fp16 additif (k<=q et k>=q-750 -> 0, sinon -40000)
-           rope_cos/sin  [1, T_enc, 64] fp16 (tables RoPE theta=1e6, layout doublé)
-  output : audio_embeds  [1, T_tok, 3072] fp16  (T_tok = T_mel / 8, 12,5 embeds/s)
+Single function `encode`:
+  inputs : input_features [1, 128, T_mel] fp16 (100 Hz log-mel)
+           causal_mask   [1, T_enc, 1, T_enc] fp16 additive (k<=q and k>=q-750 -> 0, else -40000)
+           rope_cos/sin  [1, T_enc, 64] fp16 (RoPE tables theta=1e6, doubled layout)
+  output : audio_embeds  [1, T_tok, 3072] fp16  (T_tok = T_mel / 8, 12.5 embeds/s)
 
-Réutilise les primitives iOS d'Apple (Attention Conv2d 1x1 + SDPA par tête, RMSNorm,
-apply_rope) — le pattern prouvé ANE du décodeur — avec les différences Whisper-style
-de l'encodeur Voxtral : biais sur q/v/o_proj et down_proj, pas de GQA (32/32),
-head_dim 64, GELU approché par sigmoïde (x*sigmoid(1.702x)) sur le stem et le projector,
-RMSNorm en fp16 (pas d'upcast fp32, l'ANE ne le fait pas).
+Reuses Apple's iOS primitives (1x1 Conv2d Attention + per-head SDPA, RMSNorm,
+apply_rope) — the proven ANE pattern from the decoder — with the Whisper-style
+differences of the Voxtral encoder: bias on q/v/o_proj and down_proj, no GQA
+(32/32), head_dim 64, sigmoid-approximated GELU (x*sigmoid(1.702x)) on the stem
+and projector, and fp16 RMSNorm (no fp32 upcast, which ANE does not perform).
 
-Usage (depuis la racine du projet, avec le python du venv d'export) :
+Usage (from the project root, with the export venv's python):
     python export/export_voxtral_encoder.py \
-        --t-mel 2400 --out <répertoire-de-sortie>
+        --t-mel 2400 --out <output-dir>
 """
 import argparse
 import asyncio
@@ -25,8 +25,8 @@ import math
 import sys
 from pathlib import Path
 
-# Racine du projet sur sys.path pour les imports qualifiés (tools.paths, ...),
-# que ce script soit lancé directement ou via un wrapper.
+# Project root on sys.path for qualified imports (tools.paths, ...),
+# whether this script is run directly or via a wrapper.
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
@@ -39,26 +39,26 @@ from transformers import MistralConfig
 
 from coreai_torch import TorchConverter, get_decomp_table
 from coreai_models.models.ios.mistral import Attention as IOSAttention
-# MaxAbsRMSNorm : overflow-safe en fp16 (le flux résiduel de l'encodeur Voxtral
-# atteint |x|≈500 en couche 31 -> x² déborde le fp16 dans une RMSNorm classique).
-# floor="add" : forme acceptée par le compilateur ANE (clamp/reciprocal d'amax rejetés).
+# MaxAbsRMSNorm: overflow-safe in fp16 (the Voxtral encoder residual stream
+# reaches |x|≈500 at layer 31 -> x² overflows fp16 in a standard RMSNorm).
+# floor="add": form accepted by the ANE compiler (clamp/reciprocal of amax rejected).
 from coreai_models.primitives.ios.rms_norm import MaxAbsRMSNorm
 from coreai_models.primitives.ios.rope import rope_cos_sin, rope_inv_freq
 from coreai_models.primitives.ios.sdpa import SDPA
 
 from tools.paths import DEFAULT_MODEL_DIR
 
-MODEL_DIR = DEFAULT_MODEL_DIR  # défaut canonique (tools/paths.py), surchargeable via --model-dir
+MODEL_DIR = DEFAULT_MODEL_DIR  # canonical default (tools/paths.py), overridable via --model-dir
 NEG_INF_FP16 = -40000.0
 
 
 def gelu_ane(x: torch.Tensor) -> torch.Tensor:
-    """GELU approché ANE-friendly : x * sigmoid(1.702 x)."""
+    """ANE-friendly GELU approximation: x * sigmoid(1.702 x)."""
     return x * torch.sigmoid(1.702 * x)
 
 
 class EncAttention(IOSAttention):
-    """Attention iOS Apple + biais Whisper-style (q/v/o avec biais, k sans)."""
+    """Apple iOS Attention + Whisper-style bias (q/v/o with bias, k without)."""
 
     def __init__(self, config, layer_idx: int) -> None:
         super().__init__(config, layer_idx)
@@ -71,7 +71,7 @@ class EncAttention(IOSAttention):
 
 
 class EncMLP(nn.Module):
-    """MLP iOS (Conv2d 1x1, SiLU) avec biais sur down_proj uniquement."""
+    """iOS MLP (1x1 Conv2d, SiLU) with bias on down_proj only."""
 
     def __init__(self, dim: int, hidden_dim: int) -> None:
         super().__init__()
@@ -87,7 +87,7 @@ class EncMLP(nn.Module):
 
 
 class EncLayer(nn.Module):
-    """Couche encodeur pre-norm Whisper-style : x + attn(norm(x)) ; x + mlp(norm(x))."""
+    """Whisper-style pre-norm encoder layer: x + attn(norm(x)); x + mlp(norm(x))."""
 
     def __init__(self, config, layer_idx: int) -> None:
         super().__init__()
@@ -106,11 +106,11 @@ class EncLayer(nn.Module):
 
 
 class VoxtralEncoderANE(nn.Module):
-    """Encodeur audio Voxtral complet en une passe fully-static."""
+    """Full Voxtral audio encoder in a single fully-static pass."""
 
     def __init__(self, audio_config: dict, text_hidden: int, t_mel: int, downsample: int = 4) -> None:
         super().__init__()
-        assert t_mel % (2 * downsample) == 0, "T_mel doit être multiple de 8"
+        assert t_mel % (2 * downsample) == 0, "T_mel must be a multiple of 8"
         self.t_mel = t_mel
         self.t_enc = t_mel // 2
         self.t_tok = t_mel // (2 * downsample)
@@ -128,7 +128,7 @@ class VoxtralEncoderANE(nn.Module):
             max_position_embeddings=self.t_enc,
         )
 
-        # Conv stem causal (left_pad = kernel - stride, comme VoxtralRealtimeCausalConv1d)
+        # Causal conv stem (left_pad = kernel - stride, matching VoxtralRealtimeCausalConv1d)
         self.conv1 = nn.Conv2d(audio_config["num_mel_bins"], hidden, kernel_size=(1, 3), bias=True)
         self.conv2 = nn.Conv2d(hidden, hidden, kernel_size=(1, 3), stride=(1, 2), bias=True)
 
@@ -137,17 +137,17 @@ class VoxtralEncoderANE(nn.Module):
         )
         self.norm = MaxAbsRMSNorm(hidden, eps=audio_config["rms_norm_eps"], floor="add")
 
-        # Projector : regroupement de 4 frames sur l'axe canal puis 2 Conv2d 1x1 + GELU approx
+        # Projector: group 4 frames along the channel axis, then 2x 1x1 Conv2d + GELU approx
         self.downsample = downsample
         self.linear_1 = nn.Conv2d(hidden * downsample, text_hidden, kernel_size=1, bias=False)
         self.linear_2 = nn.Conv2d(text_hidden, text_hidden, kernel_size=1, bias=False)
 
     def forward(self, input_features, causal_mask, rope_cos, rope_sin):
-        # input_features : [1, 128, T_mel]
+        # input_features: [1, 128, T_mel]
         x = input_features.unsqueeze(2)                    # [1, 128, 1, T_mel]
-        x = F.pad(x, (2, 0, 0, 0))                         # conv1 : left_pad = 3-1 = 2
+        x = F.pad(x, (2, 0, 0, 0))                         # conv1: left_pad = 3-1 = 2
         x = gelu_ane(self.conv1(x))                        # [1, 1280, 1, T_mel]
-        x = F.pad(x, (1, 0, 0, 0))                         # conv2 : left_pad = 3-2 = 1
+        x = F.pad(x, (1, 0, 0, 0))                         # conv2: left_pad = 3-2 = 1
         x = gelu_ane(self.conv2(x))                        # [1, 1280, 1, T_enc]
         x = x.transpose(-3, -1)                            # [1, T_enc, 1, 1280]
 
@@ -155,7 +155,7 @@ class VoxtralEncoderANE(nn.Module):
             x = layer(x, rope_cos, rope_sin, causal_mask)
         x = self.norm(x)                                   # [1, T_enc, 1, 1280]
 
-        # Projector : [1, T_enc, 1280] -> [1, T_tok, 1280*4] (regroupe 4 frames, comme HF)
+        # Projector: [1, T_enc, 1280] -> [1, T_tok, 1280*4] (groups 4 frames, like HF)
         x = x.squeeze(2)                                   # [1, T_enc, 1280]
         x = x.reshape(1, self.t_tok, x.shape[-1] * self.downsample)
         x = x.transpose(1, 2).unsqueeze(2)                 # [1, 5120, 1, T_tok]
@@ -170,7 +170,7 @@ def build_encoder_config(model_dir: Path) -> tuple[dict, int]:
 
 
 def load_encoder_weights(path: Path, dtype: torch.dtype) -> dict:
-    """Charge les tenseurs audio_tower.* et multi_modal_projector.* en dtype cible."""
+    """Load audio_tower.* and multi_modal_projector.* tensors in the target dtype."""
     sd = {}
     with safe_open(path, framework="pt", device="cpu") as f:
         for k in f.keys():
@@ -180,14 +180,14 @@ def load_encoder_weights(path: Path, dtype: torch.dtype) -> dict:
 
 
 def remap_encoder_state_dict(sd: dict) -> dict:
-    """Remappe les noms HF vers les modules de VoxtralEncoderANE + reshape convs."""
+    """Remap HF weight names to VoxtralEncoderANE modules and reshape convolutions."""
     out = {}
     for k, v in sd.items():
         nk = k
         if k.startswith("audio_tower.embedder.conv1."):
             nk = k.replace("audio_tower.embedder.conv1.", "conv1.")
             if nk.endswith("weight"):
-                v = v.unsqueeze(2)  # [out, in, 3] -> [out, in, 1, 3] pour Conv2d
+                v = v.unsqueeze(2)  # [out, in, 3] -> [out, in, 1, 3] for Conv2d
         elif k.startswith("audio_tower.embedder.conv2."):
             nk = k.replace("audio_tower.embedder.conv2.", "conv2.")
             if nk.endswith("weight"):
@@ -207,7 +207,7 @@ def remap_encoder_state_dict(sd: dict) -> dict:
                 v = v.reshape(v.shape[0], v.shape[1], 1, 1)
         else:
             continue
-        # projections attention/MLP : Linear [out, in] -> Conv2d 1x1 [out, in, 1, 1]
+        # attention/MLP projections: Linear [out, in] -> Conv2d 1x1 [out, in, 1, 1]
         if nk.endswith("_proj.weight"):
             v = v.reshape(v.shape[0], v.shape[1], 1, 1)
         out[nk] = v
@@ -216,9 +216,9 @@ def remap_encoder_state_dict(sd: dict) -> dict:
 
 def make_encoder_inputs(t_mel: int, t_enc: int, rope_theta: float, head_dim: int, window: int,
                         dtype: torch.dtype = torch.float16) -> dict:
-    """Inputs de référence : features nulles, masque causal+fenêtre, tables RoPE."""
+    """Reference inputs: zero features, causal+window mask, and RoPE tables."""
     input_features = torch.zeros(1, 128, t_mel, dtype=dtype)
-    # mask[k, q] = 0 si k <= q et k >= q - window, sinon -40000 ; shape [1, T_enc, 1, T_enc]
+    # mask[k, q] = 0 if k <= q and k >= q - window, else -40000; shape [1, T_enc, 1, T_enc]
     k = torch.arange(t_enc).view(1, -1, 1, 1)
     q = torch.arange(t_enc).view(1, 1, 1, -1)
     mask = torch.zeros(1, t_enc, 1, t_enc, dtype=dtype)
@@ -238,7 +238,7 @@ def make_encoder_inputs(t_mel: int, t_enc: int, rope_theta: float, head_dim: int
 
 async def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--t-mel", type=int, default=2400, help="frames mel (multiple de 8) ; 2400 = 24 s")
+    ap.add_argument("--t-mel", type=int, default=2400, help="mel frames (multiple of 8); 2400 = 24 s")
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     args = ap.parse_args()
@@ -250,7 +250,7 @@ async def main() -> None:
     head_dim = audio_cfg["head_dim"]
     window = audio_cfg["sliding_window"]
     t_enc = args.t_mel // 2
-    print(f"encodeur: layers={audio_cfg['num_hidden_layers']} hidden={audio_cfg['hidden_size']} "
+    print(f"encoder: layers={audio_cfg['num_hidden_layers']} hidden={audio_cfg['hidden_size']} "
           f"heads={audio_cfg['num_attention_heads']} head_dim={head_dim} "
           f"T_mel={args.t_mel} T_enc={t_enc} T_tok={args.t_mel // 8} window={window}", flush=True)
 

@@ -6,4 +6,4 @@
 - [OPERATIONS.md](OPERATIONS.md): environment variables, tests, worker, and disk/cache hygiene.
 - [BENCHMARK.md](BENCHMARK.md): release benchmark protocol and separation from historical measurements.
 
-Earlier experiment reports are in `docs/archive/`; they are historical snapshots, not instructions for the refactored code. Some archived reports are in French and are preserved without rewriting their measurements.
+Earlier experiment reports are in `docs/archive/`; they are historical snapshots, not instructions for the refactored code. Archived reports have been translated to English without altering their original measurements.

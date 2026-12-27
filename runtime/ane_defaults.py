@@ -1,4 +1,4 @@
-"""Constantes partagées par le CLI, l'API et le worker ANE (sans dépendances lourdes)."""
+"""Constants shared by the CLI, API, and ANE worker (no heavy dependencies)."""
 
 DEFAULT_MIN_TEXT_MARGIN = 2.0
 DEFAULT_MIN_TEXT_LOGPROB = -2.0

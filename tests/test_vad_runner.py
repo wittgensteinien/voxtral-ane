@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests du runner VAD avec un transcriber factice, sans ANE."""
+"""Tests for the VAD runner with a fake transcriber, without ANE."""
 from __future__ import annotations
 
 import asyncio
@@ -43,7 +43,7 @@ class FakeTranscriber:
 
     async def transcribe(self, wav, sr, meta):
         if self.fail:
-            raise RuntimeError("échec factice")
+            raise RuntimeError("fake failure")
         self.calls.append((meta["start_sample"], meta["end_sample"]))
         empty = self.empty
         return {

@@ -1,15 +1,14 @@
-"""Téléchargement et vérification hors ligne des assets Hugging Face.
+"""Download and offline verification of Hugging Face assets.
 
-Le module ne dépend que de la bibliothèque standard à l'import.
-``huggingface_hub`` est importé dans :func:`download_and_verify` et
-``coreai.runtime`` seulement dans :func:`load_aimodel` lorsqu'aucun loader de
-test n'est fourni.
+This module depends only on the standard library at import time.
+``huggingface_hub`` is imported inside :func:`download_and_verify` and
+``coreai.runtime`` only inside :func:`load_aimodel` when no test loader is
+provided.
 
-Les chemins du manifeste sont des chemins relatifs POSIX canoniques.  Les
-symlinks présents dans un cache HF sont volontairement suivis pour la lecture :
-un blob peut donc avoir une cible résolue hors de la racine du snapshot.  Le
-confinement de sécurité est lexical, sur les chemins déclarés, et ne repose pas
-sur la résolution des cibles.
+Manifest paths are canonical POSIX relative paths. Symlinks inside an HF cache
+are intentionally followed when reading, so a blob may resolve outside the
+snapshot root. Security confinement is lexical, enforced on the declared paths,
+and does not rely on target resolution.
 """
 
 from __future__ import annotations
@@ -60,20 +59,20 @@ _READ_SIZE = 1024 * 1024
 
 
 class ManifestError(ValueError):
-    """Le manifeste est invalide, non authentifié ou a changé pendant le téléchargement."""
+    """The manifest is invalid, unauthenticated, or changed during download."""
 
 
 class AssetVerificationError(ValueError):
-    """Un fichier déclaré ou le contenu d'un bundle ne correspond pas au manifeste."""
+    """A declared file or bundle contents did not match the manifest."""
 
 
 @dataclass(frozen=True)
 class VerifiedSnapshot:
-    """Racine et entrées dont les empreintes ont été vérifiées.
+    """Root path and entries whose digests have been verified.
 
-    ``files`` conserve l'ordre du manifeste et contient une copie des entrées
-    ``{path, sha256, size}``.  Le manifeste lui-même est copié afin qu'une
-    modification ultérieure du dictionnaire d'entrée ne change pas le snapshot.
+    ``files`` preserves manifest order and holds a copy of each
+    ``{path, sha256, size}`` entry. The manifest itself is copied so later
+    mutations of the input dictionary do not alter the snapshot.
     """
 
     root: Path
@@ -82,33 +81,33 @@ class VerifiedSnapshot:
 
 
 def _validate_relative_path(value: Any) -> str:
-    """Valide un chemin relatif POSIX sans toucher au système de fichiers."""
+    """Validate a POSIX relative path without touching the filesystem."""
     if not isinstance(value, str) or not value:
         raise ManifestError("file path must be a non-empty string")
     if "\x00" in value:
         raise ManifestError("file path contains a NUL byte")
     if "\\" in value:
         raise ManifestError(f"backslash is forbidden in file path: {value!r}")
-    # PureWindowsPath détecte aussi C:/..., C:... et les chemins UNC, même
-    # lorsque le vérificateur tourne sur POSIX.
+    # PureWindowsPath also catches C:/..., C:..., and UNC paths even when the
+    # verifier runs on POSIX.
     windows_path = PureWindowsPath(value)
     if value.startswith("/") or Path(value).is_absolute() or windows_path.drive:
         raise ManifestError(f"absolute file path is forbidden: {value!r}")
     parts = value.split("/")
-    # Les segments vides et '.' sont refusés pour éviter les alias de chemins et
-    # les doublons qui seraient difficiles à détecter sur des FS différents.
+    # Empty and '.' segments are rejected to prevent path aliases and
+    # duplicates that would be hard to detect across different filesystems.
     if any(part in {"", ".", ".."} for part in parts):
         raise ManifestError(f"non-canonical or traversing file path: {value!r}")
     return value
 
 
 def _path_from_relative(root: Path, relative_path: str) -> Path:
-    """Joint un chemin déjà validé sans résoudre ses symlinks."""
+    """Join an already-validated path without resolving its symlinks."""
     return root.joinpath(*relative_path.split("/"))
 
 
 def _bundle_roots_for_file(relative_path: str) -> set[str]:
-    """Retourne les racines .aimodel qui contiennent ce fichier."""
+    """Return the .aimodel bundle roots containing this file."""
     parts = relative_path.split("/")
     return {
         "/".join(parts[: index + 1])
@@ -118,7 +117,7 @@ def _bundle_roots_for_file(relative_path: str) -> set[str]:
 
 
 def _validate_manifest(manifest: Any) -> tuple[list[dict[str, Any]], set[str]]:
-    """Valide le schéma et retourne des entrées copiées et les bundles déclarés."""
+    """Validate the schema and return copied entries plus declared bundles."""
     if not isinstance(manifest, Mapping):
         raise ManifestError("manifest must be a JSON object")
     unknown_keys = set(manifest) - _MANIFEST_KEYS
@@ -176,7 +175,7 @@ def _validate_manifest(manifest: Any) -> tuple[list[dict[str, Any]], set[str]]:
         if type(size) is not int or size < 0:
             raise ManifestError(f"files[{index}].size must be a non-negative integer")
 
-        # Un .aimodel est un répertoire, jamais une entrée de fichier elle-même.
+        # An .aimodel is a directory, never a file entry itself.
         if relative_path.split("/")[-1].endswith(".aimodel"):
             raise ManifestError(
                 f".aimodel bundle path must be a directory: {relative_path!r}"
@@ -195,7 +194,7 @@ def _validate_manifest(manifest: Any) -> tuple[list[dict[str, Any]], set[str]]:
 
 
 def _hash_file_and_size(path: Path) -> tuple[str, int]:
-    """Hash un fichier par blocs et compte les octets réellement lus."""
+    """Hash a file in chunks and count the bytes actually read."""
     digest = hashlib.sha256()
     size = 0
     with path.open("rb") as handle:
@@ -209,15 +208,15 @@ def _hash_file_and_size(path: Path) -> tuple[str, int]:
 
 
 def sha256_file(path: str | os.PathLike[str]) -> str:
-    """Retourne le SHA256 hexadécimal d'un fichier, lu par blocs."""
+    """Return the hexadecimal SHA256 digest of a file, read in chunks."""
     return _hash_file_and_size(Path(path))[0]
 
 
 def make_file_entry(root: str | os.PathLike[str], relative_path: str) -> dict[str, Any]:
-    """Construit une entrée de manifeste pour un fichier de staging.
+    """Build a manifest entry for a staging file.
 
-    Cette fonction est destinée à un futur outil de packaging.  Elle applique les
-    mêmes règles lexicales que le vérificateur et ne résout pas les symlinks.
+    Intended for a packaging tool. Applies the same lexical rules as the
+    verifier and does not resolve symlinks.
     """
     relative_path = _validate_relative_path(relative_path)
     path = _path_from_relative(Path(root), relative_path)
@@ -262,12 +261,12 @@ def _inside_aimodel(relative_path: str) -> bool:
 
 
 def _scan_aimodel_content(root: Path) -> tuple[set[str], set[str]]:
-    """Retourne les fichiers et racines de bundles présents sur le disque.
+    """Return the files and bundle roots present on disk.
 
-    Les parcours utilisent des chemins logiques relatifs à ``root``.  Les symlinks
-    de répertoires sont suivis avec détection de cycles, mais leur cible résolue
-    n'est jamais comparée à la racine : cela conserve le comportement des caches HF
-    dont les fichiers sont des symlinks vers des blobs externes.
+    Traversal uses logical paths relative to ``root``. Directory symlinks are
+    followed with cycle detection, without comparing their resolved target to
+    the root, preserving HF cache behavior where files are symlinks to
+    external blobs.
     """
     files: set[str] = set()
     bundles: set[str] = set()
@@ -312,8 +311,8 @@ def _scan_aimodel_content(root: Path) -> tuple[set[str], set[str]]:
                     bundles.add(relative)
                 walk(Path(child.path), relative, next_ancestors)
             elif _inside_aimodel(relative):
-                # Les symlinks vers des fichiers (y compris hors de root) sont des fichiers
-                # logiques du bundle et doivent donc être déclarés et vérifiés.
+                # File symlinks (including outside root) are logical files of
+                # the bundle and must therefore be declared and verified.
                 files.add(relative)
 
     walk(root, "", frozenset())
@@ -323,11 +322,11 @@ def _scan_aimodel_content(root: Path) -> tuple[set[str], set[str]]:
 def verify_snapshot(
     root: str | os.PathLike[str], manifest: Mapping[str, Any]
 ) -> VerifiedSnapshot:
-    """Vérifie le schéma, chaque empreinte et l'exhaustivité des bundles.
+    """Verify the schema, every digest, and bundle completeness.
 
-    Seuls les fichiers situés dans des répertoires ``.aimodel`` sont soumis à la
-    détection de fichiers non déclarés.  ``manifest.json`` n'a pas à s'auto-hacher :
-    il peut être absent de ``files`` sans erreur.
+    Only files inside ``.aimodel`` directories are checked for undeclared
+    files. ``manifest.json`` does not need to hash itself and may be omitted
+    from ``files`` without error.
     """
     entries, declared_bundles = _validate_manifest(manifest)
     root_path = Path(root)
@@ -387,14 +386,14 @@ def download_and_verify(
     token: str | None = None,
     manifest_sha256: str | None = None,
 ) -> VerifiedSnapshot:
-    """Télécharge d'abord le manifeste, puis seulement les fichiers déclarés.
+    """Download the manifest first, then only the declared files.
 
-    Le manifeste est relu après le second appel et comparé à la première version.
-    Le token est transmis à ``snapshot_download`` mais n'est jamais journalisé ni
-    inclus dans les messages de ce module.
+    The manifest is re-read after the second download call and compared against
+    the first copy. The token is forwarded to ``snapshot_download`` and is
+    never logged or included in messages from this module.
     """
-    # Import paresseux : les utilisateurs de verify_snapshot n'ont pas besoin du
-    # client HF, et les tests peuvent fournir un faux module sans réseau.
+    # Lazy import: callers of verify_snapshot do not need the HF client, and
+    # tests can supply a fake module without network access.
     from huggingface_hub import snapshot_download
 
     common_kwargs = {
@@ -412,7 +411,7 @@ def download_and_verify(
     )
     first_payload, first_manifest = _read_manifest(first_root)
     if manifest_sha256 is not None:
-        # Vérifie l'empreinte avant de télécharger les gros fichiers.
+        # Check the digest before downloading large files.
         _check_manifest_sha256(first_payload, manifest_sha256)
     first_entries, _ = _validate_manifest(first_manifest)
 
@@ -433,7 +432,7 @@ def download_and_verify(
 
 
 def _snapshot_paths(snapshot: VerifiedSnapshot) -> set[str]:
-    """Extrait les chemins vérifiés, y compris pour un mapping path -> entrée."""
+    """Extract verified paths, including from a path -> entry mapping."""
     raw_files = snapshot.files
     if isinstance(raw_files, Mapping):
         raw_files = list(raw_files.values())
@@ -443,8 +442,8 @@ def _snapshot_paths(snapshot: VerifiedSnapshot) -> set[str]:
             if isinstance(entry, Mapping):
                 path = entry.get("path")
             elif isinstance(entry, str):
-                # Tolère une construction manuelle simple sans changer le format produit
-                # par verify_snapshot.
+                # Tolerate simple manual construction without changing the
+                # format produced by verify_snapshot.
                 path = entry
             else:
                 path = None
@@ -463,12 +462,11 @@ async def load_aimodel(
     loader: Any = None,
     **kwargs: Any,
 ) -> Any:
-    """Charge un bundle ``.aimodel`` seulement s'il est déclaré et vérifié.
+    """Load an ``.aimodel`` bundle only if it is declared and verified.
 
-    ``loader`` est un point d'injection pour les tests.  Il ne contourne ni la
-    validation lexicale ni les contrôles d'appartenance au snapshot.  Si le loader
-    retourne un awaitable, il est attendu ; sinon sa valeur est retournée telle
-    quelle.
+    ``loader`` is a test injection hook. It does not bypass lexical validation
+    or snapshot membership checks. If the loader returns an awaitable it is
+    awaited; otherwise its return value is returned directly.
     """
     try:
         relative_path = _validate_relative_path(relative_path)
@@ -477,9 +475,9 @@ async def load_aimodel(
     if not relative_path.endswith(".aimodel"):
         raise AssetVerificationError("load_aimodel expects a .aimodel directory")
 
-    # Revalide le manifeste sans relire les gros fichiers.  Le snapshot est censé
-    # provenir de verify_snapshot ; cette comparaison empêche aussi un loader de
-    # test d'utiliser un chemin absent des entrées vérifiées.
+    # Revalidate the manifest without rereading large files. The snapshot is
+    # expected to come from verify_snapshot; this check also prevents a test
+    # loader from loading a path absent from the verified entries.
     manifest_entries, declared_bundles = _validate_manifest(snapshot.manifest)
     manifest_paths = {entry["path"] for entry in manifest_entries}
     verified_paths = _snapshot_paths(snapshot)
@@ -498,7 +496,7 @@ async def load_aimodel(
         raise AssetVerificationError(f"verified bundle is missing: {relative_path}")
 
     if loader is None:
-        # Surtout ne pas importer coreai pour les tests avec loader injecté.
+        # Never import coreai for tests using an injected loader.
         from coreai.runtime import AIModel
 
         loader = AIModel.load

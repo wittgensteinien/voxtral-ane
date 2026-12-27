@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exécute séquentiellement transcribe_ane.py sur un manifeste de validation."""
+"""Sequentially runs transcribe_ane.py over a validation manifest."""
 import argparse
 import json
 import os
@@ -50,11 +50,11 @@ def main():
     ap.add_argument("--prefill-qlen", type=int, choices=(8, 16, 64), default=None)
     ap.add_argument("--max-new", type=int, default=1024)
     ap.add_argument("--fallback", choices=("none", "auto", "shift", "sample"), default="none",
-                    help="repli du nouveau pipeline ; none préserve les benchmarks historiques")
+                    help="fallback mode of the new pipeline; none preserves historical benchmarks")
     ap.add_argument("--fallback-shift-ms", type=int, default=120)
     ap.add_argument("--fallback-temperatures", type=str, default="0.2,0.4")
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--timeout", type=int, default=900, help="timeout par run en secondes")
+    ap.add_argument("--timeout", type=int, default=900, help="per-run timeout in seconds")
     ap.add_argument("--skip-existing", action="store_true")
     args = ap.parse_args()
 
@@ -67,7 +67,7 @@ def main():
             continue
         selected.append((name, clip))
     if not selected:
-        raise ValueError("Aucun clip sélectionné")
+        raise ValueError("No clip selected")
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     results_path = args.output_dir / "results.json"
@@ -88,16 +88,16 @@ def main():
     available = {k: v for k, v in CONFIGS.items()
                  if all(asset_path(p).exists() for p in v)}
     if not asset_path(args.encoder).exists():
-        raise FileNotFoundError(f"encodeur absent: {args.encoder}")
+        raise FileNotFoundError(f"missing encoder: {args.encoder}")
     lm_head_path = ROOT / "assets/ane/lmhead/lmhead.aimodel"
     if not lm_head_path.exists():
-        raise FileNotFoundError(f"lm_head absent: {lm_head_path}")
+        raise FileNotFoundError(f"missing lm_head: {lm_head_path}")
     missing = [c for c in args.configs if c not in available]
     if missing:
-        print(f"configs ignorées (assets absents, à ré-exporter) : {missing}", flush=True)
+        print(f"skipped configs (missing assets, re-export required): {missing}", flush=True)
     args.configs = [c for c in args.configs if c in available]
     if not args.configs:
-        raise SystemExit("aucune config utilisable : assets absents")
+        raise SystemExit("no usable config: missing assets")
 
     for config in args.configs:
         prefill_qlen = args.prefill_qlen or DEFAULT_PREFILL[config]
@@ -111,8 +111,8 @@ def main():
                 save_results()
                 continue
 
-            # Ne jamais laisser des artefacts d'un run précédent faire croire
-            # à une réussite si le nouveau processus crashe.
+            # Never leave artifacts from a previous run that could falsely
+            # indicate success if the new process crashes.
             for artifact in ("timing.json", "text.txt", "generated_ids.json", "detection.json"):
                 stale = out_dir / artifact
                 if stale.exists():
@@ -153,7 +153,7 @@ def main():
                     returncode = completed.returncode
                 except subprocess.TimeoutExpired:
                     timed_out = True
-                    log.write(f"\nTIMEOUT après {args.timeout} s\n")
+                    log.write(f"\nTIMEOUT after {args.timeout} s\n")
             wall_s = time.perf_counter() - t0
             timing_path = out_dir / "timing.json"
             timing = json.loads(timing_path.read_text()) if timing_path.exists() else {}
@@ -171,10 +171,10 @@ def main():
             results.append(timing)
             save_results()
             text_path = out_dir / "text.txt"
-            excerpt = text_path.read_text()[:160] if text_path.exists() else "<pas de texte>"
-            print(f"  rc={returncode} wall={wall_s:.1f}s timeout={timed_out} : {excerpt}", flush=True)
+            excerpt = text_path.read_text()[:160] if text_path.exists() else "<no text>"
+            print(f"  rc={returncode} wall={wall_s:.1f}s timeout={timed_out}: {excerpt}", flush=True)
 
-    print(f"Résultats : {results_path}", flush=True)
+    print(f"Results: {results_path}", flush=True)
 
 
 if __name__ == "__main__":

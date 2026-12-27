@@ -8,9 +8,9 @@ Run Mistral's **Voxtral Mini 4B Realtime** locally on the **Apple Neural Engine 
 
 **[Hugging Face model](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model card](docs/current/MODEL-CARD.md)**
 
-> **Research preview v0.1.1.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed.
+> **Research preview v0.1.2.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed.
 
-v0.1.1 is a documentation and package-version update. The model bundles and pinned `manifest.json` are byte-identical to v0.1.0; the manifest's own `tag` field therefore remains `v0.1.0`.
+v0.1.2 translates all remaining notices, benchmark reports, archived reports, and CLI/code messages to English and removes legacy compatibility shims and pre-release scratch scripts (still preserved in the `v0.1.0`/`v0.1.1` Git tags), with no algorithmic or model-bundle changes. The model bundles and pinned `manifest.json` remain byte-identical to v0.1.0; the manifest's own `tag` field therefore remains `v0.1.0`.
 
 ![Median hot wall time for HF MPS FP16, ANE greedy and ANE spec32 on three clips](docs/assets/benchmark-wall-time.png)
 
@@ -46,7 +46,7 @@ from runtime.hf_assets import download_and_verify
 print(
     download_and_verify(
         "wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4",
-        revision="v0.1.1",
+        revision="v0.1.2",
         manifest_sha256="30e382f1b60981a1b0b1ce80da78c046418c6cf4fcb22c0bcf170c652a702763",
     ).root
 )
@@ -76,7 +76,7 @@ cat "$PWD/transcription-out/text.txt"
 
 `encoder1600` is intended for short clips and VAD slices up to about 10.5 seconds. For direct inference up to about 25 seconds, use `encoder3000/encoder.aimodel` with `--t-mel 3000`. For longer files, use the VAD workflow in the [Model card](docs/current/MODEL-CARD.md).
 
-The v0.1.1 entry point is the Python script above; there is no installed `voxtral-ane` console command.
+The v0.1.2 entry point is the Python script above; there is no installed `voxtral-ane` console command.
 
 ## Compatibility
 
@@ -170,7 +170,7 @@ See [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and a
 
 The development suite reports **191/191 tests passing**. It covers pure logic, fake runners, wrappers, manifests, mocked HF downloads, benchmark protocols, and `powermetrics` capture/validation. Two corpus-dependent tests skip cleanly when their optional local corpora are absent; fake-runner tests do not replace real ANE inference.
 
-The **v0.1.0** fresh-clone/fresh-venv functional clean-room passed: exact-lock installation, 19/19 verified HF files, short and long-VAD transcription, explicit cold recompilation of four bundles, and 191/191 tests with no skips. See the [historical v0.1.0 clean-room report](docs/current/CLEANROOM.md). v0.1.1 makes no inference-runtime code changes and claims no new clean-room transcription or performance measurement; its release checks are the offline test suite and package builds.
+The **v0.1.0** fresh-clone/fresh-venv functional clean-room passed: exact-lock installation, 19/19 verified HF files, short and long-VAD transcription, explicit cold recompilation of four bundles, and 191/191 tests with no skips. See the [historical v0.1.0 clean-room report](docs/current/CLEANROOM.md). v0.1.2 translates remaining notices, reports, and CLI/code messages to English and removes pre-release scratch/wrapper scripts with no algorithmic or model-bundle changes, and claims no new clean-room transcription or performance measurement; its release checks are the offline test suite and package builds.
 
 To reproduce performance measurements, follow the sequential protocol and machine preflight in [BENCHMARK.md](docs/current/BENCHMARK.md). A future optimized MLX comparison would be a useful separate baseline; it is not part of this release.
 

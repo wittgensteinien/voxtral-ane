@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Empreintes locales des assets et du runtime pour les reprises VAD.
+"""Local asset and runtime fingerprints for VAD resume checks.
 
-Les empreintes sont des SHA256 de métadonnées et de petits fichiers de configuration.
-Les gros fichiers de poids sont identifiés par chemin, taille et mtime afin de ne pas
-relire plusieurs Go à chaque planification. Aucune empreinte ne contient de secret.
+Fingerprints are SHA256 hashes of metadata and small configuration files.
+Large weight files are identified by path, size, and mtime to avoid rereading
+several GB on every planning pass. No fingerprint contains secrets.
 """
 from __future__ import annotations
 
@@ -14,8 +14,8 @@ from pathlib import Path
 
 IDENTITY_VERSION = 1
 SMALL_FILE_HASH_MAX = 16 * 1024 * 1024
-# Chemins relatifs canoniques depuis la racine du projet (les sources ont été
-# déplacées dans runtime/ et export/ ; « export » s'importe via importlib).
+# Canonical relative paths from the project root (sources were moved to
+# runtime/ and export/; `export` is imported via importlib).
 PIPELINE_SOURCE_FILES = (
     "runtime/ane_asset_identity.py",
     "runtime/ane_defaults.py",
@@ -69,8 +69,8 @@ def _file_identity(path: Path) -> dict:
         try:
             result["sha256"] = _sha256_file(path)
         except OSError as error:
-            # TOCTOU possible entre stat et lecture : enregistrer l'échec dans
-            # l'empreinte plutôt que de laisser une exception brute.
+            # Possible TOCTOU between stat and read: record the failure in the
+            # fingerprint instead of letting a raw exception propagate.
             result["read_error"] = type(error).__name__
     return result
 
@@ -104,8 +104,8 @@ def _directory_identity(path: Path) -> dict:
             "size": int(file_stat.st_size),
             "mtime_ns": int(file_stat.st_mtime_ns),
         }
-        # tokenizer, configs processeur et autres petits fichiers sont hashés :
-        # une réécriture dans le dossier ne passe donc pas inaperçue.
+        # Tokenizer, processor configs, and other small files are hashed so
+        # any rewrite inside the directory does not go unnoticed.
         if file_stat.st_size <= SMALL_FILE_HASH_MAX:
             try:
                 entry["sha256"] = _sha256_file(file)
@@ -141,8 +141,8 @@ def assets_fingerprint(model_dir, encoder, chunks, lm_head) -> str:
 
 
 def runtime_fingerprint() -> str:
-    """Hash des sources et versions qui peuvent changer les IDs produits."""
-    # Ce fichier est dans runtime/ : la racine du projet est parents[1].
+    """Hash of source files and package versions that can affect generated IDs."""
+    # This file lives in runtime/: the project root is parents[1].
     root = Path(__file__).resolve().parents[1]
     sources = {
         relative_path: _sha256_file(root / relative_path)

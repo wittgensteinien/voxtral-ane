@@ -1,10 +1,10 @@
-# Smoke ANE de l’étape 1 — code refactoré
+# Step 1 ANE smoke test — refactored code
 
-Date du run : 2026-12-25. Machine : MacBook Pro M1 Pro 32 Go, macOS 27.2.1, Python 3.11.14 dans le venv Core AI validé. Un seul processus ANE, aucun benchmark concurrent.
+Run date: 2026-12-25. Machine: MacBook Pro M1 Pro 32 GB, macOS 27.2.1, Python 3.11.14 in the validated Core AI virtual environment. Single ANE process, no concurrent benchmarks.
 
-## Commande
+## Command
 
-Depuis la racine du projet, avec les chemins d’assets relatifs suivants :
+From the project root, with the following relative asset paths:
 
 ```bash
 VOXTRAL_WORK_DIR=/tmp USE_OS_COREAI=1 PYTHONUNBUFFERED=1 \
@@ -15,59 +15,59 @@ VOXTRAL_WORK_DIR=/tmp USE_OS_COREAI=1 PYTHONUNBUFFERED=1 \
            assets/ane/pal4/chunk1/decoder.aimodel \
   --lm-head assets/ane/lmhead/lmhead.aimodel \
   --t-mel 1600 --spec-draft 32 --fallback auto \
-  --output-dir <répertoire-temporaire-hors-dépôt>
+  --output-dir <temporary-directory-outside-repo>
 ```
 
-Le Python réel était celui du venv validé par `requirements-lock.txt`. Les artefacts bruts et le log shell sont hors du dépôt ; le log n’est pas publié car les warnings Python peuvent contenir des chemins locaux.
+The actual Python interpreter came from the virtual environment validated by `requirements-lock.txt`. Raw artifacts and shell logs are kept outside the repository; the shell log is not published because Python warnings can contain local paths.
 
-## Comparaison à la référence historique
+## Comparison against the historical reference
 
-Référence : `docs/archive/benchmarks/pal4/transcribe-spec32-final.md` (conversion Markdown du log original, contenu vérifié).
+Reference: `docs/archive/benchmarks/pal4/transcribe-spec32-final.md` (Markdown conversion of the original log, verified content).
 
-| Contrôle | Référence | Code refactoré | Verdict |
+| Check | Reference | Refactored code | Verdict |
 |---|---|---|---|
-| Texte | `Bonjour, ceci est un test de transcription audio sur le neural angine.` | identique | **OK** |
-| IDs générés | 69 | 69, strictement identiques dans le même ordre | **OK** |
-| SHA256 des IDs JSON canoniques compacts | `331a78649a9edfe213a214c4fd07530f0e76611305fa6e3a44aa27012535b142` | identique | **OK** |
+| Text | `Bonjour, ceci est un test de transcription audio sur le neural angine.` | identical | **OK** |
+| Generated IDs | 69 | 69, strictly identical in the same order | **OK** |
+| SHA256 of compact canonical JSON IDs | `331a78649a9edfe213a214c4fd07530f0e76611305fa6e3a44aa27012535b142` | identical | **OK** |
 | Passes | 31 | 31 | **OK** |
-| Fallback | — | `not_triggered`, essai `initial` | **OK** |
+| Fallback | — | `not_triggered`, attempt `initial` | **OK** |
 
-La comparaison des IDs a été faite par programme, par égalité de listes, pas par inspection visuelle.
+ID comparison was performed programmatically by list equality, not visual inspection.
 
-## Temps mesurés sur ce smoke
+## Timings measured on this smoke run
 
-Ces valeurs tracent le run ; elles ne remplacent pas le benchmark de release à médiane n=3.
+These values trace the run; they do not replace the n=3 median release benchmark.
 
-| Scope | Valeur |
+| Scope | Value |
 |---|---:|
-| Wall shell `real`, imports inclus | 10,05 s |
-| `total_seconds` froid, hors imports initiaux | 6,712375 s |
-| `hot_total_seconds`, tous les essais | 3,441121 s |
-| Essai initial sélectionné | 3,438428 s |
-| Chargement des assets | 2,544668 s |
-| Processeur | 0,091671 s |
-| Encodeur | 0,531227 s |
-| Prefill | 0,911842 s |
-| Decode | 1,883747 s |
-| Débit decode indicatif | 36,629131 tok/s |
+| Shell `real` wall time, imports included | 10.05 s |
+| Cold `total_seconds`, excluding initial imports | 6.712375 s |
+| `hot_total_seconds`, all attempts | 3.441121 s |
+| Selected initial attempt | 3.438428 s |
+| Asset load | 2.544668 s |
+| Processor | 0.091671 s |
+| Encoder | 0.531227 s |
+| Prefill | 0.911842 s |
+| Decode | 1.883747 s |
+| Indicative decode throughput | 36.629131 tok/s |
 
-## Empreintes du run
+## Run fingerprints
 
-- Sources : 133 fichiers Python canoniques/wrappers + `pyproject.toml` + `requirements-lock.txt` ; SHA256 ordonné `3f254a7a504551c1a87d0557663603cb49e34913ac5cc27eac789fee39d98e90`.
-- `runtime_sha256` : `102f91d2abafcb05a3ecf054f25aadd8a0b8ba130eb0081ab9cdbdfbd09b1b47`.
-- `assets_sha256` local : `cf531e0d84dffaa37072af4167ec919dae8945b33aa7e1b9d88aad71f42ee907`. Cette empreinte inclut les chemins locaux ; le futur manifeste HF fournit l’identité portable fichier par fichier.
+- Sources: 133 canonical/wrapper Python files + `pyproject.toml` + `requirements-lock.txt`; ordered SHA256 `3f254a7a504551c1a87d0557663603cb49e34913ac5cc27eac789fee39d98e90`.
+- `runtime_sha256`: `102f91d2abafcb05a3ecf054f25aadd8a0b8ba130eb0081ab9cdbdfbd09b1b47`.
+- Local `assets_sha256`: `cf531e0d84dffaa37072af4167ec919dae8945b33aa7e1b9d88aad71f42ee907`. This fingerprint includes local paths; the HF manifest provides portable file-by-file identity.
 
-Empreintes des artefacts bruts :
+Raw artifact digests:
 
-| Artefact | SHA256 |
+| Artifact | SHA256 |
 |---|---|
 | `generated_ids.json` | `ecea7d26bd96d68e49123310b7edd003742a56450043ead2c8d5394de4045301` |
 | `timing.json` | `2758e4ed35185abbbcbdb92b17da2eb32e94e293e2ff89c3b1749dd0edf119ca` |
 | `detection.json` | `bd580ddd2dea9704a43ab4e028a47620bd5e5126b77deaebc699731d1095afe3` |
 | `text.txt` | `8e8e6788e3e54f67c019f2065de8925ef6b5f9358afdc55ba7da5c5b159122e0` |
 
-## Hygiène et conclusion
+## Hygiene and conclusion
 
-Le run a laissé un temporaire MPSGraph de 768 Mio, supprimé par `tools/clean_ane_temps.sh` ; aucun répertoire MPSGraph ni processus ANE ne restait ensuite. Les JSON produits ne contenaient ni nom réel ni chemin personnel au scan.
+The run left a 768 MiB MPSGraph temporary directory, removed by `tools/clean_ane_temps.sh`; no MPSGraph directory or ANE process remained afterward. Produced JSONs contained no real name or personal path when scanned.
 
-**Non-régression validée sur `test_fr.wav` pour le code refactoré.** Cela ne remplace ni une nouvelle campagne FLEURS ni le benchmark GPU/ANE de l’étape 2.
+**Non-regression validated on `test_fr.wav` for the refactored code.** This does not replace a new FLEURS campaign or the Step 2 GPU/ANE benchmark.

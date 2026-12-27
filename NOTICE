@@ -1,33 +1,34 @@
-voxtral-ane — notices et attributions
-========================================
+voxtral-ane — notices and attributions
+======================================
 
-Projet
-------
-Le code original de voxtral-ane est distribué sous Apache License 2.0 ;
-voir LICENSE. Ce projet est une expérience de recherche indépendante et n'est
-ni édité ni approuvé par Apple ou Mistral AI.
+Project
+-------
+Original code in voxtral-ane is distributed under the Apache License 2.0;
+see LICENSE. This project is an independent community research experiment
+and is neither affiliated with nor endorsed or sponsored by Apple or Mistral AI.
 
-Modèle source
--------------
-Voxtral Mini 4B Realtime 2602 est fourni par Mistral AI sous Apache License 2.0.
-Dépôt source : https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602
-Révision validée : 8160ae27f7475eb76809dc4ac296817a05fc60e8
-Les poids du modèle ne sont pas relicenciés par ce projet et ne sont pas inclus
-dans le dépôt GitHub.
+Source model
+------------
+Voxtral Mini 4B Realtime 2602 is provided by Mistral AI under the Apache
+License 2.0.
+Source repository: https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602
+Validated revision: 8160ae27f7475eb76809dc4ac296817a05fc60e8
+The model weights are not relicensed by this project and are not included in
+the GitHub repository.
 
 Apple Core AI
 -------------
-Certaines recettes et primitives d'export sont adaptées ou utilisées depuis
-apple/coreai-models, coreai-core, coreai-torch et coreai-opt.
-Copyright 2026 Apple Inc. Ces composants sont sous BSD 3-Clause ; leur licence
-est conservée dans licenses/Apple-BSD-3-Clause.txt. Le code Apple n'est pas
-relicencié sous Apache 2.0 par ce projet.
-Commit coreai-models validé :
+Certain export recipes and primitives are adapted from or use
+apple/coreai-models, coreai-core, coreai-torch, and coreai-opt.
+Copyright 2026 Apple Inc. Those components remain under the BSD 3-Clause
+License; their license is preserved in licenses/Apple-BSD-3-Clause.txt.
+Apple code is not relicensed under Apache 2.0 by this project.
+Validated coreai-models commit:
 4854e6536ce29da9e4c6637b1b07d5c5d84294c0
 
 kmeans1d
 --------
-coreai-opt contient du code adapté de kmeans1d :
+coreai-opt contains code adapted from kmeans1d:
 https://github.com/dstein64/kmeans1d
 MIT License, Copyright (c) 2019 Daniel Steinberg.
-Voir licenses/kmeans1d-MIT.txt et licenses/coreai-opt-NOTICE.txt.
+See licenses/kmeans1d-MIT.txt and licenses/coreai-opt-NOTICE.txt.

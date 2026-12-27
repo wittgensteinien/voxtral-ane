@@ -1,4 +1,4 @@
-# Archive brute : transcribe-spec32-final
+# Raw archive: transcribe-spec32-final
 
 ````text
 Skipping import of cpp extensions due to incompatible torch version. Please upgrade to torch >= 2.11.0 (found 2.9.0).

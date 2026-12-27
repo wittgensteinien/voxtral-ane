@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests stdlib du captureur powermetrics, sans sudo ni processus réel."""
+"""Stdlib tests for the powermetrics capturer, without sudo or real processes."""
 from __future__ import annotations
 
 import io

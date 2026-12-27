@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Transcription de fichiers longs par découpage VAD, validation et fusion.
+"""Long-audio transcription via VAD slicing, processor validation, and merging.
 
-Par défaut le pipeline ANE est chargé une fois dans ce processus. Avec
-`--worker-socket`, les tranches sont envoyées séquentiellement au worker local
-déjà démarré. `--prepare-only` écrit le plan et valide les limites processeur
-sans charger les assets ANE.
+By default the ANE pipeline is loaded once in this process. With
+`--worker-socket`, slices are sent sequentially to an already-running local
+worker. `--prepare-only` writes the plan and validates processor limits
+without loading ANE assets.
 """
 from __future__ import annotations
 
@@ -70,8 +70,8 @@ def _hash_payload(payload) -> str:
 
 
 def _source_sha256(path) -> str:
-    """SHA256 du fichier source ; pour le planificateur, celui du module
-    runtime.vad_chunking effectivement importé."""
+    """SHA256 of the source file; for the planner, that of the actually imported
+    runtime.vad_chunking module."""
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
@@ -88,11 +88,11 @@ def _identity_call(call):
     try:
         return call()
     except OSError as error:
-        raise ValueError(f"empreinte des assets/runtime impossible: {display_path(error)}") from error
+        raise ValueError(f"failed to fingerprint assets/runtime: {display_path(error)}") from error
 
 
 def transcription_fingerprint(args, assets_sha256=None, runtime_sha256=None) -> str:
-    """Hash des poids chargés, du runtime et des paramètres de décodage."""
+    """Hash of loaded weights, runtime, and decoding parameters."""
     return _hash_payload({
         "version": FINGERPRINT_VERSION,
         "assets_sha256": assets_sha256 or local_assets_fingerprint(args),
@@ -117,7 +117,7 @@ def transcription_fingerprint(args, assets_sha256=None, runtime_sha256=None) -> 
 
 
 def plan_fingerprint(args, item) -> str:
-    """Hash du source PCM et de toutes les bornes du plan courant."""
+    """Hash of the source PCM and all boundaries of the current plan."""
     return _hash_payload({
         "version": FINGERPRINT_VERSION,
         "planner_source_sha256": _source_sha256(_vad_chunking.__file__),
@@ -169,8 +169,8 @@ def strict_json(value):
     if isinstance(value, (list, tuple)):
         return [strict_json(v) for v in value]
     if isinstance(value, str):
-        # Notamment les messages d'erreur des replis : ne jamais persister un
-        # chemin home absolu dans un artefact JSON.
+        # Including fallback error messages: never persist an absolute home
+        # path in a JSON artifact.
         return display_path(value)
     return value
 
@@ -223,7 +223,7 @@ class ProcessorValidator:
             meta["validation"] = records
             if not all(record["valid"] for record in records):
                 raise SegmentValidationError(
-                    f"segment {meta['index']} invalide: {json.dumps(records, ensure_ascii=False)}"
+                    f"invalid segment {meta['index']}: {json.dumps(records, ensure_ascii=False)}"
                 )
 
 
@@ -240,13 +240,13 @@ def public_result(result, timing=None):
 
 
 def quality_metrics(item, merged, manifest_parent):
-    """Calcule les métriques avec la vérité du clip courant, jamais du voisin."""
+    """Computes metrics using the current clip's ground truth, never a neighbor's."""
     reference = item["clip"].get("transcript") or ""
     if reference.strip():
         truth = rate_metrics(normalize_text(reference), normalize_text(merged))
     else:
-        # Une vérité absente n'est pas une correspondance parfaite, surtout si
-        # la transcription est elle aussi vide.
+        # Missing ground truth is not a perfect match, especially if the
+        # transcription is also empty.
         truth = {"wer": None, "cer": None, "exact_match": None}
     hf_path = manifest_parent / "hf-mps" / item["name"] / "hf_text.txt"
     hf = None
@@ -260,9 +260,9 @@ def quality_metrics(item, merged, manifest_parent):
 def write_result(directory: Path, result, fingerprint=None):
     directory.mkdir(parents=True, exist_ok=True)
     fingerprint_path = directory / "fingerprint.json"
-    # Si une écriture est interrompue, l'absence d'empreinte interdit toute
-    # réutilisation silencieuse d'un artefact potentiellement partiel. On la
-    # retire aussi lorsqu'un appel historique ne fournit pas de nouvelle empreinte.
+    # If writing is interrupted, the missing fingerprint prevents silent reuse
+    # of a potentially partial artifact. It is also removed when a historical
+    # caller does not provide a new fingerprint.
     fingerprint_path.unlink(missing_ok=True)
     (directory / "text.txt").write_text(result["text"], encoding="utf-8")
     (directory / "generated_ids.json").write_text(json.dumps(result["generated_ids"]), encoding="utf-8")
@@ -287,11 +287,10 @@ def write_result(directory: Path, result, fingerprint=None):
 
 
 def read_result(directory: Path):
-    """Relit un artefact sans inventer les métadonnées absentes.
+    """Reads an artifact without fabricating missing metadata.
 
-    Les anciens artefacts peuvent ne pas avoir de `detection.json` : dans ce
-    cas, les résumés d'essais du timing sont conservés et les détections
-    restent explicitement `None`.
+    Older artifacts may lack `detection.json`: in that case, attempt summaries
+    from timing are kept and detections remain explicitly `None`.
     """
     timing = json.loads((directory / "timing.json").read_text(encoding="utf-8"))
     detection_path = directory / "detection.json"
@@ -312,10 +311,10 @@ def read_result(directory: Path):
 
 
 def read_reusable_result(directory: Path, expected_fingerprint):
-    """Retourne un résultat seulement si son empreinte correspond exactement.
+    """Returns a result only if its fingerprint matches exactly.
 
-    Les artefacts historiques sans `fingerprint.json`, ou dont le plan/les
-    paramètres ont changé, sont volontairement retranscrits.
+    Legacy artifacts without `fingerprint.json`, or whose plan/parameters have
+    changed, are intentionally re-transcribed.
     """
     required = ("text.txt", "timing.json", "generated_ids.json", "fingerprint.json")
     if not all((directory / filename).exists() for filename in required):
@@ -358,7 +357,7 @@ class DirectTranscriber:
         assets_after = _identity_call(lambda: local_assets_fingerprint(args))
         runtime_after = _identity_call(runtime_fingerprint)
         if assets_before != assets_after or runtime_before != runtime_after:
-            raise RuntimeError("assets ou sources modifiés pendant le chargement direct")
+            raise RuntimeError("assets or sources modified during direct load")
         self.assets_sha256 = assets_after
         self.runtime_sha256 = runtime_after
 
@@ -418,16 +417,16 @@ class WorkerTranscriber:
         }
         for key, value in expected.items():
             if config.get(key) != value:
-                raise ValueError(f"worker config {key}={config.get(key)!r}, attendu {value!r}")
-        # Le worker rapporte les empreintes calculées au moment de son chargement.
-        # Ainsi un remplacement d'asset ou un worker lancé depuis un autre cwd
-        # ne peut pas être confondu avec les poids demandés par le client.
+                raise ValueError(f"worker config {key}={config.get(key)!r}, expected {value!r}")
+        # The worker reports the fingerprints computed when it loaded.
+        # This ensures a replaced asset or a worker launched from a different cwd
+        # cannot be confused with the weights requested by the client.
         requested_assets = _identity_call(lambda: local_assets_fingerprint(self.args))
         requested_runtime = _identity_call(runtime_fingerprint)
         if config.get("assets_sha256") != requested_assets:
-            raise ValueError("worker assets_sha256 différent : redémarrer le worker avec les assets demandés")
+            raise ValueError("worker assets_sha256 mismatch: restart the worker with the requested assets")
         if config.get("runtime_sha256") != requested_runtime:
-            raise ValueError("worker runtime_sha256 différent : redémarrer le worker avec ce code et ce venv")
+            raise ValueError("worker runtime_sha256 mismatch: restart the worker with this code and venv")
         self.assets_sha256 = config["assets_sha256"]
         self.runtime_sha256 = config["runtime_sha256"]
 
@@ -520,7 +519,7 @@ def prepare_clip(args, name, clip, validator, derived_clips):
         "sample_rate": sr,
         "duration_seconds": len(wav) / sr,
         "planning_seconds": time.perf_counter() - started,
-        "method": "silences avec hystérésis ; coupes sans recouvrement sauf mode forcé",
+        "method": "silences with hysteresis; non-overlapping cuts unless forced",
         "target_seconds": args.target_seconds,
         "max_segment_seconds": args.max_segment_seconds,
         "min_segment_seconds": args.min_segment_seconds,
@@ -536,7 +535,7 @@ def prepare_clip(args, name, clip, validator, derived_clips):
         json.dumps(strict_json(doc), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
     )
     print(
-        f"PLAN {name}: {len(segments)} tranches, "
+        f"PLAN {name}: {len(segments)} slices, "
         + ", ".join(f"{m['duration_seconds']:.2f}s" for m in segments)
         + f" (validation {time.perf_counter() - started:.2f}s)",
         flush=True,
@@ -562,7 +561,7 @@ async def run(args):
         if clip.get("kind") == "long_concatenated" and (args.names is None or name in args.names)
     ]
     if not selected:
-        raise ValueError("aucun clip long_concatenated sélectionné")
+        raise ValueError("no long_concatenated clip selected")
     args.segments_dir.mkdir(parents=True, exist_ok=True)
     validator = ProcessorValidator(args.model_dir)
     derived_path = args.segments_dir / "manifest.json"
@@ -571,11 +570,11 @@ async def run(args):
         try:
             existing_derived = json.loads(derived_path.read_text(encoding="utf-8"))
         except (OSError, ValueError) as error:
-            raise ValueError(f"manifeste dérivé illisible: {display_path(derived_path)}") from error
+            raise ValueError(f"unreadable derived manifest: {display_path(derived_path)}") from error
         if not isinstance(existing_derived, dict) or not isinstance(existing_derived.get("clips", {}), dict):
-            raise ValueError(f"manifeste dérivé invalide: {display_path(derived_path)}")
-    # Conserver les entrées des clips non sélectionnés. Chaque clip re-planifié
-    # utilise un dict temporaire : en cas d'échec, son ancien manifeste reste intact.
+            raise ValueError(f"invalid derived manifest: {display_path(derived_path)}")
+    # Keep entries for unselected clips. Each re-planned clip uses a temporary
+    # dict: on failure, its previous manifest entries stay intact.
     derived_clips = dict(existing_derived.get("clips", {}))
     prepared = []
     errors = []
@@ -586,7 +585,7 @@ async def run(args):
             item = prepare_clip(args, name, clip, validator, clip_derived)
         except (NoSilenceCutError, SegmentValidationError, ValueError, OSError) as error:
             errors.append(f"{name}: {error}")
-            print(f"ERREUR PLAN {name}: {error}", flush=True)
+            print(f"PLAN ERROR {name}: {error}", flush=True)
             continue
         prefix = f"{name}/seg"
         derived_clips = {
@@ -597,7 +596,7 @@ async def run(args):
     derived = {
         "sample_rate": 16000,
         "source_manifest": display_path(args.manifest),
-        "method": "VAD silences avec hystérésis",
+        "method": "VAD silences with hysteresis",
         "clips": derived_clips,
     }
     derived_path.write_text(
@@ -609,14 +608,14 @@ async def run(args):
         return 1 if errors else 0
 
     transcriber = WorkerTranscriber(args) if args.worker_socket else DirectTranscriber(args)
-    # La planification est déjà comptée dans chaque clip_wall_seconds. Ne la
-    # compter une seconde fois dans startup_seconds : ce scope ne contient que
-    # le chargement initial du transcriber (ou le health check du worker).
+    # Planning is already counted in each clip_wall_seconds. Do not count it a
+    # second time in startup_seconds: this scope only includes initial
+    # transcriber startup (direct load or worker health check).
     startup_started = time.perf_counter()
     await transcriber.start()
     startup_seconds = time.perf_counter() - startup_started
-    # En mode worker, l'empreinte doit décrire ce que le worker a réellement
-    # chargé, pas l'état du disque au moment de la requête.
+    # In worker mode, the fingerprint must reflect what the worker actually
+    # loaded, not disk state at request time.
     for item in prepared:
         item["fingerprint"]["transcription_sha256"] = transcriber.transcription_fingerprint_for(args)
     for item in prepared:
@@ -632,7 +631,7 @@ async def run(args):
                     if args.skip_existing else None
                 )
                 if result is not None:
-                    print(f"REUSE {name}/seg{meta['index']:03d} (empreinte identique)", flush=True)
+                    print(f"REUSE {name}/seg{meta['index']:03d} (identical fingerprint)", flush=True)
                 else:
                     sample = item["wav"][meta["start_sample"]:meta["end_sample"]]
                     result = await transcriber.transcribe(sample, item["sr"], meta)
@@ -648,10 +647,10 @@ async def run(args):
                 if (not result["text"].strip() and timing.get("vad", {}).get("speech")
                         and timing.get("fallback_gate") == "fallback_exhausted"):
                     transcription_warnings.append(
-                        f"segment {index}: transcription vide après fallback épuisé"
+                        f"segment {index}: empty transcription after fallback exhausted"
                     )
-            # Une alerte de transcription ne doit pas transformer un clip
-            # mono-segment sans couture en « fusion non fiable ».
+            # A transcription warning must not turn a single-segment clip
+            # without seams into "unreliable fusion".
             fusion_reliable = not fusion_warnings and all(
                 seam.get("reliable", False) for seam in seams
             )
@@ -744,7 +743,7 @@ async def run(args):
                     for meta, result in zip(item["segments"], results)
                 ],
                 "fusion": {
-                    "method": "concaténation sans recouvrement sur silence ; recouvrement textuel avec garde-fou si forcé",
+                    "method": "non-overlapping concatenation on silence; guarded text overlap if forced",
                     "seams": seams,
                     "warnings": fusion_warnings,
                     "reliable": fusion_reliable,
@@ -757,24 +756,24 @@ async def run(args):
             )
             completed.append(name)
             if not fusion_reliable:
-                state = "FUSION NON FIABLE"
+                state = "UNRELIABLE FUSION"
             elif transcription_warnings:
-                state = "TRANSCRIPTION À REVOIR"
+                state = "TRANSCRIPTION NEEDS REVIEW"
             else:
                 state = "OK"
-            print(f"{state} {name}: {len(results)} tranches, wall {timing_agg['wall_seconds']:.2f}s, "
-                  f"WER vérité {truth['wer']}", flush=True)
+            print(f"{state} {name}: {len(results)} slices, wall {timing_agg['wall_seconds']:.2f}s, "
+                  f"WER truth {truth['wer']}", flush=True)
             if fusion_warnings:
-                print(f"  /!\\ {len(fusion_warnings)} avertissement(s) de fusion ; WER non interprétable sans revue", flush=True)
+                print(f"  /!\\ {len(fusion_warnings)} fusion warning(s); WER not interpretable without review", flush=True)
             if transcription_warnings:
-                print(f"  /!\\ {len(transcription_warnings)} avertissement(s) de transcription ; interpréter le WER avec prudence", flush=True)
-            print(f"  texte: {merged[:180]}", flush=True)
+                print(f"  /!\\ {len(transcription_warnings)} transcription warning(s); interpret WER with caution", flush=True)
+            print(f"  text: {merged[:180]}", flush=True)
         except Exception as error:
             errors.append(f"{name}: {error}")
-            print(f"ERREUR TRANSCRIPTION {name}: {error}", flush=True)
+            print(f"TRANSCRIPTION ERROR {name}: {error}", flush=True)
     runner_wall = time.perf_counter() - started
-    # Ne jamais patcher les walls d'un artefact ancien ou d'un clip ayant échoué
-    # pendant cette exécution : seuls les clips terminés ici sont éligibles.
+    # Never patch wall times of a stale artifact or a clip that failed during
+    # this run: only clips completed here are eligible.
     for name in completed:
         timing_path = args.output_dir / args.config_name / name / "timing.json"
         if not timing_path.exists():
@@ -783,19 +782,19 @@ async def run(args):
         timing["runner_wall_seconds"] = runner_wall
         timing["startup_seconds"] = startup_seconds
         timing["wall_semantics"] = (
-            "total_seconds=somme des temps chauds de transcription, tous essais de fallback inclus ; "
-            "startup_seconds=démarrage du transcriber uniquement (chargement direct ou health check worker), "
-            "hors planification ; "
-            "clip_wall_seconds/wall_seconds=préparation du clip (plan, validation, WAV)+transcription+fusion+"
-            "métriques, hors startup et écritures finales ; "
-            "runner_wall_seconds=depuis l'entrée dans run : imports de module initiaux exclus, "
-            "imports paresseux, planification et écritures inclus ; "
-            "wall shell externe=processus Python complet, tous imports inclus"
+            "total_seconds=sum of hot transcription times, including all fallback attempts; "
+            "startup_seconds=transcriber startup only (direct load or worker health check), "
+            "excluding planning; "
+            "clip_wall_seconds/wall_seconds=clip preparation (plan, validation, WAV)+transcription+fusion+"
+            "metrics, excluding startup and final writes; "
+            "runner_wall_seconds=from entry into run: initial module imports excluded, "
+            "lazy imports, planning, and writes included; "
+            "external shell wall=full Python process, all imports included"
         )
         timing_path.write_text(
             json.dumps(strict_json(timing), ensure_ascii=False, indent=2, allow_nan=False), encoding="utf-8"
         )
-    print(f"Terminé en {runner_wall:.2f}s ; {len(errors)} erreur(s)", flush=True)
+    print(f"Finished in {runner_wall:.2f}s; {len(errors)} error(s)", flush=True)
     return 1 if errors else 0
 
 
@@ -844,7 +843,7 @@ def main():
     args.segments_dir = args.segments_dir or args.manifest.parent / "vad-segments"
     args.fallback_temperatures = tuple(float(x) for x in args.fallback_temperatures.split(",") if x.strip())
     if not args.fallback_temperatures or any(x <= 0 for x in args.fallback_temperatures):
-        parser.error("températures invalides")
+        parser.error("invalid temperatures")
     return asyncio.run(run(args))
 
 

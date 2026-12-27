@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Intégration locale du captureur avec un faux sudo, sans privilèges."""
+"""Local integration test of the capturer with a fake sudo, without privileges."""
 from __future__ import annotations
 
 import json

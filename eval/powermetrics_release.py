@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Validation release des captures powermetrics horodatées absolument.
+"""Release validation of absolutely timestamped powermetrics captures.
 
-Ce module réutilise le parseur métier éprouvé de ``analyze_powermetrics.py``,
-puis croise trois sources sans modifier aucune archive :
+This module reuses the proven domain parser from ``analyze_powermetrics.py``
+and cross-checks three sources without modifying any archive:
 
-- le brut powermetrics et ses métriques ;
-- le sidecar ``powermetrics-receipt/1`` produit à la réception des en-têtes ;
-- les ``start_unix`` / ``end_unix`` de chaque run chaud du JSON benchmark.
+- the raw powermetrics stream and its metrics;
+- the ``powermetrics-receipt/1`` sidecar written upon header receipt;
+- the ``start_unix`` / ``end_unix`` boundaries of each hot run in the benchmark JSON.
 
-``parsed=true`` est retourné uniquement si le format, les empreintes, les
-horloges, les résidus et la couverture des fenêtres chaudes sont validés. Les
-puissances restent des estimations rapportées par powermetrics, pas une mesure
-d'énergie certifiée ni une preuve d'exécution exclusive ANE.
+``parsed=true`` is returned only when format, hashes, clocks, residuals, and
+hot-window coverage are all validated. Power values remain estimates reported
+by powermetrics, neither certified energy measurements nor proof of exclusive
+ANE execution.
 """
 from __future__ import annotations
 
@@ -62,10 +62,10 @@ def _load_receipt(path: Path) -> list[dict]:
                 continue
             event = json.loads(line)
             if event.get("schema") != RECEIPT_SCHEMA:
-                raise ValueError(f"{path}:{line_number}: schéma receipt incompatible")
+                raise ValueError(f"{path}:{line_number}: incompatible receipt schema")
             events.append(event)
     if not events:
-        raise ValueError(f"sidecar receipt vide : {legacy.display_path(path)}")
+        raise ValueError(f"empty receipt sidecar: {legacy.display_path(path)}")
     return events
 
 
@@ -132,44 +132,44 @@ def validate_capture(
     base_info: dict | None = None,
     allow_single_sample: bool = False,
 ) -> dict:
-    """Valide une capture sans lever sur un format invalide.
+    """Validates a capture without raising on an invalid format.
 
-    Les erreurs sont retournées dans ``error`` et ``parsed=false``. Une exception
-    est réservée aux arguments invalides ; un brut corrompu ne doit jamais
-    interrompre la génération d'un diagnostic exploitable.
+    Errors are returned in ``error`` with ``parsed=false``. Exceptions are
+    reserved for invalid arguments; a corrupted raw stream must never abort
+    generation of an actionable diagnostic.
     """
     raw_path = Path(raw_path)
     timing_path = Path(timing_path)
     base = dict(base_info or {})
     base.setdefault("log", legacy.display_path(raw_path))
     base.setdefault("capture_valid", False)
-    base.setdefault("note", "Puissances estimées par powermetrics ; alignement absolu validé séparément.")
+    base.setdefault("note", "Power values estimated by powermetrics; absolute alignment validated separately.")
     if result_doc.get("schema") != BENCHMARK_SCHEMA:
-        return _base_invalid(base, f"JSON enfant de schéma incompatible : {result_doc.get('schema')!r}")
+        return _base_invalid(base, f"incompatible child JSON schema: {result_doc.get('schema')!r}")
     if base_info is not None and not base_info.get("raw_sha256"):
-        return _base_invalid(base, "SHA256 attendu du brut absent des métadonnées de capture")
+        return _base_invalid(base, "expected raw SHA256 missing from capture metadata")
     try:
         raw_sha = legacy.sha256_file(raw_path)
     except OSError as error:
-        return _base_invalid(base, f"brut illisible : {error}")
+        return _base_invalid(base, f"unreadable raw file: {error}")
     base["raw_sha256"] = raw_sha
-    # base_info est copié avant remplacement : comparer à l'empreinte attendue.
+    # base_info is copied before replacement: compare against expected digest.
     if base_info and base_info.get("raw_sha256") and base_info["raw_sha256"] != raw_sha:
-        return _base_invalid(base, "SHA256 du brut différent de celui enregistré à la capture")
+        return _base_invalid(base, "raw SHA256 differs from capture metadata")
     base["timing_log"] = legacy.display_path(timing_path)
     try:
         timing_sha = legacy.sha256_file(timing_path)
     except OSError as error:
-        return _base_invalid(base, f"sidecar receipt illisible : {error}")
+        return _base_invalid(base, f"unreadable receipt sidecar: {error}")
     if base_info is not None and not base_info.get("timing_sha256"):
-        return _base_invalid(base, "SHA256 attendu du sidecar absent des métadonnées de capture")
+        return _base_invalid(base, "expected sidecar SHA256 missing from capture metadata")
     if base_info and base_info.get("timing_sha256") != timing_sha:
-        return _base_invalid(base, "SHA256 du sidecar différent de celui enregistré à la capture")
+        return _base_invalid(base, "sidecar SHA256 differs from capture metadata")
     try:
         samples, diagnostics = legacy.parse_powermetrics(raw_path)
         events = _load_receipt(timing_path)
     except (OSError, ValueError, json.JSONDecodeError) as error:
-        return _base_invalid(base, f"format powermetrics/receipt invalide : {error}")
+        return _base_invalid(base, f"invalid powermetrics/receipt format: {error}")
     base["timing_sha256"] = timing_sha
     base["raw_bytes"] = raw_path.stat().st_size
     base["sample_count"] = len(samples)
@@ -179,15 +179,15 @@ def validate_capture(
     alignment_errors = []
     missing = diagnostics.get("missing_power_metrics") or {}
     if any(missing.get(key, 0) for key in legacy.POWER_METRICS):
-        errors.append(f"métriques de puissance manquantes : {missing}")
+        errors.append(f"missing power metrics: {missing}")
     if diagnostics.get("unparsed_power_lines"):
-        errors.append("lignes de puissance non parsées")
+        errors.append("unparsed power lines")
     missing_residency = {
         key: sum(1 for sample in samples if key not in sample.metrics)
         for key in legacy.RESIDENCY_METRICS
     }
     if any(missing_residency.values()):
-        errors.append(f"résidences GPU manquantes : {missing_residency}")
+        errors.append(f"missing GPU residencies: {missing_residency}")
     residual_values = [
         abs(sample.metrics[legacy.COMBINED_RESIDUAL])
         for sample in samples
@@ -195,20 +195,20 @@ def validate_capture(
     ]
     residual_max = max(residual_values, default=None)
     if residual_max is None or residual_max > COMBINED_RESIDUAL_TOLERANCE_MW:
-        errors.append(f"résidu Combined maximal invalide : {residual_max} mW")
+        errors.append(f"invalid max Combined residual: {residual_max} mW")
 
     headers = [event for event in events if event.get("event") == "sample_header"]
     errors_events = [event for event in events if event.get("event") == "capture_error"]
     ends = [event for event in events if event.get("event") == "capture_end"]
     starts = [event for event in events if event.get("event") == "capture_start"]
     if errors_events:
-        alignment_errors.append(f"capture_error dans le sidecar : {errors_events[-1].get('error')}")
+        alignment_errors.append(f"capture_error in sidecar: {errors_events[-1].get('error')}")
     if len(starts) != 1 or len(ends) != 1:
-        alignment_errors.append("sidecar sans capture_start/capture_end unique")
+        alignment_errors.append("sidecar missing unique capture_start/capture_end")
     if len(headers) != len(samples):
-        alignment_errors.append(f"nombre d'en-têtes receipt ({len(headers)}) != samples brut ({len(samples)})")
+        alignment_errors.append(f"receipt header count ({len(headers)}) != raw samples ({len(samples)})")
     if ends and ends[0].get("sample_count") != len(samples):
-        alignment_errors.append("sample_count de capture_end différent du brut")
+        alignment_errors.append("capture_end sample_count differs from raw sample count")
 
     absolute = []
     header_residuals = []
@@ -220,23 +220,23 @@ def validate_capture(
             break
         event = headers[index]
         if event.get("index") != index:
-            alignment_errors.append(f"index receipt {event.get('index')} != {index}")
+            alignment_errors.append(f"receipt index {event.get('index')} != {index}")
             continue
         if event.get("header_timestamp_raw") != sample.header_timestamp_raw:
-            alignment_errors.append(f"timestamp brut/receipt différent à l'échantillon {index}")
+            alignment_errors.append(f"raw/receipt timestamp mismatch at sample {index}")
         if not _finite(event.get("elapsed_ms")) or abs(float(event["elapsed_ms"]) / 1000.0 - sample.elapsed_seconds) > 1e-9:
-            alignment_errors.append(f"elapsed brut/receipt différent à l'échantillon {index}")
+            alignment_errors.append(f"raw/receipt elapsed mismatch at sample {index}")
         wall = event.get("wall_unix")
         monotonic = event.get("monotonic")
         if not _finite(wall) or not _finite(monotonic):
-            alignment_errors.append(f"horloge receipt absente à l'échantillon {index}")
+            alignment_errors.append(f"missing receipt clock at sample {index}")
             continue
         wall = float(wall)
         monotonic = float(monotonic)
         end = wall
         start = end - sample.elapsed_seconds if index == 0 else previous_wall
         if not _finite(start) or end <= start:
-            alignment_errors.append(f"intervalle absolu invalide à l'échantillon {index}")
+            alignment_errors.append(f"invalid absolute interval at sample {index}")
             continue
         if previous_wall is not None:
             jitter = (end - previous_wall) - sample.elapsed_seconds
@@ -244,7 +244,7 @@ def validate_capture(
             wall_delta = end - previous_wall
             monotonic_delta = monotonic - previous_monotonic
             if monotonic_delta <= 0 or abs(wall_delta - monotonic_delta) > RUN_CLOCK_SKEW_TOLERANCE_SECONDS:
-                alignment_errors.append(f"dérive wall/monotonic à l'échantillon {index}")
+                alignment_errors.append(f"wall/monotonic clock drift at sample {index}")
         header_residuals.append(abs(end - sample.header_timestamp_unix))
         absolute.append(AbsoluteSample(index, start, end, sample.metrics))
         previous_wall = end
@@ -253,24 +253,24 @@ def validate_capture(
     jitter_max = max(jitters, default=None)
     header_residual_max = max(header_residuals, default=None)
     if len(absolute) != len(samples):
-        alignment_errors.append("tous les échantillons n'ont pas pu être horodatés")
+        alignment_errors.append("not all samples could be timestamped")
     if jitter_max is None:
         if not (allow_single_sample and len(samples) == 1):
-            alignment_errors.append("gigue de réception indisponible : au moins deux échantillons requis")
+            alignment_errors.append("receipt jitter unavailable: at least two samples required")
     elif jitter_max > RECEIPT_JITTER_TOLERANCE_SECONDS:
         alignment_errors.append(
-            f"gigue de réception maximale {jitter_max} s > {RECEIPT_JITTER_TOLERANCE_SECONDS} s"
+            f"max receipt jitter {jitter_max} s > {RECEIPT_JITTER_TOLERANCE_SECONDS} s"
         )
     if header_residual_max is None or header_residual_max > HEADER_RESIDUAL_TOLERANCE_SECONDS:
         alignment_errors.append(
-            f"résidu d'en-tête maximal {header_residual_max} s > {HEADER_RESIDUAL_TOLERANCE_SECONDS} s"
+            f"max header residual {header_residual_max} s > {HEADER_RESIDUAL_TOLERANCE_SECONDS} s"
         )
 
     runs = result_doc.get("runs")
     expected_runs = result_doc.get("runs_requested")
     run_windows = []
     if result_doc.get("absolute_timing_grade") != "run-wall-clock/1":
-        alignment_errors.append("absolute_timing_grade absent ou incompatible")
+        alignment_errors.append("absolute_timing_grade missing or incompatible")
     if (
         not isinstance(runs, list)
         or not runs
@@ -278,7 +278,7 @@ def validate_capture(
         or expected_runs < 1
         or len(runs) != expected_runs
     ):
-        alignment_errors.append("runs chauds absents ou nombre différent de runs_requested")
+        alignment_errors.append("missing hot runs or count differs from runs_requested")
     else:
         previous_end = None
         for index, run in enumerate(runs, 1):
@@ -286,17 +286,17 @@ def validate_capture(
             end = run.get("end_unix") if isinstance(run, dict) else None
             wall = run.get("wall_seconds") if isinstance(run, dict) else None
             if not _finite(start) or not _finite(end) or not _finite(wall):
-                alignment_errors.append(f"run {index} sans start_unix/end_unix/wall_seconds absolus")
+                alignment_errors.append(f"run {index} missing absolute start_unix/end_unix/wall_seconds")
                 continue
             start, end, wall = float(start), float(end), float(wall)
             if end <= start:
-                alignment_errors.append(f"run {index} avec end_unix <= start_unix")
+                alignment_errors.append(f"run {index} has end_unix <= start_unix")
                 continue
             skew = abs((end - start) - wall)
             if skew > RUN_CLOCK_SKEW_TOLERANCE_SECONDS:
-                alignment_errors.append(f"run {index} : skew wall/horloge absolue {skew} s")
+                alignment_errors.append(f"run {index}: wall/absolute clock skew {skew} s")
             if previous_end is not None and start < previous_end - RUN_CLOCK_SKEW_TOLERANCE_SECONDS:
-                alignment_errors.append(f"run {index} chevauche le run précédent")
+                alignment_errors.append(f"run {index} overlaps previous run")
             run_windows.append((index, start, end))
             previous_end = end
 
@@ -309,7 +309,7 @@ def validate_capture(
             windows[f"hot_run_{index}"] = window
             if window["coverage_ratio"] < MIN_HOT_COVERAGE:
                 alignment_errors.append(
-                    f"run {index} : couverture {window['coverage_ratio']:.3f} < {MIN_HOT_COVERAGE}"
+                    f"run {index}: coverage {window['coverage_ratio']:.3f} < {MIN_HOT_COVERAGE}"
                 )
         hot_start = run_windows[0][1]
         hot_end = run_windows[-1][2]
@@ -317,7 +317,7 @@ def validate_capture(
         windows["hot_all"] = hot_all
         if hot_all["coverage_ratio"] < MIN_HOT_COVERAGE:
             alignment_errors.append(
-                f"hot_all : couverture {hot_all['coverage_ratio']:.3f} < {MIN_HOT_COVERAGE}"
+                f"hot_all: coverage {hot_all['coverage_ratio']:.3f} < {MIN_HOT_COVERAGE}"
             )
     else:
         hot_all = None
@@ -327,7 +327,7 @@ def validate_capture(
     parsed = format_valid and alignment_valid and base.get("capture_valid") is True
     all_errors = errors + alignment_errors
     if base.get("capture_valid") is False:
-        all_errors.insert(0, base.get("error") or "capture technique invalide")
+        all_errors.insert(0, base.get("error") or "technical capture invalid")
     base.update({
         "parsed": parsed,
         "format_valid": format_valid,
@@ -387,12 +387,12 @@ def validate_capture(
 
 
 def validate_probe_capture(raw_path: Path, timing_path: Path, base_info: dict) -> dict:
-    """Valide le nouveau chemin de capture sur un échantillon, sans modèle."""
+    """Validates the capture path on a single sample, without loading a model."""
     try:
         events = _load_receipt(Path(timing_path))
         headers = [event for event in events if event.get("event") == "sample_header"]
         if len(headers) != 1:
-            return _base_invalid(base_info, f"sonde : {len(headers)} en-têtes receipt au lieu de 1")
+            return _base_invalid(base_info, f"probe: {len(headers)} receipt headers instead of 1")
         header = headers[0]
         wall = float(header["wall_unix"])
         elapsed = float(header["elapsed_ms"]) / 1000.0
@@ -414,7 +414,7 @@ def validate_probe_capture(raw_path: Path, timing_path: Path, base_info: dict) -
             allow_single_sample=True,
         )
     except (OSError, ValueError, KeyError, TypeError, json.JSONDecodeError) as error:
-        return _base_invalid(base_info, f"sonde receipt invalide : {error}")
+        return _base_invalid(base_info, f"invalid probe receipt: {error}")
 
 
 def _mean_w(window: dict, key: str) -> float | None:
@@ -488,13 +488,13 @@ def build_comparisons(children: list[dict]) -> list[dict]:
 
 
 def build_release_report(results_dir: Path, logs_dir: Path) -> dict:
-    """Revalide indépendamment tous les enfants depuis brut + receipt + JSON."""
+    """Independently re-validates all children from raw + receipt + JSON."""
     results_dir = Path(results_dir)
     logs_dir = Path(logs_dir)
     summary_path = results_dir / "summary.json"
     summary = json.loads(summary_path.read_text(encoding="utf-8"))
     if summary.get("schema") != BENCHMARK_SCHEMA:
-        raise ValueError(f"summary de schéma incompatible : {summary.get('schema')!r}")
+        raise ValueError(f"incompatible summary schema: {summary.get('schema')!r}")
     children = []
     for config in CONFIGS:
         for case in CASES:
@@ -505,17 +505,17 @@ def build_release_report(results_dir: Path, logs_dir: Path) -> dict:
             validated = validate_capture(raw_path, timing_path_for(raw_path), result_doc, base)
             consistency_errors = []
             if result_doc.get("config") != config or result_doc.get("case") != case:
-                consistency_errors.append("config/cas du JSON différent du chemin attendu")
+                consistency_errors.append("JSON config/case differs from expected path")
             if not summary.get("source_tree_sha256") or result_doc.get("source_tree_sha256") != summary.get("source_tree_sha256"):
-                consistency_errors.append("source_tree_sha256 différent du résumé")
+                consistency_errors.append("source_tree_sha256 differs from summary")
             if result_doc.get("campaign_generated_at_utc") != summary.get("generated_at_utc"):
-                consistency_errors.append("campaign_generated_at_utc différent du résumé")
+                consistency_errors.append("campaign_generated_at_utc differs from summary")
             if result_doc.get("runs_requested") != summary.get("runs"):
-                consistency_errors.append("nombre de runs différent du résumé")
+                consistency_errors.append("run count differs from summary")
             if consistency_errors:
                 validated["parsed"] = False
                 validated["alignment_valid"] = False
-                validated["error"] = " ; ".join(
+                validated["error"] = "; ".join(
                     consistency_errors + ([validated["error"]] if validated.get("error") else [])
                 )
             children.append({
@@ -556,9 +556,9 @@ def build_release_report(results_dir: Path, logs_dir: Path) -> dict:
         "children": children,
         "comparisons": build_comparisons(children),
         "warning": (
-            "Les puissances sont des estimations powermetrics sur des fenêtres absolues validées. "
-            "Énergie système pendant hot_all, CPU et arrière-plan inclus ; pas énergie du modèle seul, "
-            "pas consommation batterie, pas preuve d'exclusivité ANE."
+            "Power values are powermetrics estimates over validated absolute windows. "
+            "System energy during hot_all, including CPU and background activity; neither model-only energy, "
+            "nor battery consumption, nor proof of exclusive ANE execution."
         ),
     }
 
@@ -570,21 +570,21 @@ def _fmt(value, digits=3):
 def render_release_markdown(report: dict) -> str:
     lines = []
     add = lines.append
-    add("# Powermetrics release — alignement absolu validé")
+    add("# Release powermetrics — validated absolute alignment")
     add("")
-    add(f"- Statut : **{report['status']}**")
-    add(f"- `release_power_metrics_validated` : **{report['release_power_metrics_validated']}**")
-    add(f"- `summary.release_metrics_complete` : **{report.get('summary_release_metrics_complete')}**")
-    add(f"- Grade : `{report['alignment_grade']}`")
-    add(f"- Campagne : `{report.get('campaign_generated_at_utc')}`")
-    add(f"- SHA256 source : `{report.get('source_tree_sha256')}`")
-    add(f"- SHA256 summary : `{report.get('summary_sha256')}`")
+    add(f"- Status: **{report['status']}**")
+    add(f"- `release_power_metrics_validated`: **{report['release_power_metrics_validated']}**")
+    add(f"- `summary.release_metrics_complete`: **{report.get('summary_release_metrics_complete')}**")
+    add(f"- Grade: `{report['alignment_grade']}`")
+    add(f"- Campaign: `{report.get('campaign_generated_at_utc')}`")
+    add(f"- Source SHA256: `{report.get('source_tree_sha256')}`")
+    add(f"- Summary SHA256: `{report.get('summary_sha256')}`")
     add("")
-    add("Méthode : début/fin `time.time()` de chaque run chaud dans le JSON, réception de chaque en-tête powermetrics horodatée en sous-seconde dans le sidecar JSONL, puis recouvrement pondéré des intervalles. Le brut et le sidecar sont appariés par index, timestamp brut et `elapsed`.")
+    add("Method: `time.time()` start/end boundaries for each hot run in JSON, sub-second receipt timestamp for every powermetrics header in the JSONL sidecar, then overlap-weighted interval averaging. Raw captures and sidecars are matched by index, raw timestamp, and `elapsed`.")
     add("")
-    add("## Fenêtres chaudes validées")
+    add("## Validated hot windows")
     add("")
-    add("| Config | Cas | Wall médian s | Combiné W | CPU W | ANE W | GPU usage W | GPU actif % | J/run | Couverture | Gigue max s | Résidu en-tête max s | parsed |")
+    add("| Config | Case | Median wall s | Combined W | CPU W | ANE W | GPU usage W | GPU active % | J/run | Coverage | Max jitter s | Max header residual s | parsed |")
     add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---|")
     for child in report["children"]:
         pm = child["powermetrics"]
@@ -599,48 +599,48 @@ def render_release_markdown(report: dict) -> str:
             f"| {_fmt(energy.get('gpu_usage_power_mean_w'))} "
             f"| {_fmt(energy.get('gpu_active_residency_mean_percent'), 2)} "
             f"| {_fmt(energy.get('energy_per_hot_run_j'), 2)} "
-            f"| {_fmt((hot.get('coverage_ratio') or 0.0) * 100.0, 2)} % "
+            f"| {_fmt((hot.get('coverage_ratio') or 0.0) * 100.0, 2)}% "
             f"| {_fmt(pm.get('receipt_jitter_max_seconds'))} "
             f"| {_fmt(pm.get('header_residual_max_seconds'))} "
             f"| {pm.get('parsed')} |"
         )
     add("")
-    add("## Comparaisons directes")
+    add("## Direct comparisons")
     add("")
-    add("| Cas | Speedup spec32 vs HF | Puissance spec32 vs HF | Énergie/run spec32 vs HF | Énergie/run spec32 vs greedy |")
+    add("| Case | Speedup spec32 vs HF | Power reduction spec32 vs HF | Energy/run reduction spec32 vs HF | Energy/run reduction spec32 vs greedy |")
     add("|---|---:|---:|---:|---:|")
     for comparison in report["comparisons"]:
         add(
             f"| {comparison['case']} "
             f"| {_fmt(comparison['wall_speedup_spec32_vs_hf'], 2)}× "
-            f"| {_fmt(comparison['combined_power_reduction_spec32_vs_hf_percent'], 2)} % "
-            f"| {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 2)} % "
-            f"| {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 2)} % |"
+            f"| {_fmt(comparison['combined_power_reduction_spec32_vs_hf_percent'], 2)}% "
+            f"| {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 2)}% "
+            f"| {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 2)}% |"
         )
     add("")
-    add("## Tolérances et limites")
+    add("## Tolerances and limits")
     add("")
     for key, value in (report.get("tolerances") or {}).items():
-        add(f"- `{key}` : **{value}**")
-    add("- Les valeurs de puissance sont estimées par powermetrics ; la validation concerne le format et l'alignement, pas la certification métrologique des capteurs.")
-    add("- L'énergie est système combiné pendant `hot_all`, CPU et arrière-plan inclus ; ce n'est ni l'énergie du modèle seul ni une consommation batterie.")
-    add("- Les signaux ANE/GPU ne prouvent pas une exécution exclusive ANE. Les speedups comparent des pipelines complets ; `en_long_58` ajoute VAD contre mono-passe HF.")
+        add(f"- `{key}`: **{value}**")
+    add("- Power values are estimated by powermetrics; validation covers format and alignment, not metrological sensor certification.")
+    add("- Energy is combined system energy during `hot_all`, including CPU and background activity; it is neither model-only energy nor battery consumption.")
+    add("- ANE/GPU signals do not prove exclusive ANE execution. Speedups compare complete pipelines; `en_long_58` additionally compares VAD chunking against single-pass HF.")
     add("")
     for child in report["children"]:
         if child["powermetrics"].get("error"):
-            add(f"- **{child['config']}/{child['case']}** : {child['powermetrics']['error']}")
+            add(f"- **{child['config']}/{child['case']}**: {child['powermetrics']['error']}")
     return "\n".join(lines).rstrip() + "\n"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    validate = subparsers.add_parser("validate", help="valide un couple brut/receipt contre un JSON enfant")
+    validate = subparsers.add_parser("validate", help="validate a raw/receipt pair against a child JSON")
     validate.add_argument("--raw", type=Path, required=True)
     validate.add_argument("--timing", type=Path, required=True)
     validate.add_argument("--result", type=Path, required=True)
     validate.add_argument("--output", type=Path, required=True)
-    report = subparsers.add_parser("report", help="revalide les neuf enfants et écrit JSON + Markdown")
+    report = subparsers.add_parser("report", help="re-validate all nine children and write JSON + Markdown")
     report.add_argument("--results-dir", type=Path, required=True)
     report.add_argument("--logs-dir", type=Path, required=True)
     report.add_argument("--output-dir", type=Path, required=True)
@@ -654,7 +654,7 @@ def main(argv=None) -> int:
         result_doc = json.loads(args.result.read_text(encoding="utf-8"))
         validated = validate_capture(args.raw, args.timing, result_doc, result_doc.get("powermetrics") or {})
         legacy.atomic_write_json(args.output, validated)
-        print(f"parsed={validated.get('parsed')} alignment_valid={validated.get('alignment_valid')} ; {legacy.display_path(args.output)}")
+        print(f"parsed={validated.get('parsed')} alignment_valid={validated.get('alignment_valid')}; {legacy.display_path(args.output)}")
         return 0 if validated.get("parsed") else 2
     report = build_release_report(args.results_dir, args.logs_dir)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -662,9 +662,9 @@ def main(argv=None) -> int:
     markdown_path = args.output_dir / "powermetrics-release.md"
     legacy.atomic_write_json(json_path, report)
     legacy.atomic_write_text(markdown_path, render_release_markdown(report))
-    print(f"Release powermetrics validée : {report['release_power_metrics_validated']}")
-    print(f"JSON : {legacy.display_path(json_path)}")
-    print(f"Markdown : {legacy.display_path(markdown_path)}")
+    print(f"Release powermetrics validated: {report['release_power_metrics_validated']}")
+    print(f"JSON: {legacy.display_path(json_path)}")
+    print(f"Markdown: {legacy.display_path(markdown_path)}")
     return 2 if args.require_valid and not report["release_power_metrics_validated"] else 0
 
 

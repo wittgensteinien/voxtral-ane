@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests de eval/bench_gpu_vs_ane.py : unittest stdlib et fakery uniquement.
+"""Tests for eval/bench_gpu_vs_ane.py: stdlib unittest and fakes only.
 
-Aucun torch / coreai / réseau / modèle : les enfants réels ne sont jamais
-lancés, le runner sous-processus est factice et les horloges sont injectées.
+No torch / coreai / network / models: real child processes are never launched,
+the subprocess runner is faked, and clocks are injected.
 """
 from __future__ import annotations
 
@@ -37,14 +37,14 @@ HEAVY_MODULES = (
 
 
 def make_manifest(root: Path) -> Path:
-    """Manifeste temporaire avec les trois cas du protocole."""
+    """Temporary manifest with the three protocol cases."""
     clips = {
         name: {
             "name": name,
             "kind": "short" if name == "fr_10" else "long_concatenated",
             "wav": f"{name}.wav",
             "duration_seconds": 10.0,
-            "transcript": f"transcription de {name}",
+            "transcript": f"transcript of {name}",
         }
         for name in ("fr_10", "fr_long_24", "en_long_58")
     }
@@ -54,7 +54,7 @@ def make_manifest(root: Path) -> Path:
 
 
 def make_fake_assets(root: Path) -> Path:
-    """Faux assets : fichiers vides aux chemins attendus, aucun chargement."""
+    """Fake assets: empty files at expected paths, no loading."""
     assets = root / "assets"
     for case in bench.CASES:
         encoder = assets / case["encoder"] / "encoder.aimodel"
@@ -108,9 +108,9 @@ def fake_meta(**overrides):
         "runs": 3,
         "swap": {"used_bytes": 0, "raw": "used = 0.00M"},
         "loadavg": [0.1, 0.2, 0.3],
-        "loadavg_role": "informatif uniquement ; ne bloque pas la campagne",
+        "loadavg_role": "informational only; does not block the campaign",
         "cpu_idle": {
-            "method": "top factice",
+            "method": "fake top",
             "threshold_percent": 90.0,
             "samples_percent": [95.0, 95.0, 95.0],
             "median_idle_percent": 95.0,
@@ -120,7 +120,7 @@ def fake_meta(**overrides):
         "active_processes": {"processes": [], "error": None},
         "preconditions_compliant": True,
         "derogations": [],
-        "powermetrics": {"requested": False, "parsed": False, "note": "indice"},
+        "powermetrics": {"requested": False, "parsed": False, "note": "hint"},
         "memory_method": bench.MEMORY_METHOD,
     }
     meta.update(overrides)
@@ -128,7 +128,7 @@ def fake_meta(**overrides):
 
 
 class MeasureHotTest(unittest.TestCase):
-    """Médiane/min/max et warmup+3 via measure_hot injectable."""
+    """Median/min/max and warmup+3 via injectable measure_hot."""
 
     def test_warmup_plus_three_runs_median_min_max(self):
         readings = iter([10.0, 12.0, 12.0, 13.0, 13.0, 16.0, 16.0, 20.0])
@@ -138,16 +138,16 @@ class MeasureHotTest(unittest.TestCase):
         def invoke():
             calls.append(1)
             return {
-                "text": "bonjour",
+                "text": "hello",
                 "generated_ids": [5, 6],
                 "generated_tokens": 2,
                 "decode_tokens_per_second": 4.0,
             }
 
         hot = bench.measure_hot(invoke, 3, parent_start=9.0, audio_seconds=10.0, clock=clock)
-        # 1 warmup + 3 runs chauds dans le même process.
+        # 1 warmup + 3 hot runs in the same process.
         self.assertEqual(len(calls), 4)
-        # cold_wall = fin du premier appel - parent_start (imports+load+prep+1er appel).
+        # cold_wall = end of first call - parent_start (imports+load+prep+1st call).
         self.assertAlmostEqual(hot["cold_wall_seconds"], 12.0 - 9.0)
         self.assertAlmostEqual(hot["warmup"]["wall_seconds"], 2.0)
         walls = [run["wall_seconds"] for run in hot["runs"]]
@@ -215,7 +215,7 @@ class MeasureHotTest(unittest.TestCase):
         self.assertAlmostEqual(hot["wall_max_seconds"], 3.0)
 
     def test_runs_zero_raises(self):
-        """runs=0 ne doit jamais atteindre statistics.median."""
+        """runs=0 must never reach statistics.median."""
         with self.assertRaises(ValueError):
             bench.measure_hot(lambda: {"text": "x"}, 0, 0.0)
 
@@ -273,7 +273,7 @@ Swap outs:                                 67.
         self.assertEqual(snapshot["pages_stored_in_compressor_bytes"], 37 * 16384)
 
     def test_vm_stat_snapshot_returncode_error(self):
-        """vm_stat en échec -> erreur EXPLICITE, pas un instantané vide."""
+        """Failing vm_stat -> EXPLICIT error, not an empty snapshot."""
         def fake_runner(argv, **kwargs):
             return SimpleNamespace(stdout="", stderr="boom", returncode=1)
 
@@ -283,18 +283,18 @@ Swap outs:                                 67.
 
     def test_vm_stat_snapshot_empty_output_error(self):
         def fake_runner(argv, **kwargs):
-            return SimpleNamespace(stdout="garbage sans compteurs", stderr="", returncode=0)
+            return SimpleNamespace(stdout="garbage without counters", stderr="", returncode=0)
 
         snapshot = bench.vm_stat_snapshot(runner=fake_runner)
-        self.assertIn("sans compteurs", snapshot["error"])
+        self.assertIn("no usable counters", snapshot["error"])
 
 
 class QualityIdsTest(unittest.TestCase):
     def test_quality_truth_and_vs_hf(self):
         quality = bench.compute_run_quality(
-            "Bonjour le monde",
-            "bonjour le monde",
-            hf_reference={"text": "Bonjour le monde!"},
+            "Hello world today",
+            "hello world today",
+            hf_reference={"text": "Hello world today!"},
         )
         self.assertEqual(quality["wer_truth"], 0.0)
         self.assertEqual(quality["cer_truth"], 0.0)
@@ -303,17 +303,17 @@ class QualityIdsTest(unittest.TestCase):
         self.assertTrue(quality["exact_vs_hf"])
 
     def test_quality_wer_partial(self):
-        quality = bench.compute_run_quality("bonjour le monde", "bonjour monde")
+        quality = bench.compute_run_quality("hello world today", "hello today")
         self.assertAlmostEqual(quality["wer_truth"], 1.0 / 3.0)
         self.assertIsNone(quality["wer_vs_hf"])
 
     def test_quality_without_transcript(self):
-        quality = bench.compute_run_quality("", "texte")
+        quality = bench.compute_run_quality("", "text")
         self.assertIsNone(quality["wer_truth"])
         self.assertIsNone(quality["exact_truth"])
 
     def test_compare_ids_with_prompt_tokens(self):
-        # HF renvoie prompt + générés : le prompt est retiré via prompt_tokens.
+        # HF returns prompt + generated: prompt is stripped via prompt_tokens.
         comparison = bench.compare_ids([5, 6, 7], [1, 2, 5, 6, 7], 2)
         self.assertTrue(comparison["equal"])
         self.assertEqual(comparison["n_hf_new"], 3)
@@ -324,18 +324,18 @@ class QualityIdsTest(unittest.TestCase):
 
     def test_attach_quality_after_timing(self):
         hot = {
-            "warmup": {"text": "bonjour le monde", "generated_ids": [5, 6]},
+            "warmup": {"text": "hello world today", "generated_ids": [5, 6]},
             "runs": [
-                {"text": "bonjour le monde", "generated_ids": [5, 6]},
-                {"text": "bonjour monde", "generated_ids": [5, 9]},
+                {"text": "hello world today", "generated_ids": [5, 6]},
+                {"text": "hello today", "generated_ids": [5, 9]},
             ],
         }
         hf_reference = {
-            "text": "bonjour le monde",
+            "text": "hello world today",
             "generated_ids": [1, 2, 5, 6],
             "prompt_tokens": 2,
         }
-        bench.attach_quality(hot, "bonjour le monde", hf_reference)
+        bench.attach_quality(hot, "hello world today", hf_reference)
         self.assertEqual(hot["runs"][0]["quality"]["wer_truth"], 0.0)
         self.assertTrue(hot["runs"][0]["ids_vs_hf"]["equal"])
         self.assertFalse(hot["runs"][1]["ids_vs_hf"]["equal"])
@@ -344,13 +344,13 @@ class QualityIdsTest(unittest.TestCase):
         self.assertEqual(hot["quality_median"]["n_runs_excluded"], 0)
 
     def test_vad_ids_comparison_disabled(self):
-        """en_long_58 (VAD) : ids_vs_hf JAMAIS calculé, note explicite, IDs bruts
-        conservés pour trace ; prompt_tokens_sum_segments et non mono-passe."""
+        """en_long_58 (VAD): ids_vs_hf NEVER computed, explicit note, raw IDs
+        kept for trace only; prompt_tokens_sum_segments instead of single-pass."""
         hot = {
-            "warmup": {"text": "bonjour le monde", "generated_ids": [5, 6], "fusion_reliable": True},
+            "warmup": {"text": "hello world today", "generated_ids": [5, 6], "fusion_reliable": True},
             "runs": [
                 {
-                    "text": "bonjour le monde",
+                    "text": "hello world today",
                     "generated_ids": [5, 6],
                     "fusion_reliable": True,
                     "prompt_tokens_sum_segments": 7,
@@ -358,46 +358,46 @@ class QualityIdsTest(unittest.TestCase):
             ],
         }
         hf_reference = {
-            "text": "bonjour le monde",
+            "text": "hello world today",
             "generated_ids": [1, 2, 5, 6],
             "prompt_tokens": 2,
         }
         bench.attach_quality(
             hot,
-            "bonjour le monde",
+            "hello world today",
             hf_reference,
             compare_ids_enabled=False,
-            ids_comparison_note="NOTE VAD",
+            ids_comparison_note="VAD NOTE",
         )
         run = hot["runs"][0]
         self.assertNotIn("ids_vs_hf", run)
         self.assertNotIn("ids_vs_hf", hot["warmup"])
-        self.assertEqual(run["ids_comparison_note"], "NOTE VAD")
-        # IDs bruts conservés pour trace seulement.
+        self.assertEqual(run["ids_comparison_note"], "VAD NOTE")
+        # Raw IDs kept for traceability only.
         self.assertEqual(run["generated_ids"], [5, 6])
         self.assertEqual(run["prompt_tokens_sum_segments"], 7)
         self.assertNotIn("prompt_tokens", run)
-        # La comparaison de TEXTE vs HF reste calculée si la fusion est fiable.
+        # TEXT comparison vs HF is still computed when fusion is reliable.
         self.assertTrue(run["quality_interpretable"])
         self.assertEqual(run["quality"]["wer_vs_hf"], 0.0)
 
     def test_fusion_unreliable_excludes_quality(self):
-        """fusion_reliable=false -> qualité None pour CE run, exclue des agrégats."""
+        """fusion_reliable=false -> quality None for THAT run, excluded from aggregates."""
         hot = {
-            "warmup": {"text": "bonjour le monde", "generated_ids": [5, 6], "fusion_reliable": True},
+            "warmup": {"text": "hello world today", "generated_ids": [5, 6], "fusion_reliable": True},
             "runs": [
-                {"text": "bonjour le monde", "generated_ids": [5, 6], "fusion_reliable": True},
-                {"text": "texte faux", "generated_ids": [9], "fusion_reliable": False},
+                {"text": "hello world today", "generated_ids": [5, 6], "fusion_reliable": True},
+                {"text": "wrong text", "generated_ids": [9], "fusion_reliable": False},
             ],
         }
-        bench.attach_quality(hot, "bonjour le monde")
+        bench.attach_quality(hot, "hello world today")
         good, bad = hot["runs"]
         self.assertTrue(good["quality_interpretable"])
         self.assertEqual(good["quality"]["wer_truth"], 0.0)
         self.assertFalse(bad["quality_interpretable"])
         for key, value in bad["quality"].items():
             self.assertIsNone(value, key)
-        # Agrégats : seul le run fiable compte.
+        # Aggregates: only the reliable run counts.
         self.assertEqual(hot["quality_median"]["wer_truth"], 0.0)
         self.assertEqual(hot["quality_median"]["n_runs_interpretable"], 1)
         self.assertEqual(hot["quality_median"]["n_runs_excluded"], 1)
@@ -452,7 +452,7 @@ class PreconditionsTest(unittest.TestCase):
         )
 
     def test_nominal_compliant_even_with_high_loadavg_metadata(self):
-        # Le loadavg n'est plus passé à l'évaluation : il est seulement consigné.
+        # Loadavg is no longer passed to evaluation: it is only recorded.
         violations, derogations = self.evaluate(cpu=self.cpu(95.0))
         self.assertEqual(violations, [])
         self.assertEqual(derogations, [])
@@ -470,10 +470,10 @@ class PreconditionsTest(unittest.TestCase):
         self.assertEqual(derogations, [])
 
     def test_cpu_measurement_error_refused(self):
-        violations, _ = self.evaluate(cpu=self.cpu(None, error="top indisponible"))
-        self.assertTrue(any("top indisponible" in v for v in violations))
+        violations, _ = self.evaluate(cpu=self.cpu(None, error="top unavailable"))
+        self.assertTrue(any("top unavailable" in v for v in violations))
         violations, _ = self.evaluate(cpu=self.cpu(None))
-        self.assertTrue(any("CPU idle non mesurable" in v for v in violations))
+        self.assertTrue(any("CPU idle unmeasurable" in v for v in violations))
 
     def test_active_ane_process_refused(self):
         active = self.processes([{"pid": 42, "comm": "Python", "marker": ".aimodel"}])
@@ -481,12 +481,12 @@ class PreconditionsTest(unittest.TestCase):
         self.assertTrue(any("pid 42" in v for v in violations))
 
     def test_process_measurement_error_refused(self):
-        violations, _ = self.evaluate(active=self.processes(None, error="ps indisponible"))
-        self.assertTrue(any("ps indisponible" in v for v in violations))
+        violations, _ = self.evaluate(active=self.processes(None, error="ps unavailable"))
+        self.assertTrue(any("ps unavailable" in v for v in violations))
         violations, _ = self.evaluate(active=None)
-        # None est remplacé par le faux vide dans helper ; tester directement le cas absent.
+        # None is replaced by the empty fake in helper; test the missing case directly.
         violations, _ = bench.evaluate_preconditions(0, self.cpu(), 3, False, active_processes=None)
-        self.assertTrue(any("non vérifiables" in v for v in violations))
+        self.assertTrue(any("unverifiable" in v for v in violations))
 
     def test_runs_not_three(self):
         violations, _ = self.evaluate(runs=5)
@@ -497,10 +497,10 @@ class PreconditionsTest(unittest.TestCase):
 
     def test_swap_none_refused(self):
         violations, derogations = self.evaluate(swap=None)
-        self.assertTrue(any("swap non mesurable" in v for v in violations))
+        self.assertTrue(any("swap unmeasurable" in v for v in violations))
         self.assertEqual(derogations, [])
         violations, derogations = self.evaluate(swap=None, allow_nonzero_swap=True)
-        self.assertTrue(any("swap non mesurable" in v for v in violations))
+        self.assertTrue(any("swap unmeasurable" in v for v in violations))
         self.assertEqual(derogations, [])
 
     def test_runs_zero_refused_even_with_derogation(self):
@@ -522,7 +522,7 @@ class PreconditionsTest(unittest.TestCase):
         self.assertEqual(bench.parse_swap_usage("used = 1.50G"), int(1.5 * 1024 ** 3))
         self.assertEqual(bench.parse_swap_usage("used = 94,75M"), int(94.75 * 1024 ** 2))
         with self.assertRaises(ValueError):
-            bench.parse_swap_usage("pas de swap ici")
+            bench.parse_swap_usage("no swap here")
 
 
 class CpuIdleMeasurementTest(unittest.TestCase):
@@ -556,7 +556,7 @@ CPU usage: 5.00% user, 1.00% sys, 92.00% idle
 
         measured = bench.measure_cpu_idle(runner=incomplete)
         self.assertIsNone(measured["median_idle_percent"])
-        self.assertIn("échantillons", measured["error"])
+        self.assertIn("samples", measured["error"])
 
         def failed(argv, **kwargs):
             return SimpleNamespace(returncode=1, stdout="", stderr="boom")
@@ -592,14 +592,14 @@ class ActiveProcessMeasurementTest(unittest.TestCase):
 
 
 class ParentOrderTest(unittest.TestCase):
-    """Ordre séquentiel des commandes parent : tous les cas HF puis ANE."""
+    """Sequential order of parent commands: all HF cases then ANE."""
 
     def test_plan_order_and_hf_json_passing(self):
         with tempfile.TemporaryDirectory() as tmp:
             args = make_args(Path(tmp))
             manifest = bench.load_manifest(args.manifest)
             plan = bench.plan_children(args, manifest)
-            self.assertEqual(len(plan), 9)  # 3 configs x 3 cas
+            self.assertEqual(len(plan), 9)  # 3 configs x 3 cases
             sequence = [(spec.config["name"], spec.case["name"]) for spec in plan]
             self.assertEqual(
                 sequence,
@@ -629,7 +629,7 @@ class ParentOrderTest(unittest.TestCase):
                 if spec.config["kind"] == "hf":
                     self.assertNotIn("--hf-json", argv)
                 else:
-                    # L'enfant ANE reçoit le JSON HF du MÊME cas, de cette campagne.
+                    # The ANE child receives the HF JSON of the SAME case from this campaign.
                     self.assertEqual(
                         argv[argv.index("--hf-json") + 1],
                         str(Path(args.output_dir) / "hf-mps-fp16" / f"{spec.case['name']}.json"),
@@ -657,7 +657,7 @@ class ParentOrderTest(unittest.TestCase):
         if config != bench.HF_CONFIG:
             doc["hf_reference"] = {
                 "stable": True,
-                "source": "campagne courante",
+                "source": "current campaign",
                 "text": "t",
                 "generated_ids": [1],
                 "prompt_tokens": 1,
@@ -686,7 +686,7 @@ class ParentOrderTest(unittest.TestCase):
                     args, meta=fake_meta(), runner=fake_runner, clock=clock
                 )
             self.assertEqual(code, 0)
-            # Strictement séquentiel : 9 appels, dans l'ordre du plan.
+            # Strictly sequential: 9 calls, in plan order.
             self.assertEqual(len(calls), 9)
             sequence = [
                 (argv[argv.index("--config") + 1], argv[argv.index("--case") + 1])
@@ -695,27 +695,27 @@ class ParentOrderTest(unittest.TestCase):
             self.assertEqual(sequence[:3], [("hf-mps-fp16", c) for c in ("fr_10", "fr_long_24", "en_long_58")])
             self.assertEqual([c for c, _ in sequence[3:6]], ["ane-pal4-greedy"] * 3)
             self.assertEqual([c for c, _ in sequence[6:]], ["ane-pal4-spec32"] * 3)
-            # Les enfants ANE reçoivent la référence HF nouvelle du même cas.
+            # ANE children receive the fresh HF reference for the same case.
             for argv in calls[3:]:
                 case = argv[argv.index("--case") + 1]
                 self.assertEqual(
                     argv[argv.index("--hf-json") + 1],
                     str(root / "out" / "hf-mps-fp16" / f"{case}.json"),
                 )
-            # Un JSON par config/cas + summary.json + summary.md.
+            # One JSON per config/case + summary.json + summary.md.
             for config in ("hf-mps-fp16", "ane-pal4-greedy", "ane-pal4-spec32"):
                 for case in ("fr_10", "fr_long_24", "en_long_58"):
                     self.assertTrue((root / "out" / config / f"{case}.json").exists())
             summary = json.loads((root / "out" / "summary.json").read_text(encoding="utf-8"))
             self.assertTrue(summary["preconditions_compliant"])
             self.assertNotIn("protocol_compliant", summary)
-            # parsed=false -> release jamais déclarée complète.
+            # parsed=false -> release never declared complete.
             self.assertFalse(summary["release_metrics_complete"])
             self.assertEqual(summary["warnings"], [])
             md = (root / "out" / "summary.md").read_text(encoding="utf-8")
-            self.assertIn("Médiane", md)
-            self.assertIn("Mémoire / Puissance", md)
-            # Le parent a enrichi le JSON enfant avec son wall total.
+            self.assertIn("Median", md)
+            self.assertIn("Memory / Power", md)
+            # The parent enriched the child JSON with its total wall time.
             enriched = json.loads((root / "out" / "hf-mps-fp16" / "fr_10.json").read_text(encoding="utf-8"))
             self.assertIn("parent_wall_seconds", enriched)
             self.assertTrue(enriched["preconditions_compliant"])
@@ -799,7 +799,7 @@ class ParentOrderTest(unittest.TestCase):
             self.assertTrue(meta["preconditions_compliant"])
 
     def test_main_refuses_missing_assets_before_campaign(self):
-        """Assets ANE manquants -> refus AVANT les longs runs HF."""
+        """Missing ANE assets -> refused BEFORE long HF runs."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             manifest = make_manifest(root)
@@ -807,7 +807,7 @@ class ParentOrderTest(unittest.TestCase):
             model_dir.mkdir()
             argv = [
                 "--manifest", str(manifest),
-                "--assets-dir", str(root / "assets-absents"),
+                "--assets-dir", str(root / "missing-assets"),
                 "--model-dir", str(model_dir),
                 "--output-dir", str(root / "out"),
                 "--log-dir", str(root / "logs"),
@@ -830,7 +830,7 @@ class ParentOrderTest(unittest.TestCase):
                 code = bench.main(argv)
             self.assertEqual(code, 2)
             campaign_mock.assert_not_called()
-            self.assertIn("assets requis manquants", stderr.getvalue())
+            self.assertIn("missing required assets", stderr.getvalue())
 
     def test_preflight_only_success_never_launches_campaign(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -862,7 +862,7 @@ class ParentOrderTest(unittest.TestCase):
             self.assertEqual(code, 0)
             campaign_mock.assert_not_called()
             assets_mock.assert_not_called()
-            self.assertIn("PRÉ-VOL OK", stdout.getvalue())
+            self.assertIn("PREFLIGHT OK", stdout.getvalue())
             self.assertIn("99.0", stdout.getvalue())
 
     def test_preflight_only_refuses_low_cpu_before_assets(self):
@@ -898,14 +898,14 @@ class ParentOrderTest(unittest.TestCase):
             root = Path(tmp)
             args = make_args(root)
             self.assertEqual(bench.find_missing_assets(args), [])
-            args.assets_dir = root / "absents"
+            args.assets_dir = root / "missing"
             missing = bench.find_missing_assets(args)
             self.assertTrue(any("encoder1600" in item for item in missing))
             self.assertTrue(any("lmhead" in item for item in missing))
 
 
 class ResumeTest(unittest.TestCase):
-    """Reprise stricte des JSON, toujours explicitement diagnostique."""
+    """Strict JSON resume, always explicitly diagnostic."""
 
     def _doc(self, spec):
         config = spec.config
@@ -973,7 +973,7 @@ class ResumeTest(unittest.TestCase):
 
             def forbidden(*argv, **kwargs):
                 calls.append((argv, kwargs))
-                raise AssertionError("aucun processus ne doit être lancé")
+                raise AssertionError("no process should be launched")
 
             meta = fake_meta(powermetrics={"requested": True, "parsed": False, "note": "x"})
             with redirect_stdout(io.StringIO()):
@@ -989,11 +989,11 @@ class ResumeTest(unittest.TestCase):
             self.assertEqual(len(meta["resumed_children"]), 9)
             self.assertEqual(meta["resume_warnings"], [])
             for path, content in before.items():
-                self.assertEqual(path.read_bytes(), content)  # mesures non réécrites
+                self.assertEqual(path.read_bytes(), content)  # measurements not overwritten
             summary = json.loads((root / "out" / "summary.json").read_text(encoding="utf-8"))
             self.assertFalse(summary["release_metrics_complete"])
-            self.assertTrue(any("mode --resume" in r for r in summary["release_metrics_reasons"]))
-            self.assertIn("diagnostic uniquement", (root / "out" / "summary.md").read_text(encoding="utf-8"))
+            self.assertTrue(any("--resume mode" in r for r in summary["release_metrics_reasons"]))
+            self.assertIn("diagnostic only", (root / "out" / "summary.md").read_text(encoding="utf-8"))
 
     def test_legacy_hf_json_is_allowed_with_visible_warnings(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1009,9 +1009,9 @@ class ResumeTest(unittest.TestCase):
             doc["powermetrics"]["log"] = str(raw)
             errors, warnings = bench.validate_resume_doc(doc, spec, args, fake_meta())
             self.assertEqual(errors, [])
-            self.assertTrue(any("schéma legacy" in w for w in warnings))
-            self.assertTrue(any("source_tree_sha256 absent" in w for w in warnings))
-            self.assertTrue(any("legacy invalide" in w for w in warnings))
+            self.assertTrue(any("legacy schema" in w for w in warnings))
+            self.assertTrue(any("source_tree_sha256 missing" in w for w in warnings))
+            self.assertTrue(any("invalid legacy" in w for w in warnings))
 
     def test_resume_refuses_protocol_mismatch_before_child(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1051,19 +1051,19 @@ class DryRunTest(unittest.TestCase):
             with (
                 patch.object(
                     bench, "read_swap_usage",
-                    side_effect=AssertionError("swap ne doit pas être vérifié en dry-run"),
+                    side_effect=AssertionError("swap must not be checked during dry-run"),
                 ),
                 patch.object(
                     bench, "read_loadavg",
-                    side_effect=AssertionError("load ne doit pas être vérifié en dry-run"),
+                    side_effect=AssertionError("load must not be checked during dry-run"),
                 ),
                 patch.object(
                     bench, "measure_cpu_idle",
-                    side_effect=AssertionError("CPU ne doit pas être mesuré en dry-run"),
+                    side_effect=AssertionError("CPU must not be measured during dry-run"),
                 ),
                 patch.object(
                     bench, "find_active_ane_processes",
-                    side_effect=AssertionError("processus ne doivent pas être mesurés en dry-run"),
+                    side_effect=AssertionError("processes must not be measured during dry-run"),
                 ),
                 redirect_stdout(buffer),
             ):
@@ -1077,11 +1077,11 @@ class DryRunTest(unittest.TestCase):
                 ])
             self.assertEqual(code, 0)
             output = buffer.getvalue()
-            self.assertIn("PLAN DRY-RUN", output)
+            self.assertIn("DRY-RUN PLAN", output)
             self.assertIn("hf-mps-fp16 / fr_10", output)
             self.assertIn("ane-pal4-spec32 / en_long_58", output)
-            self.assertIn("strictement séquentielle", output)
-            # Aucun module lourd chargé par le dry-run.
+            self.assertIn("strictly sequential", output)
+            # No heavy module loaded by dry-run.
             loaded = {
                 name for name in set(sys.modules) - before
                 if name.split(".")[0] in {h.split(".")[0] for h in HEAVY_MODULES}
@@ -1099,14 +1099,14 @@ class DryRunTest(unittest.TestCase):
                 code = bench.main([
                     "--dry-run",
                     "--manifest", str(manifest),
-                    "--assets-dir", str(root / "assets-absents"),
+                    "--assets-dir", str(root / "missing-assets"),
                     "--model-dir", str(model_dir),
                 ])
             self.assertEqual(code, 2)
 
 
 class SummaryTest(unittest.TestCase):
-    """Summary à partir de faux JSON avec référence HF nouvelle."""
+    """Summary built from fake JSONs with a fresh HF reference."""
 
     def _fake_results(self, root: Path) -> dict:
         hf_doc = {
@@ -1125,18 +1125,18 @@ class SummaryTest(unittest.TestCase):
             "memory": {"max_rss_bytes": 4096},
             "powermetrics": None,
             "runs": [{
-                "text": "bonjour le monde",
+                "text": "hello world today",
                 "generated_ids": [1, 2, 5, 6],
                 "prompt_tokens": 2,
             }],
-            "warmup": {"text": "bonjour le monde", "generated_ids": [1, 2, 5, 6]},
+            "warmup": {"text": "hello world today", "generated_ids": [1, 2, 5, 6]},
         }
         hf_path = root / "hf-mps-fp16" / "fr_10.json"
         bench.atomic_write_json(hf_path, hf_doc)
         hf_reference = bench.extract_hf_reference(hf_doc, hf_path)
         self.assertEqual(hf_reference["prompt_tokens"], 2)
         self.assertTrue(hf_reference["stable"])
-        self.assertIn("campagne courante", hf_reference["source"])
+        self.assertIn("current campaign", hf_reference["source"])
         ane_doc = {
             "config": "ane-pal4-spec32",
             "case": "fr_10",
@@ -1154,8 +1154,8 @@ class SummaryTest(unittest.TestCase):
             "powermetrics": None,
             "hf_reference": hf_reference,
             "ids_comparison_note": bench.DIRECT_IDS_NOTE,
-            "runs": [{"text": "bonjour le monde", "generated_ids": [5, 6]}],
-            "warmup": {"text": "bonjour le monde", "generated_ids": [5, 6]},
+            "runs": [{"text": "hello world today", "generated_ids": [5, 6]}],
+            "warmup": {"text": "hello world today", "generated_ids": [5, 6]},
         }
         return {
             ("hf-mps-fp16", "fr_10"): hf_doc,
@@ -1167,26 +1167,26 @@ class SummaryTest(unittest.TestCase):
             results = self._fake_results(Path(tmp))
             summary = bench.build_summary(results, fake_meta())
             row = summary["results"]["ane-pal4-spec32"]["fr_10"]
-            # WER vs HF calculé contre la référence HF NOUVELLE de la campagne.
+            # WER vs HF computed against THIS campaign's fresh HF reference.
             self.assertEqual(row["quality_median"]["wer_vs_hf"], 0.0)
-            self.assertIn("campagne courante", row["hf_reference"]["source"])
+            self.assertIn("current campaign", row["hf_reference"]["source"])
             self.assertEqual(row["wall_median_seconds"], 1.0)
             self.assertEqual(row["max_rss_bytes"], 8192)
             md = bench.render_summary_md(summary)
-            self.assertIn("| Config | Cas | Cold (s) | Médiane (s) | RTF | Min (s) | Max (s) | tok/s | WER vérité | WER vs HF | Alertes |", md)
+            self.assertIn("| Config | Case | Cold (s) | Median (s) | RTF | Min (s) | Max (s) | tok/s | WER truth | WER vs HF | Alerts |", md)
             self.assertIn("ane-pal4-spec32", md)
-            # Notes de protocole obligatoires.
-            self.assertIn("non quantifiée", md)
+            # Mandatory protocol notes.
+            self.assertIn("non-quantized", md)
             self.assertIn("fallback='none'", md)
-            self.assertIn("pas une mesure exhaustive de la mémoire unifiée", md)
+            self.assertIn("not an exhaustive measure of unified ANE memory", md)
             self.assertIn("powermetrics", md)
-            self.assertIn("Bimodalité", md)
-            self.assertIn("anciennes références hf-mps", md)
+            self.assertIn("bimodality", md)
+            self.assertIn("older validation `hf-mps` references", md)
             self.assertIn("preconditions_compliant", md)
             self.assertNotIn("protocol_compliant", md)
-            # Table Mémoire/Puissance visible dans le Markdown.
-            self.assertIn("## Mémoire / Puissance", md)
-            self.assertIn("Max RSS (Gio)", md)
+            # Memory / Power table visible in Markdown.
+            self.assertIn("## Memory / Power", md)
+            self.assertIn("Max RSS (GiB)", md)
             self.assertIn("release_metrics_complete", md)
 
     def test_preconditions_compliant_false_on_derogation(self):
@@ -1194,7 +1194,7 @@ class SummaryTest(unittest.TestCase):
             results = self._fake_results(Path(tmp))
             meta = fake_meta(
                 preconditions_compliant=False,
-                derogations=["runs=5 au lieu de 3 (exploration via --runs)"],
+                derogations=["runs=5 instead of 3 (exploratory via --runs)"],
                 runs=5,
             )
             summary = bench.build_summary(results, meta)
@@ -1202,9 +1202,9 @@ class SummaryTest(unittest.TestCase):
             self.assertFalse(summary["release_metrics_complete"])
             self.assertIn("preconditions_compliant=false", summary["release_metrics_reasons"][0])
             md = bench.render_summary_md(summary)
-            self.assertIn("preconditions_compliant : False", md)
-            self.assertIn("release_metrics_complete : False", md)
-            self.assertIn("Dérogation", md)
+            self.assertIn("preconditions_compliant: False", md)
+            self.assertIn("release_metrics_complete: False", md)
+            self.assertIn("Derogation", md)
 
     def test_release_metrics_complete_false_while_powermetrics_unparsed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1216,10 +1216,10 @@ class SummaryTest(unittest.TestCase):
                     for reason in summary["release_metrics_reasons"])
             )
             md = bench.render_summary_md(summary)
-            self.assertIn("Raison de non-complétude", md)
+            self.assertIn("Incomplete reason", md)
 
     def test_release_metrics_complete_true_when_all_present(self):
-        """Garde-fou : le champ n'est pas trivialement toujours false."""
+        """Guardrail: the field is not trivially always false."""
         with tempfile.TemporaryDirectory() as tmp:
             results = self._fake_results(Path(tmp))
             for doc in results.values():
@@ -1237,13 +1237,13 @@ class SummaryTest(unittest.TestCase):
                 "requested": True,
                 "parsed": True,
                 "alignment_valid": True,
-                "note": "validé",
+                "note": "validated",
             })
             summary = bench.build_summary(results, meta)
             self.assertEqual(summary["release_metrics_reasons"], [])
             self.assertTrue(summary["release_metrics_complete"])
             md = bench.render_summary_md(summary)
-            self.assertIn("release_metrics_complete : True", md)
+            self.assertIn("release_metrics_complete: True", md)
 
     def test_release_complete_false_if_powermetrics_not_requested(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1251,11 +1251,11 @@ class SummaryTest(unittest.TestCase):
             meta = fake_meta(powermetrics={"requested": False, "parsed": True, "note": "x"})
             summary = bench.build_summary(results, meta)
             self.assertFalse(summary["release_metrics_complete"])
-            self.assertTrue(any("powermetrics non demandé" in r for r in summary["release_metrics_reasons"]))
+            self.assertTrue(any("powermetrics not requested" in r for r in summary["release_metrics_reasons"]))
 
     def test_summary_warnings_visible(self):
-        """Runs non identiques, fusion non fiable, référence HF instable : des
-        avertissements VISIBLES dans summary.md, pas seulement dans le JSON."""
+        """Non-identical runs, unreliable fusion, unstable HF reference: VISIBLE
+        warnings in summary.md, not only in JSON."""
         with tempfile.TemporaryDirectory() as tmp:
             results = self._fake_results(Path(tmp))
             hf_doc = results[("hf-mps-fp16", "fr_10")]
@@ -1273,19 +1273,19 @@ class SummaryTest(unittest.TestCase):
             }
             summary = bench.build_summary(results, fake_meta())
             warnings = summary["warnings"]
-            self.assertTrue(any("runs non identiques" in w for w in warnings))
-            self.assertTrue(any("référence HF instable" in w for w in warnings))
-            self.assertTrue(any("fusion VAD non fiable" in w for w in warnings))
+            self.assertTrue(any("non-identical runs" in w for w in warnings))
+            self.assertTrue(any("unstable HF reference" in w for w in warnings))
+            self.assertTrue(any("unreliable VAD fusion" in w for w in warnings))
             row = summary["results"]["ane-pal4-spec32"]["fr_10"]
             self.assertFalse(row["fusion_reliable"])
             self.assertFalse(row["hf_reference_stable"])
             self.assertFalse(summary["release_metrics_complete"])
             md = bench.render_summary_md(summary)
-            self.assertIn("## Avertissements", md)
+            self.assertIn("## Warnings", md)
             self.assertIn("⚠", md)
-            self.assertIn("réf. HF instable", md)  # colonne Alertes
-            self.assertIn("fusion non fiable", md)
-            self.assertIn("runs non identiques", md)
+            self.assertIn("unstable HF ref.", md)  # Alerts column
+            self.assertIn("unreliable fusion", md)
+            self.assertIn("non-identical runs", md)
 
     def test_summary_memory_power_table(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1300,22 +1300,22 @@ class SummaryTest(unittest.TestCase):
             }
             summary = bench.build_summary(results, fake_meta())
             md = bench.render_summary_md(summary)
-            self.assertIn("## Mémoire / Puissance (par config et par cas)", md)
-            self.assertIn("| Config | Cas | Max RSS (Gio) | Powermetrics | SHA256 brut |", md)
-            self.assertIn("2.00", md)  # Gio
-            self.assertIn("brut capturé (100 octets), parsed=False", md)
+            self.assertIn("## Memory / Power (by config and case)", md)
+            self.assertIn("| Config | Case | Max RSS (GiB) | Powermetrics | Raw SHA256 |", md)
+            self.assertIn("2.00", md)  # GiB
+            self.assertIn("raw captured (100 bytes), parsed=False", md)
             self.assertIn("`abababababababab…`", md)
-            self.assertIn("non capturé", md)  # ligne HF sans powermetrics
+            self.assertIn("not captured", md)  # HF row without powermetrics
 
 
 class SanitizeTest(unittest.TestCase):
     def test_sanitize_masks_home_and_non_finite(self):
         home = str(Path.home())
         payload = {
-            "path": f"{home}/secret/projet/file.json",
+            "path": f"{home}/secret/project/file.json",
             "bad_float": float("nan"),
             "inf": float("inf"),
-            "_private": "retiré",
+            "_private": "stripped",
             "nested": {"ok": 1.5},
         }
         sanitized = bench.sanitize_json(payload)
@@ -1324,7 +1324,7 @@ class SanitizeTest(unittest.TestCase):
         self.assertIsNone(sanitized["inf"])
         self.assertNotIn("_private", sanitized)
         self.assertEqual(sanitized["nested"]["ok"], 1.5)
-        # sérialisable strictement (allow_nan=False ne doit pas lever).
+        # strictly serializable (allow_nan=False must not raise).
         json.dumps(sanitized, allow_nan=False)
 
     def test_atomic_write_json_roundtrip(self):
@@ -1333,7 +1333,7 @@ class SanitizeTest(unittest.TestCase):
             bench.atomic_write_json(path, {"a": 1, "b": float("nan")})
             doc = json.loads(path.read_text(encoding="utf-8"))
             self.assertEqual(doc, {"a": 1, "b": None})
-            # pas de résidu .tmp
+            # no leftover .tmp file
             self.assertEqual([p.name for p in path.parent.iterdir()], ["doc.json"])
 
 
@@ -1354,7 +1354,7 @@ class SourceTreeTest(unittest.TestCase):
             self.assertNotEqual(sha1, sha3)
 
     def test_source_tree_includes_tests_and_streaming_algorithm(self):
-        """Le groupe tests/ est hashé ; algorithme = rel+NUL+octets+NUL trié."""
+        """The tests/ group is hashed; algorithm = sorted rel+NUL+bytes+NUL."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "runtime").mkdir()
@@ -1375,7 +1375,7 @@ class SourceTreeTest(unittest.TestCase):
                 expected.update(content)
                 expected.update(b"\0")
             self.assertEqual(sha, expected.hexdigest())
-            # Modifier un fichier de tests change le hash : tests/ est inclus.
+            # Modifying a test file changes the digest: tests/ is included.
             (root / "tests" / "test_a.py").write_bytes(b"def test_y(): pass\n")
             sha2, _ = bench.source_tree_sha256(root)
             self.assertNotEqual(sha, sha2)
@@ -1395,7 +1395,7 @@ class SourceTreeTest(unittest.TestCase):
 
 
 class FakeProc:
-    """Processus factice avec poll/wait/send_signal pour parent et enfants."""
+    """Fake process with poll/wait/send_signal for parent and children."""
 
     def __init__(self, pid=4242, wait_errors=(), returncode=None, poll_results=()):
         self.pid = pid
@@ -1421,12 +1421,12 @@ class FakeProc:
 
 
 def sudo_ok(argv, **kwargs):
-    """Faux sudo_runner : timestamp toujours valide (jamais de vrai sudo)."""
+    """Fake sudo_runner: timestamp always valid (never invokes real sudo)."""
     return SimpleNamespace(returncode=0, stdout="", stderr="")
 
 
 class SudoSequence:
-    """Faux sudo_runner à réponses séquencées (ex. 0 puis 1 = expiration)."""
+    """Fake sudo_runner with sequenced responses (e.g. 0 then 1 = expiry)."""
 
     def __init__(self, *returncodes):
         self.returncodes = list(returncodes)
@@ -1461,7 +1461,7 @@ class PowermetricsTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "pm.raw"
             handle = open(log, "wb")
-            handle.write(b"brut")
+            handle.write(b"raw!")
             handle.flush()
             proc = FakeProc(
                 wait_errors=[subprocess.TimeoutExpired(cmd="pm", timeout=10)]
@@ -1472,7 +1472,7 @@ class PowermetricsTest(unittest.TestCase):
             sigs = [call.args[1] for call in killpg_mock.call_args_list]
             self.assertEqual(sigs, [signal.SIGINT, signal.SIGKILL])
             self.assertFalse(info["parsed"])
-            self.assertEqual(info["raw_sha256"], hashlib.sha256(b"brut").hexdigest())
+            self.assertEqual(info["raw_sha256"], hashlib.sha256(b"raw!").hexdigest())
             self.assertEqual(info["raw_bytes"], 4)
 
     def test_stop_sigint_suffices(self):
@@ -1488,7 +1488,7 @@ class PowermetricsTest(unittest.TestCase):
             self.assertFalse(info["parsed"])
 
     def test_run_campaign_stops_powermetrics_on_error(self):
-        """Même si subprocess.run lève, le finally arrête powermetrics (killpg)."""
+        """Even if subprocess.run raises, finally stops powermetrics (killpg)."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             args = make_args(root, extra=["--powermetrics"])
@@ -1500,7 +1500,7 @@ class PowermetricsTest(unittest.TestCase):
                 return proc
 
             def raising_runner(argv, stdout=None, stderr=None):
-                raise RuntimeError("boom enfant")
+                raise RuntimeError("child boom")
 
             with (
                 patch("os.killpg") as killpg_mock,
@@ -1517,12 +1517,12 @@ class PowermetricsTest(unittest.TestCase):
                     pm_startup_grace=0,
                 )
             self.assertEqual(code, 1)
-            self.assertEqual(len(procs), 1)  # un seul enfant tenté
+            self.assertEqual(len(procs), 1)  # only one child attempted
             sigs = [call.args[1] for call in killpg_mock.call_args_list]
             self.assertIn(signal.SIGINT, sigs)
 
     def test_run_campaign_stops_powermetrics_on_json_error(self):
-        """Lecture JSON enfant invalide -> powermetrics quand même arrêté."""
+        """Invalid child JSON read -> powermetrics still stopped."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             args = make_args(root, extra=["--powermetrics"])
@@ -1536,7 +1536,7 @@ class PowermetricsTest(unittest.TestCase):
             def bad_json_runner(argv, stdout=None, stderr=None):
                 output = Path(argv[argv.index("--output") + 1])
                 output.parent.mkdir(parents=True, exist_ok=True)
-                output.write_text("{json invalide", encoding="utf-8")
+                output.write_text("{invalid json", encoding="utf-8")
                 return SimpleNamespace(returncode=0)
 
             with (
@@ -1559,9 +1559,9 @@ class PowermetricsTest(unittest.TestCase):
             self.assertIn(signal.SIGINT, sigs)
 
     def test_sudo_expiry_before_second_child_aborts(self):
-        """Enfant 1 OK puis sudo expiré avant l'enfant 2 : le deuxième enfant
-        n'est PAS lancé, le powermetrics du premier est arrêté dans le finally,
-        et le code/message demande de renouveler « sudo -v »."""
+        """Child 1 OK then sudo expired before child 2: second child is NOT
+        launched, child 1's powermetrics is stopped in finally, and the error
+        asks to refresh 'sudo -v'."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             args = make_args(root, extra=["--powermetrics"])
@@ -1587,7 +1587,7 @@ class PowermetricsTest(unittest.TestCase):
                 })
                 return SimpleNamespace(returncode=0)
 
-            sudo = SudoSequence(0, 1)  # valide avant enfant 1, expiré avant enfant 2
+            sudo = SudoSequence(0, 1)  # valid before child 1, expired before child 2
             stderr = io.StringIO()
             with (
                 patch("os.killpg") as killpg_mock,
@@ -1605,12 +1605,12 @@ class PowermetricsTest(unittest.TestCase):
                 )
             self.assertEqual(code, 2)
             self.assertIn("sudo -v", stderr.getvalue())
-            self.assertIn("timestamp sudo expiré", stderr.getvalue())
-            # Le deuxième enfant n'a pas été lancé (ni runner ni powermetrics).
+            self.assertIn("sudo timestamp expired", stderr.getvalue())
+            # Second child was not launched (neither runner nor powermetrics).
             self.assertEqual(len(runner_calls), 1)
             self.assertEqual(len(procs), 1)
             self.assertEqual(sudo.calls, 2)
-            # Le powermetrics du PREMIER enfant a bien été arrêté (finally).
+            # First child's powermetrics was properly stopped (finally).
             sigs = [call.args[1] for call in killpg_mock.call_args_list]
             self.assertIn(signal.SIGINT, sigs)
             first = json.loads(
@@ -1618,19 +1618,19 @@ class PowermetricsTest(unittest.TestCase):
             )
             self.assertIsNotNone(first["powermetrics"])
             self.assertIsNotNone(first["powermetrics"]["raw_sha256"])
-            # Pas de JSON pour le deuxième enfant, pas de résumé de campagne.
+            # No JSON for second child, no campaign summary.
             self.assertFalse((root / "out" / "hf-mps-fp16" / "fr_long_24.json").exists())
             self.assertFalse((root / "out" / "summary.json").exists())
 
     def test_start_powermetrics_failure_aborts_with_clear_message(self):
-        """Un démarrage powermetrics qui échoue ne produit pas un brut muet."""
+        """A failing powermetrics startup does not silently produce an empty raw file."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             args = make_args(root, extra=["--powermetrics"])
             runner_calls = []
 
             def failing_popen(argv, **kwargs):
-                raise OSError("powermetrics introuvable")
+                raise OSError("powermetrics not found")
 
             def ok_runner(argv, stdout=None, stderr=None):
                 runner_calls.append(list(argv))
@@ -1648,9 +1648,9 @@ class PowermetricsTest(unittest.TestCase):
                     pm_startup_grace=0,
                 )
             self.assertEqual(code, 2)
-            self.assertEqual(runner_calls, [])  # aucun enfant lancé
-            self.assertIn("powermetrics invalide avant", stderr.getvalue())
-            self.assertIn("AUCUN enfant lancé", stderr.getvalue())
+            self.assertEqual(runner_calls, [])  # no child launched
+            self.assertIn("powermetrics invalid before", stderr.getvalue())
+            self.assertIn("NO child launched", stderr.getvalue())
             self.assertIn("sudo -v", stderr.getvalue())
 
     def test_main_probe_only_writes_report_without_preflight_or_model(self):
@@ -1671,7 +1671,7 @@ class PowermetricsTest(unittest.TestCase):
                 patch.object(
                     bench,
                     "read_swap_usage",
-                    side_effect=AssertionError("le pré-vol ne doit pas être exécuté"),
+                    side_effect=AssertionError("preflight must not be executed"),
                 ),
                 redirect_stdout(io.StringIO()) as stdout,
             ):
@@ -1685,7 +1685,7 @@ class PowermetricsTest(unittest.TestCase):
             self.assertIn("parsed=true", stdout.getvalue())
 
     def test_stop_powermetrics_empty_raw_flagged(self):
-        """Un brut vide est signalé comme inexploitable, pas comme un SHA valide."""
+        """An empty raw file is flagged as unusable, not as a valid SHA."""
         with tempfile.TemporaryDirectory() as tmp:
             log = Path(tmp) / "pm.raw"
             log.write_bytes(b"")
@@ -1695,11 +1695,11 @@ class PowermetricsTest(unittest.TestCase):
             self.assertFalse(info["parsed"])
             self.assertIsNone(info["raw_sha256"])
             self.assertEqual(info["raw_bytes"], 0)
-            self.assertIn("vide", info["error"])
+            self.assertIn("empty", info["error"])
             self.assertFalse(info["capture_valid"])
 
     def test_sudo_error_raw_aborts_before_any_child(self):
-        """Le message sudo de 29 octets ne doit jamais lancer un long enfant."""
+        """The 29-byte sudo error message must never launch a long child."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             args = make_args(root, extra=["--powermetrics"])
@@ -1732,7 +1732,7 @@ class PowermetricsTest(unittest.TestCase):
             self.assertEqual(code, 2)
             self.assertEqual(runner_calls, [])
             self.assertIn("sudo: a password is required", stderr.getvalue())
-            self.assertIn("AUCUN enfant lancé", stderr.getvalue())
+            self.assertIn("NO child launched", stderr.getvalue())
             self.assertFalse((root / "out" / "hf-mps-fp16" / "fr_10.json").exists())
 
     def test_powermetrics_death_during_child_terminates_child_group(self):
@@ -1762,7 +1762,7 @@ class PowermetricsTest(unittest.TestCase):
                     poll_interval=0,
                 )
             pm_handle.close()
-            self.assertIn("terminé prématurément", outcome["powermetrics_error"])
+            self.assertIn("exited prematurely", outcome["powermetrics_error"])
             self.assertEqual(recorded["kwargs"].get("process_group"), 0)
             self.assertFalse(recorded["kwargs"].get("start_new_session", False))
             killpg_mock.assert_any_call(child.pid, signal.SIGINT)
@@ -1828,7 +1828,7 @@ class ReleaseWrapperTest(unittest.TestCase):
         self.assertIn("--probe-only", help_result.stdout)
 
     def test_full_and_resume_modes_run_under_nounset_with_fake_python(self):
-        """Reproduit le --full de macOS Bash 3.2 sans modèle, sudo ou ANE."""
+        """Reproduces macOS Bash 3.2 --full without model, sudo, or ANE."""
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             fake_python = root / "fake-python"

@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Référence HF : transcrit le même WAV avec le modèle complet sur CPU (fp16)
-et sauvegarde les audio_embeds pour comparaison avec l'encodeur ANE.
+"""HF reference: transcribes the same WAV with the full model on CPU (fp16)
+and saves audio_embeds for comparison with the ANE encoder.
 
-Usage (depuis la racine du projet, avec le venv coreai) :
+Usage (from project root, with the coreai venv):
     python3 eval/hf_reference.py --wav "${VOXTRAL_WORK_DIR:-/tmp}/test_fr.wav"
 """
 import argparse
@@ -28,7 +28,7 @@ def main() -> None:
     ap.add_argument("--device", choices=("cpu", "mps"), default="cpu")
     ap.add_argument("--output-dir", type=Path, default=work_dir())
     ap.add_argument("--features-only", action="store_true",
-                    help="ne calcule que mel + audio_embeds HF, sans generate")
+                    help="only compute HF mel + audio_embeds, skipping generate")
     args = ap.parse_args()
     args.output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -45,11 +45,11 @@ def main() -> None:
         str(args.model_dir), dtype=torch.float16, device_map=args.device
     )
     model.eval()
-    print(f"modèle chargé en {time.perf_counter() - t0:.1f}s", flush=True)
+    print(f"model loaded in {time.perf_counter() - t0:.1f}s", flush=True)
 
     proc = AutoProcessor.from_pretrained(str(args.model_dir))
     inputs = proc(wav, return_tensors="pt")
-    # Cast au dtype/device du modèle (fp16) — sinon conv1d fp16 vs input fp32 -> RuntimeError.
+    # Cast to the model dtype/device (fp16) — otherwise conv1d fp16 vs fp32 input -> RuntimeError.
     device = next(model.parameters()).device
     inputs = {
         k: (v.to(device=device, dtype=model.dtype)
@@ -66,12 +66,12 @@ def main() -> None:
         t0 = time.perf_counter()
         audio_out = model.get_audio_features(input_features=inputs["input_features"])
         audio_embeds = audio_out.pooler_output  # [1, T_tok, 3072]
-        print(f"audio_embeds HF: {tuple(audio_embeds.shape)} "
+        print(f"HF audio_embeds: {tuple(audio_embeds.shape)} "
               f"({time.perf_counter() - t0:.1f}s)", flush=True)
         np.save(args.output_dir / "audio_embeds_hf.npy", audio_embeds.float().cpu().numpy())
 
         if args.features_only:
-            print("features-only : generate sauté", flush=True)
+            print("features-only: skipping generate", flush=True)
             return
 
         t0 = time.perf_counter()
@@ -80,11 +80,11 @@ def main() -> None:
 
     gen_cpu = gen.detach().cpu()
     ids = gen_cpu[0].tolist()
-    print(f"ids générés ({len(ids)}): {ids}", flush=True)
+    print(f"generated ids ({len(ids)}): {ids}", flush=True)
     (args.output_dir / "hf_generated_ids.json").write_text(json.dumps(ids))
     text = proc.batch_decode(gen_cpu, skip_special_tokens=True)
     (args.output_dir / "hf_text.txt").write_text(text[0])
-    print(f"\n=== TRANSCRIPTION HF (référence) ===\n{text[0]}\n ==================================", flush=True)
+    print(f"\n=== HF TRANSCRIPTION (reference) ===\n{text[0]}\n ==================================", flush=True)
 
 
 if __name__ == "__main__":

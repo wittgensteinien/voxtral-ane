@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
-"""Worker Voxtral ANE persistant sur socket Unix, protocole JSON-lines.
+"""Persistent Voxtral ANE worker over a Unix socket using a JSON-lines protocol.
 
-Exemple (après avoir activé le venv Core AI) :
+Example (after activating the Core AI venv):
   python3 runtime/ane_worker.py \
     --encoder assets/ane/encoder1600/encoder.aimodel \
     --chunks assets/ane/pal4/chunk0/decoder.aimodel assets/ane/pal4/chunk1/decoder.aimodel \
     --lm-head assets/ane/lmhead/lmhead.aimodel
 
-Le serveur charge les assets une seule fois. Les requêtes `transcribe` sont
-sérialisées par un verrou ; `AnePipeline` recrée les states KV et les wrappers
-pour chaque essai. Les opérations sont `health`, `stats`, `transcribe` et
-`shutdown`. Le client VAD doit utiliser le même venv et les mêmes sources : leur
-`runtime_sha256` est comparé à celui du worker.
+The server loads the assets once. `transcribe` requests are serialized by a
+lock; `AnePipeline` recreates KV states and wrappers for each attempt.
+Supported operations are `health`, `stats`, `transcribe`, and `shutdown`.
+The VAD client must use the same venv and source tree: its `runtime_sha256`
+is compared against the worker's.
 """
 from __future__ import annotations
 
@@ -46,19 +46,19 @@ from runtime.ane_defaults import (  # noqa: E402
 from runtime.ane_pipeline import AnePipeline, PipelineConfig  # noqa: E402
 from tools.paths import worker_socket  # noqa: E402
 
-# Le paquet « export » s'importe via importlib (pas de syntaxe import dédiée).
+# The `export` package is imported via importlib (no dedicated import syntax).
 ex_dec = importlib.import_module("export.export_voxtral_decoder")
 
 
 def display_path(value) -> str:
-    """Chemin affichable sans révéler le répertoire personnel."""
+    """Displayable path without leaking the home directory."""
     text = str(value)
     home = str(Path.home())
     return text.replace(home, "~") if home and home in text else text
 
 
 def json_safe(value):
-    """Convertit les métriques en JSON strict et exclut les tableaux binaires."""
+    """Convert metrics to strict JSON and exclude binary arrays."""
     if value is None or isinstance(value, (str, bool, int)):
         return value
     if isinstance(value, float):
@@ -94,8 +94,8 @@ class WorkerState:
 
     async def load(self):
         args = self.args
-        # Résoudre une fois, dans le cwd du worker : le pipeline et les
-        # empreintes désignent alors exactement les mêmes fichiers.
+        # Resolve once in the worker's cwd so the pipeline and the fingerprints
+        # refer to the exact same files.
         paths = {
             "model_dir": Path(args.model_dir).expanduser().resolve(),
             "encoder": Path(args.encoder).expanduser().resolve(),
@@ -125,7 +125,7 @@ class WorkerState:
         )
         runtime_after = runtime_fingerprint()
         if assets_before != assets_after or runtime_before != runtime_after:
-            raise RuntimeError("assets ou sources modifiés pendant le chargement du worker")
+            raise RuntimeError("assets or sources modified while loading the worker")
         self.loaded_paths = paths
         self.loaded_assets_sha256 = assets_after
         self.loaded_runtime_sha256 = runtime_after
@@ -182,7 +182,7 @@ class WorkerState:
 
     async def transcribe(self, payload):
         if "wav" not in payload:
-            raise ValueError("champ wav requis")
+            raise ValueError("wav field is required")
         wav_path = Path(payload["wav"]).expanduser()
         wav, sr = sf.read(str(wav_path), dtype="float32")
         if wav.ndim > 1:
@@ -237,7 +237,7 @@ class WorkerState:
                 return await self.transcribe(payload), operation
             if operation == "shutdown":
                 return {"status": "shutting_down", "worker": self.worker_meta()}, operation
-            raise ValueError(f"opération inconnue: {operation}")
+            raise ValueError(f"unknown operation: {operation}")
 
 
 async def handle_client(state, reader, writer):
@@ -250,7 +250,7 @@ async def handle_client(state, reader, writer):
             try:
                 payload = json.loads(line.decode("utf-8"))
                 if not isinstance(payload, dict):
-                    raise ValueError("requête JSON non objet")
+                    raise ValueError("JSON request is not an object")
                 result, operation = await state.handle(payload)
                 response = {"ok": True, "result": json_safe(result)}
             except Exception as error:
@@ -280,7 +280,7 @@ def prepare_socket(path: Path):
     if not path.exists() and not path.is_symlink():
         return
     if not stat.S_ISSOCK(path.lstat().st_mode):
-        raise RuntimeError(f"refus d'écraser un fichier non-socket: {display_path(path)}")
+        raise RuntimeError(f"refusing to overwrite non-socket file: {display_path(path)}")
     probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
     try:
         probe.settimeout(0.25)
@@ -288,7 +288,7 @@ def prepare_socket(path: Path):
     except OSError:
         path.unlink()
     else:
-        raise RuntimeError(f"un worker répond déjà sur {display_path(path)}")
+        raise RuntimeError(f"a worker is already listening on {display_path(path)}")
     finally:
         probe.close()
 

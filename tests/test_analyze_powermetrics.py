@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests stdlib du parseur powermetrics, sans sudo ni modèle."""
+"""Stdlib tests for the powermetrics parser, without sudo or models."""
 from __future__ import annotations
 
 import json
@@ -253,8 +253,8 @@ class ArchiveTest(unittest.TestCase):
                 "system_combined_power_during_estimated_hot_all_not_model_only",
             )
             markdown = ap.render_markdown(analysis)
-            self.assertIn("alignement estimé", markdown)
-            self.assertIn("deux séries distinctes", markdown)
+            self.assertIn("estimated alignment", markdown)
+            self.assertIn("two distinct series", markdown)
             self.assertIn("hot_all", markdown)
 
     def test_cli_writes_json_and_markdown(self):

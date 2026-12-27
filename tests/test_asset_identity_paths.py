@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests purs des chemins canoniques et des empreintes (stdlib uniquement).
+"""Pure tests for canonical paths and fingerprints (stdlib only).
 
-Aucun asset ANE, aucun corpus : seuls les fichiers sources du projet et le
-module tools.paths sont lus.
+No ANE assets, no corpus: only project source files and the tools.paths
+module are read.
 """
 from __future__ import annotations
 

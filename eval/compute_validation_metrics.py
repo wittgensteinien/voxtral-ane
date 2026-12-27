@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
-"""Calcule les métriques WER/CER d'une campagne de validation Voxtral (ANE vs HF).
+"""Computes WER/CER metrics for a Voxtral validation campaign (ANE vs HF).
 
-Entrées :
-  - le manifeste de eval/prepare_validation_audio.py (clips : transcript,
-    kind, wav, duration_seconds) ;
-  - les références HF : <hf-dir>/<clip>/hf_text.txt (+ timing.json,
-    hf_generated_ids.json) ;
-  - les sorties ANE : <ane-dir>/<config>/<clip>/text.txt, generated_ids.json,
-    timing.json (le runner eval/ane_batch_validate.py y ajoute wall_seconds,
+Inputs:
+  - manifest from eval/prepare_validation_audio.py (clips: transcript,
+    kind, wav, duration_seconds);
+  - HF references: <hf-dir>/<clip>/hf_text.txt (+ timing.json,
+    hf_generated_ids.json);
+  - ANE outputs: <ane-dir>/<config>/<clip>/text.txt, generated_ids.json,
+    timing.json (the eval/ane_batch_validate.py runner adds wall_seconds,
     returncode, timed_out).
 
-Sorties dans --output-dir : metrics.json (données complètes) et metrics.md
-(rapport lisible en français). Stdlib uniquement. Les clips, références ou
-configs manquants sont signalés (champ « present », listes de clips manquants,
-avertissements) sans interrompre le rapport.
+Outputs in --output-dir: metrics.json (full data) and metrics.md
+(readable report). Stdlib only. Missing clips, references, or configs are
+reported ("present" field, missing_clips lists, warnings) without aborting
+the report.
 
-Usage (depuis la racine du projet) :
+Usage (from project root):
     python3 eval/compute_validation_metrics.py \
         --output-dir benchmarks/validation
 
-Par défaut, --manifest/--hf-dir/--ane-dir sont lus sous tools.paths.validation_dir()
-(variable VOXTRAL_VALIDATION_DIR, sinon <work_dir>/voxtral-validation) :
-manifest.json, hf-mps et ane.
+By default, --manifest/--hf-dir/--ane-dir are read under tools.paths.validation_dir()
+(VOXTRAL_VALIDATION_DIR env var, otherwise <work_dir>/voxtral-validation):
+manifest.json, hf-mps, and ane.
 """
 
 import argparse
@@ -39,18 +39,18 @@ if str(ROOT) not in sys.path:
 
 from tools.paths import validation_dir  # noqa: E402
 
-EOS_ID = 2  # token de fin de séquence du pipeline (cf. runtime/transcribe_ane.py)
+EOS_ID = 2  # pipeline end-of-sequence token (see runtime/transcribe_ane.py)
 
-# Apostrophes typographiques et variantes : ' ` ´ ‘ ’ ′ ‵ ʼ ＇
+# Typographic apostrophes and variants: ' ` ´ ‘ ’ ′ ‵ ʼ ＇
 APOSTROPHES = frozenset("'`" + "´‘’′‵ʼ＇")
 
 
 # ---------------------------------------------------------------------------
-# Normalisation et distances
+# Normalization and distances
 # ---------------------------------------------------------------------------
 
 def display_path(value):
-    """Chemin affichable sans révéler le répertoire personnel de l'opérateur."""
+    """Displayable path without exposing the operator's home directory."""
     text = str(value)
     home = str(Path.home())
     if home and home in text:
@@ -59,11 +59,11 @@ def display_path(value):
 
 
 def normalize_text(text):
-    """Normalise un texte : NFKC, minuscules, apostrophes/ponctuation → espace.
+    """Normalizes text: NFKC, lowercase, apostrophes/punctuation -> space.
 
-    Les variantes d'apostrophe et tout caractère de catégorie Unicode P*
-    (ponctuation) sont remplacés par une espace, puis les espaces sont
-    compactées. Exemple : « L’ÉCOLE, c’est ﬁni ! » → « l école c est fini ».
+    Apostrophe variants and all Unicode category P* characters (punctuation)
+    are replaced by a space, then whitespace is collapsed.
+    Example: "L’ÉCOLE, c’est ﬁni !" -> "l école c est fini".
     """
     if not text:
         return ""
@@ -78,17 +78,17 @@ def normalize_text(text):
 
 
 def levenshtein(a, b):
-    """Distance de Levenshtein entre deux séquences (chaînes ou listes)."""
+    """Levenshtein distance between two sequences (strings or lists)."""
     if a == b:
         return 0
     if len(b) > len(a):
-        a, b = b, a  # b plus courte : mémoire O(len(b))
+        a, b = b, a  # b is shorter: O(len(b)) memory
     previous = list(range(len(b) + 1))
     for i, ca in enumerate(a, 1):
         current = [i]
         for j, cb in enumerate(b, 1):
             current.append(min(
-                previous[j] + 1,               # suppression
+                previous[j] + 1,               # deletion
                 current[j - 1] + 1,            # insertion
                 previous[j - 1] + (ca != cb),  # substitution
             ))
@@ -97,7 +97,7 @@ def levenshtein(a, b):
 
 
 def word_error_rate(ref_norm, hyp_norm):
-    """WER = Levenshtein(mots) / nb de mots de référence ; None si référence vide."""
+    """WER = Levenshtein(words) / reference word count; None if reference is empty."""
     ref, hyp = ref_norm.split(), hyp_norm.split()
     if not ref:
         return 0.0 if not hyp else None
@@ -105,7 +105,7 @@ def word_error_rate(ref_norm, hyp_norm):
 
 
 def char_error_rate(ref_norm, hyp_norm):
-    """CER = Levenshtein(caractères hors espaces) / nb de caractères de référence."""
+    """CER = Levenshtein(non-space chars) / reference character count."""
     ref = ref_norm.replace(" ", "")
     hyp = hyp_norm.replace(" ", "")
     if not ref:
@@ -114,10 +114,10 @@ def char_error_rate(ref_norm, hyp_norm):
 
 
 def rate_metrics(ref_norm, hyp_norm):
-    """WER/CER/correspondance exacte d'une hypothèse normalisée vs une référence.
+    """WER/CER/exact match of a normalized hypothesis vs a reference.
 
-    Les deux textes sont déjà normalisés ; ref_norm ou hyp_norm peut être None
-    (donnée absente) auquel cas les métriques valent None.
+    Both texts are already normalized; ref_norm or hyp_norm may be None
+    (missing data), in which case all metrics are None.
     """
     if ref_norm is None or hyp_norm is None:
         return {"wer": None, "cer": None, "exact_match": None}
@@ -129,15 +129,15 @@ def rate_metrics(ref_norm, hyp_norm):
 
 
 # ---------------------------------------------------------------------------
-# Comparaison des IDs générés
+# Generated IDs comparison
 # ---------------------------------------------------------------------------
 
 def compare_ids(ane_ids, hf_ids, hf_prompt_tokens=None):
-    """Compare les IDs générés ANE à ceux de la référence HF.
+    """Compares ANE generated IDs against those of the HF reference.
 
-    model.generate (HF) renvoie prompt + tokens générés : le prompt est retiré
-    quand hf_prompt_tokens est connu. Une variante ignorant l'EOS final est
-    aussi rapportée, car les deux pipelines ne le traitent pas pareil.
+    model.generate (HF) returns prompt + generated tokens: the prompt is stripped
+    when hf_prompt_tokens is known. A variant ignoring a trailing EOS token is
+    also reported, because the two pipelines handle it differently.
     """
     if not ane_ids or not hf_ids:
         return None
@@ -167,11 +167,11 @@ def compare_ids(ane_ids, hf_ids, hf_prompt_tokens=None):
 
 
 # ---------------------------------------------------------------------------
-# Lectures tolérantes aux fichiers manquants ou invalides
+# Readers tolerant of missing or invalid files
 # ---------------------------------------------------------------------------
 
 def _num(value):
-    """Retourne value si c'est un nombre (hors booléen), sinon None."""
+    """Returns value if it is a number (excluding bool), otherwise None."""
     if isinstance(value, bool):
         return None
     return value if isinstance(value, (int, float)) else None
@@ -183,12 +183,12 @@ def load_json(path, warnings, label):
     except FileNotFoundError:
         return None
     except OSError as exc:
-        warnings.append(f"{label} : lecture impossible ({path}) : {exc}")
+        warnings.append(f"{label}: unable to read ({path}): {exc}")
         return None
     try:
         return json.loads(text)
     except ValueError as exc:
-        warnings.append(f"{label} : JSON invalide ({path}) : {exc}")
+        warnings.append(f"{label}: invalid JSON ({path}): {exc}")
         return None
 
 
@@ -198,7 +198,7 @@ def load_text(path, warnings, label):
     except FileNotFoundError:
         return None
     except (OSError, UnicodeDecodeError) as exc:
-        warnings.append(f"{label} : lecture impossible ({path}) : {exc}")
+        warnings.append(f"{label}: unable to read ({path}): {exc}")
         return None
 
 
@@ -208,16 +208,16 @@ def load_ids(path, warnings, label):
         return None
     if isinstance(data, list) and all(isinstance(x, int) and not isinstance(x, bool) for x in data):
         return data
-    warnings.append(f"{label} : format d'IDs inattendu ({path}), ignoré")
+    warnings.append(f"{label}: unexpected IDs format ({path}), skipped")
     return None
 
 
 # ---------------------------------------------------------------------------
-# Vues de timing harmonisées HF / ANE
+# Harmonized HF / ANE timing views
 # ---------------------------------------------------------------------------
 
 def hf_timing_view(timing, audio_fallback):
-    """Extrait total, tok/s, prefill, wall et RTF d'un timing HF."""
+    """Extracts total, tok/s, prefill, wall, and RTF from an HF timing dict."""
     if not isinstance(timing, dict):
         return None
     audio_s = _num(timing.get("audio_seconds")) or audio_fallback
@@ -230,7 +230,7 @@ def hf_timing_view(timing, audio_fallback):
     prompt = _num(timing.get("prompt_tokens"))
     generated = None
     if n_ids is not None:
-        # generated_ids compte prompt + tokens générés chez HF.
+        # generated_ids counts prompt + generated tokens in HF.
         generated = max(n_ids - prompt, 0) if prompt is not None else n_ids
     tok_s = generated / total if (generated and total) else None
     rtf_base = wall if wall is not None else total
@@ -247,7 +247,7 @@ def hf_timing_view(timing, audio_fallback):
 
 
 def ane_timing_view(timing, audio_fallback):
-    """Extrait total, tok/s de décodage, prefill, wall et RTF d'un timing ANE."""
+    """Extracts total, decode tok/s, prefill, wall, and RTF from an ANE timing dict."""
     if not isinstance(timing, dict):
         return None
     audio_s = _num(timing.get("audio_seconds")) or audio_fallback
@@ -279,11 +279,11 @@ def ane_timing_view(timing, audio_fallback):
 
 
 # ---------------------------------------------------------------------------
-# Agrégation
+# Aggregation
 # ---------------------------------------------------------------------------
 
 def _agg(values):
-    """Moyenne/médiane sur les valeurs non None."""
+    """Mean/median over non-None values."""
     vals = [v for v in values if v is not None]
     if not vals:
         return {"n": 0, "mean": None, "median": None}
@@ -291,7 +291,7 @@ def _agg(values):
 
 
 def _rate(values):
-    """Taux de vrai sur les booléens non None."""
+    """True rate over non-None booleans."""
     vals = [v for v in values if v is not None]
     if not vals:
         return {"n": 0, "rate": None}
@@ -299,16 +299,16 @@ def _rate(values):
 
 
 # ---------------------------------------------------------------------------
-# Construction du rapport
+# Report builder
 # ---------------------------------------------------------------------------
 
 def build_report(manifest_path, hf_dir, ane_dir):
     warnings = []
-    manifest = load_json(manifest_path, warnings, "manifeste")
+    manifest = load_json(manifest_path, warnings, "manifest")
     if not isinstance(manifest, dict):
         for warning in warnings:
             print(f"  ! {warning}", file=sys.stderr)
-        print(f"ERREUR : manifeste illisible ou invalide : {manifest_path}", file=sys.stderr)
+        print(f"ERROR: unreadable or invalid manifest: {manifest_path}", file=sys.stderr)
         raise SystemExit(2)
 
     clips_raw = manifest.get("clips")
@@ -318,7 +318,7 @@ def build_report(manifest_path, hf_dir, ane_dir):
     elif isinstance(clips_raw, dict):
         clips = clips_raw
     else:
-        print(f"ERREUR : manifeste sans section « clips » exploitable : {manifest_path}",
+        print(f"ERROR: manifest missing usable 'clips' section: {manifest_path}",
               file=sys.stderr)
         raise SystemExit(2)
 
@@ -326,15 +326,15 @@ def build_report(manifest_path, hf_dir, ane_dir):
         configs = sorted(p.name for p in ane_dir.iterdir() if p.is_dir())
     else:
         configs = []
-        warnings.append(f"Répertoire ANE absent : {ane_dir} (métriques ANE ignorées)")
+        warnings.append(f"ANE directory missing: {ane_dir} (ANE metrics skipped)")
     if not hf_dir.is_dir():
-        warnings.append(f"Répertoire HF absent : {hf_dir} (références HF ignorées)")
+        warnings.append(f"HF directory missing: {hf_dir} (HF references skipped)")
 
     report_clips = {}
     for name in sorted(clips):
         clip = clips[name]
         if not isinstance(clip, dict):
-            warnings.append(f"Clip « {name} » : entrée de manifeste invalide, ignorée")
+            warnings.append(f"Clip '{name}': invalid manifest entry, skipped")
             continue
         kind = clip.get("kind")
         duration = _num(clip.get("duration_seconds"))
@@ -343,7 +343,7 @@ def build_report(manifest_path, hf_dir, ane_dir):
             truth_norm = normalize_text(transcript)
         else:
             truth_norm = None
-            warnings.append(f"Clip « {name} » : pas de transcription ground truth dans le manifeste")
+            warnings.append(f"Clip '{name}': missing ground-truth transcript in manifest")
         entry = {
             "kind": kind,
             "duration_seconds": duration,
@@ -353,7 +353,7 @@ def build_report(manifest_path, hf_dir, ane_dir):
             "ane": {},
         }
 
-        # --- référence HF du clip ---
+        # --- clip HF reference ---
         hf_norm = None
         hf_ids = None
         hf_prompt_tokens = None
@@ -382,10 +382,10 @@ def build_report(manifest_path, hf_dir, ane_dir):
             elif hf_timing is not None or hf_ids is not None:
                 entry["hf"] = {"present": False, "timing": hf_timing_view(hf_timing, duration)}
                 warnings.append(
-                    f"Clip « {name} » : référence HF sans hf_text.txt "
-                    "(timing/IDs seuls, métriques de texte ignorées)")
+                    f"Clip '{name}': HF reference without hf_text.txt "
+                    "(timing/IDs only, text metrics skipped)")
 
-        # --- sorties ANE du clip, par config ---
+        # --- clip ANE outputs, per config ---
         ids_by_config = {}
         norm_by_config = {}
         for config in configs:
@@ -410,9 +410,9 @@ def build_report(manifest_path, hf_dir, ane_dir):
             }
             if text is None:
                 warnings.append(
-                    f"Clip « {name} » / config « {config} » : pas de text.txt (run incomplet ?)")
+                    f"Clip '{name}' / config '{config}': missing text.txt (incomplete run?)")
 
-        # --- comparaison croisée des IDs entre configs (ex. pal4 vs fp16) ---
+        # --- cross-config ID comparison (e.g. pal4 vs fp16) ---
         cross = {}
         comparable = [c for c in configs if ids_by_config.get(c)]
         for ca, cb in combinations(comparable, 2):
@@ -436,7 +436,7 @@ def build_report(manifest_path, hf_dir, ane_dir):
 
         report_clips[name] = entry
 
-    # --- agrégats ---
+    # --- aggregates ---
     aggregate = {}
     hf_present = [(n, e["hf"]) for n, e in report_clips.items() if e["hf"].get("present")]
     aggregate["hf"] = {
@@ -508,8 +508,8 @@ def build_report(manifest_path, hf_dir, ane_dir):
             "hf_dir": display_path(hf_dir),
             "ane_dir": display_path(ane_dir),
         },
-        "normalization": ("NFKC, minuscules, apostrophes et ponctuation (catégories Unicode P*) "
-                          "remplacées par une espace, espaces compactées ; CER calculé sans les espaces"),
+        "normalization": ("NFKC, lowercase, apostrophes and punctuation (Unicode categories P*) "
+                          "replaced by a space, whitespace collapsed; CER computed without spaces"),
         "eos_id": EOS_ID,
         "n_clips": len(report_clips),
         "configs": configs,
@@ -521,21 +521,21 @@ def build_report(manifest_path, hf_dir, ane_dir):
 
 
 # ---------------------------------------------------------------------------
-# Rendu Markdown (français)
+# Markdown rendering
 # ---------------------------------------------------------------------------
 
 def _fmt(value, nd=2, pct=False):
     if value is None:
         return "—"
     if pct:
-        return f"{value * 100:.{nd}f} %"
+        return f"{value * 100:.{nd}f}%"
     return f"{value:.{nd}f}"
 
 
 def _bool(value):
     if value is None:
         return "—"
-    return "oui" if value else "non"
+    return "yes" if value else "no"
 
 
 def _cell(text, limit=90):
@@ -551,11 +551,11 @@ def _ids_cell(comp):
     if comp is None:
         return "—"
     if comp.get("equal"):
-        return f"identiques ({comp['n_ane']})"
+        return f"identical ({comp['n_ane']})"
     if comp.get("equal_strip_eos"):
-        return f"identiques hors EOS ({comp['n_ane']})"
-    return (f"différents (préfixe commun {comp.get('common_prefix')}, "
-            f"divergence à {comp.get('first_divergence')})")
+        return f"identical without EOS ({comp['n_ane']})"
+    return (f"different (common prefix {comp.get('common_prefix')}, "
+            f"divergence at {comp.get('first_divergence')})")
 
 
 def _timing_row(label, t):
@@ -570,33 +570,33 @@ def render_markdown(report):
     agg = report["aggregate"]
     configs = report["configs"]
 
-    add("# Métriques de validation — Voxtral ANE vs HF")
+    add("# Validation metrics — Voxtral ANE vs HF")
     add("")
-    add(f"Rapport généré le {report['generated_at']} (UTC).")
+    add(f"Report generated on {report['generated_at']} (UTC).")
     add("")
-    add("## Entrées")
+    add("## Inputs")
     add("")
-    add(f"- Manifeste : `{display_path(report['inputs']['manifest'])}` ({report['n_clips']} clips)")
-    add(f"- Références HF : `{display_path(report['inputs']['hf_dir'])}`")
-    add(f"- Sorties ANE : `{display_path(report['inputs']['ane_dir'])}`")
-    add(f"- Configs ANE détectées : {', '.join(configs) if configs else 'aucune'}")
+    add(f"- Manifest: `{display_path(report['inputs']['manifest'])}` ({report['n_clips']} clips)")
+    add(f"- HF references: `{display_path(report['inputs']['hf_dir'])}`")
+    add(f"- ANE outputs: `{display_path(report['inputs']['ane_dir'])}`")
+    add(f"- Detected ANE configs: {', '.join(configs) if configs else 'none'}")
     add("")
-    add("## Méthode")
+    add("## Method")
     add("")
-    add(f"Normalisation des textes : {report['normalization']}.")
+    add(f"Text normalization: {report['normalization']}.")
     add("")
-    add("- **WER** : distance de Levenshtein sur les mots normalisés / nombre de mots de la référence.")
-    add("- **CER** : distance de Levenshtein sur les caractères (espaces retirés) / nombre de caractères de la référence.")
-    add("- **Exact** : textes identiques après normalisation.")
-    add("- **IDs vs HF** : `generated_ids.json` ANE comparés aux tokens générés HF (prompt retiré via `prompt_tokens`) ; variante hors EOS final rapportée.")
-    add("- **RTF** : temps de traitement / durée audio (wall si disponible, sinon total) ; < 1 = plus rapide que le temps réel.")
-    add("- WER/CER et taux « exact » affichés en % ; « — » = donnée absente ; moy = moyenne, méd = médiane.")
+    add("- **WER**: Levenshtein distance on normalized words / reference word count.")
+    add("- **CER**: Levenshtein distance on characters (spaces removed) / reference character count.")
+    add("- **Exact**: identical texts after normalization.")
+    add("- **IDs vs HF**: ANE `generated_ids.json` compared to HF generated tokens (prompt stripped via `prompt_tokens`); variant ignoring trailing EOS also reported.")
+    add("- **RTF**: processing time / audio duration (wall if available, otherwise total); < 1 = faster than real time.")
+    add("- WER/CER and exact rates shown in %; '—' = missing data; mean = average, med = median.")
     add("")
 
-    add("## Synthèse par config ANE")
+    add("## Summary by ANE config")
     add("")
     if configs:
-        add("| Config | Clips | WER vérité moy | WER vérité méd | CER vérité moy | WER vs HF moy | CER vs HF moy | Exact vérité | Exact vs HF | tok/s décod. moy | RTF moy | Wall moy (s) |")
+        add("| Config | Clips | WER truth mean | WER truth med | CER truth mean | WER vs HF mean | CER vs HF mean | Exact truth | Exact vs HF | Decode tok/s mean | RTF mean | Wall mean (s) |")
         add("|" + "---|" * 12)
         for config in configs:
             a = agg.get(config)
@@ -618,17 +618,17 @@ def render_markdown(report):
         for config in configs:
             a = agg.get(config)
             if a and a["missing_clips"]:
-                add(f"- {config} : clips sans sortie : {', '.join(a['missing_clips'])}")
+                add(f"- {config}: clips without output: {', '.join(a['missing_clips'])}")
         add("")
     else:
-        add("_Aucune config ANE détectée._")
+        add("_No ANE config detected._")
         add("")
 
-    add("## Référence HF (contre la vérité terrain)")
+    add("## HF reference (against ground truth)")
     add("")
     h = agg.get("hf")
     if h and h["n_clips_present"]:
-        add("| Clips | WER moy | WER méd | CER moy | Exact | tok/s moy | RTF moy | Total moy (s) |")
+        add("| Clips | WER mean | WER med | CER mean | Exact | tok/s mean | RTF mean | Total mean (s) |")
         add("|---|---|---|---|---|---|---|---|")
         add(f"| {h['n_clips_present']}/{h['n_clips_present'] + h['n_clips_missing']} "
             f"| {_fmt(h['wer_vs_truth']['mean'], 1, True)} "
@@ -640,13 +640,13 @@ def render_markdown(report):
             f"| {_fmt(h['total_seconds']['mean'])} |")
         add("")
     else:
-        add("_Aucune référence HF exploitable._")
+        add("_No usable HF reference._")
         add("")
 
     if report["by_kind"]:
-        add("## Par type de clip")
+        add("## By clip kind")
         add("")
-        add("| Type | Source | Clips | WER vérité moy | CER vérité moy |")
+        add("| Kind | Source | Clips | WER truth mean | CER truth mean |")
         add("|---|---|---|---|---|")
         for kind, ke in report["by_kind"].items():
             hfk = ke.get("hf")
@@ -662,21 +662,21 @@ def render_markdown(report):
                         f"| {_fmt(ck['cer_vs_truth']['mean'], 1, True)} |")
         add("")
 
-    add("## Détails par clip")
+    add("## Per-clip details")
     add("")
     for name, e in report["clips"].items():
         add(f"### {name} — {e.get('kind') or '?'} — {_fmt(e.get('duration_seconds'))} s")
         add("")
         if e.get("transcript_normalized"):
-            add(f"Vérité (normalisée) : « {_cell(e['transcript_normalized'])} »")
+            add(f"Truth (normalized): \"{_cell(e['transcript_normalized'])}\"")
         else:
-            add("Vérité : _absente du manifeste_")
+            add("Truth: _missing from manifest_")
         add("")
         hf = e.get("hf") or {}
         if not hf.get("present"):
-            add("_Référence HF absente pour ce clip._")
+            add("_HF reference missing for this clip._")
             add("")
-        add("| Source | WER vérité | CER vérité | WER vs HF | CER vs HF | Exact vérité | Exact vs HF | IDs vs HF |")
+        add("| Source | WER truth | CER truth | WER vs HF | CER vs HF | Exact truth | Exact vs HF | IDs vs HF |")
         add("|---|---|---|---|---|---|---|---|")
         n_rows = 0
         if hf.get("present"):
@@ -701,7 +701,7 @@ def render_markdown(report):
         missing = [c for c in configs
                    if not ((e.get("ane") or {}).get(c) or {}).get("present")]
         if missing:
-            add(f"Sorties ANE absentes pour ce clip : {', '.join(missing)}.")
+            add(f"Missing ANE outputs for this clip: {', '.join(missing)}.")
             add("")
         rows = []
         if hf.get("present") and hf.get("timing"):
@@ -711,39 +711,39 @@ def render_markdown(report):
             if src and src.get("present") and src.get("timing"):
                 rows.append(_timing_row(config, src["timing"]))
         if rows:
-            add("Timings :")
+            add("Timings:")
             add("")
-            add("| Source | Total (s) | Wall (s) | Préfill (s) | Décodage (s) | tok/s décod. | RTF |")
+            add("| Source | Total (s) | Wall (s) | Prefill (s) | Decode (s) | Decode tok/s | RTF |")
             add("|---|---|---|---|---|---|---|")
             for row in rows:
                 add(row)
             add("")
         cross = e.get("ids_cross_config") or {}
         if cross:
-            add("Comparaison des IDs entre configs :")
+            add("Cross-config ID comparison:")
             add("")
             for pair, comp in cross.items():
                 label = pair.replace("_vs_", " vs ")
-                texts = ("textes normalisés identiques" if comp["text_normalized_equal"]
-                         else "textes normalisés différents")
+                texts = ("identical normalized texts" if comp["text_normalized_equal"]
+                         else "different normalized texts")
                 if comp["ids_equal"]:
-                    add(f"- {label} : IDs identiques ({comp['n_a']} tokens) ; {texts}.")
+                    add(f"- {label}: identical IDs ({comp['n_a']} tokens); {texts}.")
                 else:
-                    add(f"- {label} : IDs différents (préfixe commun {comp['common_prefix']}, "
-                        f"divergence à l'index {comp['first_divergence']}, "
-                        f"{comp['n_a']} vs {comp['n_b']} tokens) ; {texts}.")
+                    add(f"- {label}: different IDs (common prefix {comp['common_prefix']}, "
+                        f"divergence at index {comp['first_divergence']}, "
+                        f"{comp['n_a']} vs {comp['n_b']} tokens); {texts}.")
             add("")
 
-    add("## Avertissements")
+    add("## Warnings")
     add("")
     if report["warnings"]:
         for warning in report["warnings"]:
             add(f"- {warning}")
     else:
-        add("Aucun.")
+        add("None.")
     add("")
     add("---")
-    add("Généré par `eval/compute_validation_metrics.py` (stdlib Python uniquement).")
+    add("Generated by `eval/compute_validation_metrics.py` (Python stdlib only).")
     add("")
     return "\n".join(lines)
 
@@ -754,8 +754,8 @@ def render_markdown(report):
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Calcule les métriques WER/CER de validation (ANE vs HF) "
-                    "et écrit metrics.json / metrics.md.")
+        description="Computes validation WER/CER metrics (ANE vs HF) "
+                    "and writes metrics.json / metrics.md.")
     ap.add_argument("--manifest", type=Path,
                     default=validation_dir() / "manifest.json")
     ap.add_argument("--hf-dir", type=Path,
@@ -776,9 +776,9 @@ def main():
 
     print(f"metrics.json : {json_path}")
     print(f"metrics.md   : {md_path}")
-    print(f"{report['n_clips']} clips ; configs ANE : "
-          f"{', '.join(report['configs']) or 'aucune'} ; "
-          f"{len(report['warnings'])} avertissement(s)")
+    print(f"{report['n_clips']} clips; ANE configs: "
+          f"{', '.join(report['configs']) or 'none'}; "
+          f"{len(report['warnings'])} warning(s)")
     for warning in report["warnings"]:
         print(f"  ! {warning}")
 

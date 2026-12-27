@@ -1,9 +1,9 @@
-"""Chemins portables du projet, sans dépendances tierces.
+"""Portable project paths with no third-party dependencies.
 
-Les défauts conservent les emplacements historiques : temporaires pour les
-artefacts, persistants pour les corpus. Chaque racine peut être déplacée par une
-variable d'environnement. Les chemins relatifs fournis dans les variables sont
-résolus depuis la racine du projet, jamais depuis le répertoire courant.
+Defaults preserve historical locations: temporary directories for artifacts,
+persistent directories for corpora. Each root can be relocated via an
+environment variable. Relative paths provided in environment variables are
+resolved from the project root, never from the current working directory.
 """
 from __future__ import annotations
 
@@ -25,17 +25,17 @@ def _env_path(name: str, default: Path) -> Path:
 
 
 def work_dir() -> Path:
-    """Racine des artefacts temporaires (``VOXTRAL_WORK_DIR``)."""
+    """Root directory for temporary artifacts (``VOXTRAL_WORK_DIR``)."""
     return _env_path("VOXTRAL_WORK_DIR", Path(tempfile.gettempdir()))
 
 
 def validation_dir() -> Path:
-    """Corpus et résultats de validation (``VOXTRAL_VALIDATION_DIR``)."""
+    """Validation corpus and results (``VOXTRAL_VALIDATION_DIR``)."""
     return _env_path("VOXTRAL_VALIDATION_DIR", work_dir() / "voxtral-validation")
 
 
 def generalization_dir() -> Path:
-    """Corpus FLEURS de 40 clips (``VOXTRAL_GENERALIZATION_DIR``)."""
+    """40-clip FLEURS corpus (``VOXTRAL_GENERALIZATION_DIR``)."""
     return _env_path(
         "VOXTRAL_GENERALIZATION_DIR",
         Path.home() / ".local" / "share" / "voxtral-generalization-40",
@@ -43,7 +43,7 @@ def generalization_dir() -> Path:
 
 
 def attribution_dir() -> Path:
-    """Corpus d'attribution encodeur/décodeur (``VOXTRAL_ATTRIBUTION_DIR``)."""
+    """Encoder/decoder attribution corpus (``VOXTRAL_ATTRIBUTION_DIR``)."""
     return _env_path(
         "VOXTRAL_ATTRIBUTION_DIR",
         Path.home() / ".local" / "share" / "voxtral-generalization",
@@ -51,10 +51,10 @@ def attribution_dir() -> Path:
 
 
 def exports_dir() -> Path:
-    """Exports ANE temporaires (``VOXTRAL_EXPORTS_DIR``)."""
+    """Temporary ANE exports (``VOXTRAL_EXPORTS_DIR``)."""
     return _env_path("VOXTRAL_EXPORTS_DIR", work_dir() / "voxtral-exports")
 
 
 def worker_socket() -> Path:
-    """Socket Unix du worker local (``VOXTRAL_WORKER_SOCKET``)."""
+    """Unix socket for the local worker (``VOXTRAL_WORKER_SOCKET``)."""
     return _env_path("VOXTRAL_WORKER_SOCKET", work_dir() / "voxtral-ane-worker.sock")

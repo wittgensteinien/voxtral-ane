@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Analyse hors ligne des bruts powermetrics, sans charger de modèle.
+"""Offline analysis of raw powermetrics captures, without loading any model.
 
-Deux niveaux sont volontairement séparés :
-- ``full_capture`` : moyenne pondérée par les ``elapsed`` du brut, sans alignement
-  absolu ; elle mélange chargement, warmup et runs chauds.
-- ``windows`` : alignement ESTIMÉ depuis le birthtime du JSON atomique et les
-  durées du benchmark. Ce niveau est exploratoire, jamais présenté comme une
-  mesure de release exacte.
+Two levels are intentionally kept separate:
+- ``full_capture``: average weighted by raw ``elapsed`` intervals, without
+  absolute alignment; it mixes loading, warmup, and hot runs.
+- ``windows``: ESTIMATED alignment derived from the atomic JSON birthtime and
+  benchmark durations. This level is exploratory and never presented as an
+  exact release measurement.
 
-Usage :
+Usage:
   python eval/analyze_powermetrics.py snapshot --logs-dir /tmp/logs \
       --results-dir benchmarks/release/gpu-vs-ane --output /tmp/timing.json
-  python eval/analyze_powermetrics.py analyze --archive /chemin/archive \
-      --output-dir /chemin/archive/analysis
+  python eval/analyze_powermetrics.py analyze --archive /path/to/archive \
+      --output-dir /path/to/archive/analysis
 """
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ from pathlib import Path
 
 SCHEMA = "powermetrics-analysis/1"
 TIMING_SCHEMA = "powermetrics-timing/1"
-STARTUP_GRACE_SECONDS = 1.5  # Doit rester égal à eval/bench_gpu_vs_ane.py.
+STARTUP_GRACE_SECONDS = 1.5  # Must stay equal to eval/bench_gpu_vs_ane.py.
 HEADER_RESIDUAL_TOLERANCE_SECONDS = 1.0
 RAW_BIRTH_CROSSCHECK_TOLERANCE_SECONDS = 1.0
 
@@ -116,13 +116,13 @@ def atomic_write_json(path: Path, payload) -> None:
 
 
 def parse_timestamp(value: str) -> float:
-    """Parse le timestamp anglais de powermetrics sans dépendre de la locale."""
+    """Parses the English powermetrics timestamp without depending on locale."""
     match = TIMESTAMP_RE.match(value.strip())
     if not match:
-        raise ValueError(f"timestamp powermetrics illisible : {value!r}")
+        raise ValueError(f"unreadable powermetrics timestamp: {value!r}")
     month = MONTHS.get(match.group("month"))
     if month is None:
-        raise ValueError(f"mois powermetrics inconnu : {value!r}")
+        raise ValueError(f"unknown powermetrics month: {value!r}")
     hour, minute, second = (int(part) for part in match.group("clock").split(":"))
     raw_tz = match.group("tz")
     sign = 1 if raw_tz[0] == "+" else -1
@@ -148,7 +148,7 @@ class Sample:
 
 
 def parse_powermetrics(path: Path) -> tuple[list[Sample], dict]:
-    """Parse les Samples en conservant les sections et les deux GPU Power."""
+    """Parses Samples while preserving sections and both GPU Power series."""
     path = Path(path)
     samples: list[Sample] = []
     section = None
@@ -183,7 +183,7 @@ def parse_powermetrics(path: Path) -> tuple[list[Sample], dict]:
                 key = POWER_LABELS.get((section, power_match.group("label")))
                 if key is None:
                     if len(unparsed_power_lines) < 20:
-                        unparsed_power_lines.append(f"ligne {line_number}: section={section!r}")
+                        unparsed_power_lines.append(f"line {line_number}: section={section!r}")
                     continue
                 value = float(power_match.group("value"))
                 if power_match.group("unit") == "W":
@@ -196,9 +196,9 @@ def parse_powermetrics(path: Path) -> tuple[list[Sample], dict]:
                 current.metrics[key] = float(residency_match.group("value"))
                 continue
             if "Power:" in line and current is not None and len(unparsed_power_lines) < 20:
-                unparsed_power_lines.append(f"ligne {line_number}: format non reconnu")
+                unparsed_power_lines.append(f"line {line_number}: unrecognized format")
     if not samples:
-        raise ValueError(f"aucun échantillon powermetrics dans {display_path(path)}")
+        raise ValueError(f"no powermetrics samples in {display_path(path)}")
     missing = {key: 0 for key in POWER_METRICS}
     for sample in samples:
         for key in POWER_METRICS:
@@ -225,7 +225,7 @@ def parse_powermetrics(path: Path) -> tuple[list[Sample], dict]:
 
 
 def build_child_timing(raw_path: Path, result_path: Path, raw_stat, result_stat, raw_sha: str, result_sha: str) -> dict:
-    """Construit les offsets depuis les stats fournis (injectables en test)."""
+    """Builds offsets from provided file stats (injectable in tests)."""
     doc = json.loads(Path(result_path).read_text(encoding="utf-8"))
     raw_birthtime = getattr(raw_stat, "st_birthtime", None)
     result_birthtime = getattr(result_stat, "st_birthtime", None)
@@ -292,20 +292,20 @@ def snapshot_timing(logs_dir: Path, results_dir: Path, output: Path) -> dict:
         )
         children[f"{config}__{case}"] = child
     if not children:
-        raise ValueError("aucun couple brut/JSON trouvé")
+        raise ValueError("no raw/JSON pair found")
     payload = {
         "schema": TIMING_SCHEMA,
         "startup_grace_seconds": STARTUP_GRACE_SECONDS,
         "method": {
             "parent_start": (
-                "result_birthtime_unix - parent_wall_seconds ; le JSON atomique est un nouveau "
-                "fichier, mais son birthtime inclut un petit overhead après parent_wall"
+                "result_birthtime_unix - parent_wall_seconds; the atomic JSON is a new file, "
+                "but its birthtime includes a small overhead after parent_wall"
             ),
             "capture_start": "parent_start_estimate_unix - startup_grace_seconds",
-            "sample_time": "capture_start_estimate_unix + somme cumulative des elapsed",
+            "sample_time": "capture_start_estimate_unix + cumulative sum of elapsed",
             "validation": (
-                "résidu entre temps estimés et timestamps des samples ; raw_birthtime + grace "
-                "sert seulement de recoupement et peut être invalide si le brut a été réutilisé"
+                "residual between estimated times and sample timestamps; raw_birthtime + grace "
+                "is only a cross-check and may be invalid if the raw file was reused"
             ),
         },
         "children": children,
@@ -340,7 +340,7 @@ def assign_times(samples: list[Sample], capture_start: float) -> dict:
 def _interval(sample: Sample, estimated: bool) -> tuple[float, float]:
     if estimated:
         if sample.estimated_start is None or sample.estimated_end is None:
-            raise ValueError("temps estimés non initialisés")
+            raise ValueError("estimated times not initialized")
         return sample.estimated_start, sample.estimated_end
     return sample.relative_start, sample.relative_end
 
@@ -384,7 +384,7 @@ def window_summary(samples: list[Sample], start: float, end: float, estimated: b
 
 
 def derive_energy(child: dict, windows: dict) -> dict | None:
-    """Énergie SYSTÈME estimée pendant hot_all, jamais énergie du modèle seul."""
+    """Estimated SYSTEM energy during hot_all, never model-only energy."""
     hot = windows.get("hot_all")
     if not hot:
         return None
@@ -433,7 +433,7 @@ def analyze_child(archive: Path, child: dict, alignment_shift: float, sensitivit
     raw_path = Path(archive) / child["raw_file"]
     result_path = Path(archive) / child["result_file"]
     if sha256_file(raw_path) != child["raw_sha256"] or sha256_file(result_path) != child["result_sha256"]:
-        raise ValueError(f"SHA256 modifié pour {child['config']}/{child['case']}")
+        raise ValueError(f"SHA256 mismatch for {child['config']}/{child['case']}")
     samples, diagnostics = parse_powermetrics(raw_path)
     parent_start = child.get("parent_start_estimate_unix")
     warnings = []
@@ -441,7 +441,7 @@ def analyze_child(archive: Path, child: dict, alignment_shift: float, sensitivit
     windows = {}
     sensitivity = None
     if parent_start is None:
-        warnings.append("parent_start indisponible : fenêtres non calculées")
+        warnings.append("parent_start unavailable: windows not computed")
     else:
         timing = assign_times(samples, parent_start - STARTUP_GRACE_SECONDS)
         timing.update({
@@ -455,11 +455,11 @@ def analyze_child(archive: Path, child: dict, alignment_shift: float, sensitivit
         })
         if child.get("raw_birthtime_plausible") is False:
             warnings.append(
-                "birthtime du brut réutilisé/incohérent : recoupement brut indisponible ; "
-                "alignement fondé sur le JSON atomique et les résidus des samples"
+                "raw file birthtime reused/inconsistent: raw cross-check unavailable; "
+                "alignment based on atomic JSON and sample residuals"
             )
         if not timing["timing_consistent"]:
-            warnings.append("résidu de timestamps > tolérance : fenêtres non calculées")
+            warnings.append("timestamp residual > tolerance: windows not computed")
         else:
             cold = float(child["cold_wall_seconds"])
             warmup_wall = float(child.get("warmup_wall_seconds") or 0.0)
@@ -505,7 +505,7 @@ def analyze_child(archive: Path, child: dict, alignment_shift: float, sensitivit
                     }
     full_start = samples[0].relative_start
     full_end = samples[-1].relative_end
-    # assign_times n'a pas encore été appelé si parent_start est absent.
+    # assign_times has not been called yet when parent_start is absent.
     if timing is None:
         cumulative = 0.0
         for sample in samples:
@@ -548,7 +548,7 @@ def _reduction_percent(new, reference):
 
 
 def build_comparisons(children: list[dict]) -> list[dict]:
-    """Comparaisons par cas, uniquement si les trois configurations sont présentes."""
+    """Per-case comparisons, only when all three configurations are present."""
     grouped = {}
     for child in children:
         grouped.setdefault(child["case"], {})[child["config"]] = child
@@ -628,15 +628,15 @@ def analyze_archive(archive: Path, alignment_shift: float = 0.0, sensitivity_shi
     timing_path = archive / "timing-metadata.json"
     timing_doc = json.loads(timing_path.read_text(encoding="utf-8"))
     if timing_doc.get("schema") != TIMING_SCHEMA:
-        raise ValueError("timing-metadata.json de schéma incompatible")
+        raise ValueError("incompatible timing-metadata.json schema")
     if timing_doc.get("startup_grace_seconds") != STARTUP_GRACE_SECONDS:
-        raise ValueError("startup_grace_seconds différent entre le sidecar et le parseur")
+        raise ValueError("startup_grace_seconds differs between sidecar and parser")
     children = [
         analyze_child(archive, child, alignment_shift, sensitivity_shift)
         for _key, child in sorted(timing_doc.get("children", {}).items())
     ]
     if not children:
-        raise ValueError("aucun enfant dans timing-metadata.json")
+        raise ValueError("no children in timing-metadata.json")
     manifest_path = archive / "manifest.json"
     manifest = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
     return {
@@ -653,9 +653,9 @@ def analyze_archive(archive: Path, alignment_shift: float = 0.0, sensitivity_shi
         "sensitivity_shift_seconds": sensitivity_shift,
         "startup_grace_seconds": STARTUP_GRACE_SECONDS,
         "warning": (
-            "Les fenêtres utilisent un alignement estimé. Les moyennes full_capture mélangent "
-            "chargement, warmup et runs chauds. Aucune valeur ici ne prouve une exécution "
-            "exclusive ANE ni une consommation de release validée."
+            "Windows use estimated alignment. full_capture averages mix loading, warmup, "
+            "and hot runs. No value here proves exclusive ANE execution or validated "
+            "release power consumption."
         ),
         "children": children,
         "comparisons": build_comparisons(children),
@@ -684,29 +684,29 @@ def _coverage(window: dict) -> float:
 def render_markdown(analysis: dict) -> str:
     lines = []
     add = lines.append
-    add("# Analyse exploratoire des bruts powermetrics")
+    add("# Exploratory analysis of raw powermetrics captures")
     add("")
-    add("> **Statut : alignement estimé, pas une validation de release.** ")
-    add("> Les moyennes `full_capture` mélangent chargement, warmup et runs chauds. ")
-    add("> Les fenêtres chaud utilisent un alignement estimé depuis les birthtimes atomiques. ")
-    add("> Aucune conclusion sur l’exclusivité ANE ou le « % GPU » n’est déduite de ces seuls fichiers.")
+    add("> **Status: estimated alignment, not a release validation.** ")
+    add("> `full_capture` averages mix loading, warmup, and hot runs. ")
+    add("> Hot windows use estimated alignment from atomic file birthtimes. ")
+    add("> No conclusion on ANE exclusivity or 'GPU %' is drawn from these files alone.")
     add("")
-    add(f"- Schéma : `{analysis['schema']}`")
-    add(f"- Archive : `{analysis['archive']}`")
-    add(f"- Campagne : `{analysis.get('campaign_generated_at_utc')}`")
-    add(f"- SHA256 source du benchmark : `{analysis.get('benchmark_source_tree_sha256')}`")
-    add(f"- SHA256 du manifeste d’archive : `{analysis.get('archive_manifest_sha256')}`")
-    add(f"- SHA256 du sidecar de timing : `{analysis.get('timing_metadata_sha256')}`")
-    add(f"- SHA256 du script d’analyse : `{analysis.get('analysis_code_sha256')}`")
-    add(f"- Décalage appliqué : {analysis['alignment_shift_seconds']} s")
-    add(f"- Sensibilité : ±{analysis['sensitivity_shift_seconds']} s")
-    add(f"- `release_power_metrics_validated` : **{analysis['release_power_metrics_validated']}**")
+    add(f"- Schema: `{analysis['schema']}`")
+    add(f"- Archive: `{analysis['archive']}`")
+    add(f"- Campaign: `{analysis.get('campaign_generated_at_utc')}`")
+    add(f"- Benchmark source SHA256: `{analysis.get('benchmark_source_tree_sha256')}`")
+    add(f"- Archive manifest SHA256: `{analysis.get('archive_manifest_sha256')}`")
+    add(f"- Timing sidecar SHA256: `{analysis.get('timing_metadata_sha256')}`")
+    add(f"- Analysis script SHA256: `{analysis.get('analysis_code_sha256')}`")
+    add(f"- Applied shift: {analysis['alignment_shift_seconds']} s")
+    add(f"- Sensitivity: ±{analysis['sensitivity_shift_seconds']} s")
+    add(f"- `release_power_metrics_validated`: **{analysis['release_power_metrics_validated']}**")
     add("")
-    add("## 1. Ce que les fichiers contiennent")
+    add("## 1. What the files contain")
     add("")
-    add("Les sections `Processor usage` et `GPU usage` sont conservées séparément. ")
-    add("En particulier, `Processor usage / GPU Power` et `GPU usage / GPU Power` sont **deux séries distinctes** ; ")
-    add("elles ne sont jamais additionnées ni moyennées entre elles.")
+    add("The `Processor usage` and `GPU usage` sections are kept separate. ")
+    add("In particular, `Processor usage / GPU Power` and `GPU usage / GPU Power` are **two distinct series**; ")
+    add("they are never summed or averaged together.")
     total_samples = sum(child["format"]["sample_count"] for child in analysis["children"])
     missing_total = sum(
         sum(child["format"]["missing_power_metrics"].values())
@@ -726,11 +726,11 @@ def render_markdown(analysis: dict) -> str:
         + [0.0]
     )
     add("")
-    add(f"- **Échantillons analysés : {total_samples}.**")
-    add(f"- **Valeurs de puissance manquantes : {missing_total} ; lignes de puissance non parsées : {unparsed_total}.**")
-    add(f"- **Résidu maximal `|Combined − (CPU+GPU+ANE)|` : {residual_max:.3f} mW**, compatible avec les arrondis affichés.")
+    add(f"- **Analyzed samples: {total_samples}.**")
+    add(f"- **Missing power values: {missing_total}; unparsed power lines: {unparsed_total}.**")
+    add(f"- **Max residual `|Combined − (CPU+GPU+ANE)|`: {residual_max:.3f} mW**, consistent with displayed rounding.")
     add("")
-    add("| Config | Cas | Samples | elapsed min/max (ms) | Résidu timestamp max (s) | Recoupement birthtime (s) | Birthtime brut plausible |")
+    add("| Config | Case | Samples | elapsed min/max (ms) | Max timestamp residual (s) | Birthtime cross-check (s) | Raw birthtime plausible |")
     add("|---|---|---:|---:|---:|---:|---|")
     for child in analysis["children"]:
         timing = child.get("timing") or {}
@@ -743,11 +743,11 @@ def render_markdown(analysis: dict) -> str:
             f"| {timing.get('raw_birthtime_plausible')} |"
         )
     add("")
-    add("## 2. Moyennes sur capture complète — phases mélangées")
+    add("## 2. Full-capture averages — mixed phases")
     add("")
-    add("Pondération par recouvrement des intervalles `elapsed`. **Ne pas comparer ces moyennes comme si elles étaient chaud-only.**")
+    add("Weighted by `elapsed` interval overlap. **Do not compare these averages as if they were hot-only.**")
     add("")
-    add("| Config | Cas | CPU mW | GPU processeur mW | ANE mW | Combiné mW | GPU usage mW | GPU actif % | Samples |")
+    add("| Config | Case | CPU mW | Processor GPU mW | ANE mW | Combined mW | GPU usage mW | GPU active % | Samples |")
     add("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for child in analysis["children"]:
         window = child["full_capture"]
@@ -763,21 +763,21 @@ def render_markdown(analysis: dict) -> str:
             f"| {child['format']['sample_count']} |"
         )
     add("")
-    add("## 3. Fenêtre `hot_all` — alignement estimé")
+    add("## 3. `hot_all` window — estimated alignment")
     add("")
-    add("La couverture est le minimum des couvertures des cinq métriques de puissance divisé par la durée de la fenêtre.")
+    add("Coverage is the minimum coverage across the five power metrics divided by the window duration.")
     max_residual = max(
         (child.get("timing") or {}).get("header_residual_max_seconds") or 0.0
         for child in analysis["children"]
     )
     add("")
     add(
-        f"Le décalage de sensibilité de ±{analysis['sensitivity_shift_seconds']} s n’est **pas un intervalle de confiance**. "
-        f"Le résidu maximal observé est de {max_residual:.3f} s ; la plage teste la robustesse aux décalages, "
-        "sans couvrir tous les biais de mesure ou de sémantique des capteurs."
+        f"The ±{analysis['sensitivity_shift_seconds']} s sensitivity shift is **not a confidence interval**. "
+        f"The maximum observed residual is {max_residual:.3f} s; this range tests robustness to timing shifts, "
+        "without covering all measurement biases or sensor semantics."
     )
     add("")
-    add("| Config | Cas | CPU mW | GPU processeur mW | ANE mW | Combiné mW | GPU usage mW | GPU actif % | Couverture |")
+    add("| Config | Case | CPU mW | Processor GPU mW | ANE mW | Combined mW | GPU usage mW | GPU active % | Coverage |")
     add("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for child in analysis["children"]:
         window = (child.get("windows") or {}).get("hot_all")
@@ -792,12 +792,12 @@ def render_markdown(analysis: dict) -> str:
             f"| {_fmt(_mean(metrics, COMBINED_POWER))} "
             f"| {_fmt(_mean(metrics, GPU_USAGE_POWER))} "
             f"| {_fmt(_mean(metrics, GPU_ACTIVE_RESIDENCY))} "
-            f"| {_coverage(window) * 100:.1f} % |"
+            f"| {_coverage(window) * 100:.1f}% |"
         )
     add("")
-    add(f"### Sensibilité de `hot_all` à un décalage de ±{analysis['sensitivity_shift_seconds']} s")
+    add(f"### `hot_all` sensitivity to a ±{analysis['sensitivity_shift_seconds']} s shift")
     add("")
-    add("| Config | Cas | Métrique | Moyenne min | Moyenne max |")
+    add("| Config | Case | Metric | Min mean | Max mean |")
     add("|---|---|---|---:|---:|")
     for child in analysis["children"]:
         sensitivity = child.get("hot_all_sensitivity")
@@ -810,11 +810,11 @@ def render_markdown(analysis: dict) -> str:
                 f"| {_fmt(values.get('min_mean'))} | {_fmt(values.get('max_mean'))} |"
             )
     add("")
-    add("## 4. Contexte du benchmark — wall et qualité")
+    add("## 4. Benchmark context — wall time and quality")
     add("")
-    add("Ces champs viennent des JSON du benchmark, pas de powermetrics. Ils servent à relire les signaux de puissance sans confondre latence, qualité et énergie.")
+    add("These fields come from the benchmark JSON files, not powermetrics. They provide context so latency, quality, and energy are not conflated.")
     add("")
-    add("| Config | Cas | Wall médian (s) | RTF | Tokens médians | WER vérité | WER vs HF | IDs identiques intra-config |")
+    add("| Config | Case | Median wall (s) | RTF | Median tokens | WER truth | WER vs HF | Intra-config identical IDs |")
     add("|---|---|---:|---:|---:|---:|---:|---|")
     for child in analysis["children"]:
         quality = child.get("quality_median") or {}
@@ -829,16 +829,16 @@ def render_markdown(analysis: dict) -> str:
         )
     add("")
     add("")
-    add("`IDs identiques intra-config` compare les runs chauds **au sein de chaque configuration** ; cela ne prouve ni égalité greedy/spec32 ni égalité avec HF. Sur `en_long_58`, les tokens ANE et HF ne sont pas directement comparables à cause du découpage VAD et des chevauchements.")
+    add("`Intra-config identical IDs` compares hot runs **within each configuration**; it proves neither greedy/spec32 equality nor equality with HF. On `en_long_58`, ANE and HF tokens are not directly comparable due to VAD chunking and overlaps.")
     add("")
-    add("## 5. Énergie SYSTÈME estimée pendant `hot_all`")
+    add("## 5. Estimated SYSTEM energy during `hot_all`")
     add("")
-    add("Formule : `énergie (J) = puissance combinée moyenne (mW) × durée (s) / 1000`. ")
-    add("La valeur par run divise par le nombre de runs chauds. **Il s’agit de la puissance système combinée pendant la fenêtre, pas de l’énergie du modèle seul** : le CPU et les tâches d’arrière-plan sont inclus.")
+    add("Formula: `energy (J) = mean combined power (mW) × duration (s) / 1000`. ")
+    add("Per-run energy divides by the number of hot runs. **This is combined system power during the window, not model-only energy**: CPU and background tasks are included.")
     add("")
-    add("`J/run/seconde audio source` normalise par la durée du clip source, pas par la somme des tranches effectivement traitées. `J/run/1k tokens` n’est pas directement comparable sur `en_long_58`, où le VAD produit un nombre de tokens différent de HF.")
+    add("`J/run/source audio second` normalizes by the source clip duration, not the sum of processed slices. `J/run/1k tokens` is not directly comparable on `en_long_58`, where VAD produces a different token count than HF.")
     add("")
-    add("| Config | Cas | Combiné W | ANE W | GPU usage W | Énergie tous runs (J) | J/run | J/run/seconde audio source | J/run/1k tokens |")
+    add("| Config | Case | Combined W | ANE W | GPU usage W | Total energy all runs (J) | J/run | J/run/source audio s | J/run/1k tokens |")
     add("|---|---|---:|---:|---:|---:|---:|---:|---:|")
     for child in analysis["children"]:
         derived = child.get("derived_energy")
@@ -855,9 +855,9 @@ def render_markdown(analysis: dict) -> str:
             f"| {_fmt(derived['energy_per_hot_run_per_1k_tokens_j'], 3)} |"
         )
     add("")
-    add("## 6. Comparaisons directes par cas")
+    add("## 6. Direct per-case comparisons")
     add("")
-    add("| Cas | Speedup greedy vs HF | Speedup spec32 vs HF | Speedup spec32 vs greedy | Combiné HF / greedy / spec32 (W) | J/run HF / greedy / spec32 | Réduction énergie spec32 vs HF | Réduction spec32 vs greedy |")
+    add("| Case | Speedup greedy vs HF | Speedup spec32 vs HF | Speedup spec32 vs greedy | Combined HF / greedy / spec32 (W) | J/run HF / greedy / spec32 | Energy reduction spec32 vs HF | Reduction spec32 vs greedy |")
     add("|---|---:|---:|---:|---:|---:|---:|---:|")
     for comparison in analysis.get("comparisons") or []:
         power = comparison["combined_power_mean_w"]
@@ -869,31 +869,31 @@ def render_markdown(analysis: dict) -> str:
             f"| {_fmt(comparison['wall_speedup_spec32_vs_greedy'], 2)}× "
             f"| {_fmt(power['hf'], 2)} / {_fmt(power['greedy'], 2)} / {_fmt(power['spec32'], 2)} "
             f"| {_fmt(energy['hf'], 1)} / {_fmt(energy['greedy'], 1)} / {_fmt(energy['spec32'], 1)} "
-            f"| {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 1)} % "
-            f"| {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 1)} % |"
+            f"| {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 1)}% "
+            f"| {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 1)}% |"
         )
     add("")
-    add("### Lecture des signaux par cas")
+    add("### Per-case signal summary")
     add("")
     for comparison in analysis.get("comparisons") or []:
         ane = comparison["ane_power_mean_w"]
         gpu = comparison["gpu_active_residency_mean_percent"]
         add(
-            f"- **{comparison['case']}** : ANE moyen HF/greedy/spec32 = "
-            f"{_fmt(ane['hf'], 3)} / {_fmt(ane['greedy'], 3)} / {_fmt(ane['spec32'], 3)} W ; "
-            f"GPU actif = {_fmt(gpu['hf'], 1)} / {_fmt(gpu['greedy'], 1)} / {_fmt(gpu['spec32'], 1)} %. "
-            f"Énergie/run greedy vs HF : {_fmt(comparison['energy_reduction_greedy_vs_hf_percent'], 1)} % de moins ; "
-            f"spec32 vs HF : {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 1)} % de moins ; "
-            f"spec32 vs greedy : {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 1)} % de moins. "
-            f"Puissance combinée spec32 vs HF : {_fmt(comparison['combined_power_reduction_spec32_vs_hf_percent'], 1)} % de moins ; "
-            f"spec32 vs greedy : {_fmt(comparison['combined_power_reduction_spec32_vs_greedy_percent'], 1)} % de moins."
+            f"- **{comparison['case']}**: mean ANE HF/greedy/spec32 = "
+            f"{_fmt(ane['hf'], 3)} / {_fmt(ane['greedy'], 3)} / {_fmt(ane['spec32'], 3)} W; "
+            f"GPU active = {_fmt(gpu['hf'], 1)} / {_fmt(gpu['greedy'], 1)} / {_fmt(gpu['spec32'], 1)}%. "
+            f"Energy/run greedy vs HF: {_fmt(comparison['energy_reduction_greedy_vs_hf_percent'], 1)}% lower; "
+            f"spec32 vs HF: {_fmt(comparison['energy_reduction_spec32_vs_hf_percent'], 1)}% lower; "
+            f"spec32 vs greedy: {_fmt(comparison['energy_reduction_spec32_vs_greedy_percent'], 1)}% lower. "
+            f"Combined power spec32 vs HF: {_fmt(comparison['combined_power_reduction_spec32_vs_hf_percent'], 1)}% lower; "
+            f"spec32 vs greedy: {_fmt(comparison['combined_power_reduction_spec32_vs_greedy_percent'], 1)}% lower."
         )
     add("")
-    add("Ces signaux sont **compatibles avec un déplacement d’exécution vers l’ANE** dans les configurations ANE : `ANE Power` y est élevé alors qu’il est proche de zéro dans HF, et la résidence GPU active est beaucoup plus forte dans HF. Ils ne prouvent ni que tout le graphe est sur l’ANE ni que toute la différence de puissance vient du modèle.")
+    add("These signals are **consistent with execution shifting toward the ANE** in ANE configurations: `ANE Power` is elevated while near zero in HF, and GPU active residency is much higher in HF. They prove neither that the entire graph runs on ANE nor that the entire power difference comes from the model.")
     add("")
-    add("## 7. Signaux CPU / GPU / ANE pendant `hot_all`")
+    add("## 7. CPU / GPU / ANE signals during `hot_all`")
     add("")
-    add("| Config | Cas | CPU W | ANE W | GPU usage W | GPU actif % |")
+    add("| Config | Case | CPU W | ANE W | GPU usage W | GPU active % |")
     add("|---|---|---:|---:|---:|---:|")
     for child in analysis["children"]:
         derived = child.get("derived_energy")
@@ -907,18 +907,18 @@ def render_markdown(analysis: dict) -> str:
             f"| {_fmt(derived['gpu_active_residency_mean_percent'], 2)} |"
         )
     add("")
-    add("## 8. Détail des fenêtres par enfant")
+    add("## 8. Per-child window details")
     add("")
     for child in analysis["children"]:
         add(f"### {child['config']} / {child['case']}")
         add("")
         timing = child.get("timing") or {}
-        add(f"- Début parent estimé : `{timing.get('parent_start_estimate_utc')}`")
-        add(f"- Début capture estimé : `{timing.get('capture_start_estimate_utc')}`")
-        add(f"- Grade : `{timing.get('alignment_grade')}`")
-        add(f"- Avertissements : {child.get('warnings') or 'aucun'}")
+        add(f"- Estimated parent start: `{timing.get('parent_start_estimate_utc')}`")
+        add(f"- Estimated capture start: `{timing.get('capture_start_estimate_utc')}`")
+        add(f"- Grade: `{timing.get('alignment_grade')}`")
+        add(f"- Warnings: {child.get('warnings') or 'none'}")
         add("")
-        add("| Fenêtre | Durée (s) | CPU mW | GPU processeur mW | ANE mW | Combiné mW | GPU usage mW | GPU actif % | Couverture |")
+        add("| Window | Duration (s) | CPU mW | Processor GPU mW | ANE mW | Combined mW | GPU usage mW | GPU active % | Coverage |")
         add("|---|---:|---:|---:|---:|---:|---:|---:|---:|")
         for name, window in (child.get("windows") or {}).items():
             metrics = window["metrics"]
@@ -930,11 +930,11 @@ def render_markdown(analysis: dict) -> str:
                 f"| {_fmt(_mean(metrics, COMBINED_POWER))} "
                 f"| {_fmt(_mean(metrics, GPU_USAGE_POWER))} "
                 f"| {_fmt(_mean(metrics, GPU_ACTIVE_RESIDENCY))} "
-                f"| {_coverage(window) * 100:.1f} % |"
+                f"| {_coverage(window) * 100:.1f}% |"
             )
         add("")
     comparisons = analysis.get("comparisons") or []
-    add("## 9. Conclusion opérationnelle — limitée à ces fichiers")
+    add("## 9. Operational conclusion — limited to these files")
     add("")
     if comparisons:
         wall_spec = [c["wall_speedup_spec32_vs_hf"] for c in comparisons if c["wall_speedup_spec32_vs_hf"] is not None]
@@ -942,19 +942,19 @@ def render_markdown(analysis: dict) -> str:
         energy_greedy = [c["energy_reduction_spec32_vs_greedy_percent"] for c in comparisons if c["energy_reduction_spec32_vs_greedy_percent"] is not None]
         power_hf = [c["combined_power_reduction_spec32_vs_hf_percent"] for c in comparisons if c["combined_power_reduction_spec32_vs_hf_percent"] is not None]
         add(
-            f"- **Vitesse** : spec32 est {_fmt(min(wall_spec), 2)}–{_fmt(max(wall_spec), 2)}× plus rapide que HF "
-            "sur les médianes chaud de ces cas."
+            f"- **Speed**: spec32 is {_fmt(min(wall_spec), 2)}–{_fmt(max(wall_spec), 2)}× faster than HF "
+            "on hot medians for these cases."
         )
         add(
-            f"- **Puissance système moyenne pendant `hot_all`** : spec32 est {_fmt(min(power_hf), 1)}–{_fmt(max(power_hf), 1)} % "
-            "en dessous de HF."
+            f"- **Mean system power during `hot_all`**: spec32 is {_fmt(min(power_hf), 1)}–{_fmt(max(power_hf), 1)}% "
+            "below HF."
         )
         add(
-            f"- **Énergie système estimée par run** : spec32 est {_fmt(min(energy_hf), 1)}–{_fmt(max(energy_hf), 1)} % "
-            f"en dessous de HF et {_fmt(min(energy_greedy), 1)}–{_fmt(max(energy_greedy), 1)} % en dessous de greedy."
+            f"- **Estimated system energy per run**: spec32 is {_fmt(min(energy_hf), 1)}–{_fmt(max(energy_hf), 1)}% "
+            f"below HF and {_fmt(min(energy_greedy), 1)}–{_fmt(max(energy_greedy), 1)}% below greedy."
         )
     else:
-        add("- Comparaisons HF/greedy/spec32 incomplètes dans cette archive synthétique.")
+        add("- HF/greedy/spec32 comparisons incomplete in this synthetic archive.")
     ane_values = [
         child["derived_energy"]["ane_power_mean_w"]
         for child in analysis["children"]
@@ -967,9 +967,9 @@ def render_markdown(analysis: dict) -> str:
     ]
     if ane_values and hf_ane_values:
         add(
-            f"- **Signal device** : `ANE Power` moyen est de {_fmt(min(ane_values), 3)}–{_fmt(max(ane_values), 3)} W "
-            f"dans les configurations ANE, contre {_fmt(min(hf_ane_values), 3)}–{_fmt(max(hf_ane_values), 3)} W dans HF. "
-            "C’est un indice fort de sollicitation de l’ANE, pas une preuve d’exclusivité."
+            f"- **Device signal**: mean `ANE Power` is {_fmt(min(ane_values), 3)}–{_fmt(max(ane_values), 3)} W "
+            f"in ANE configurations, vs {_fmt(min(hf_ane_values), 3)}–{_fmt(max(hf_ane_values), 3)} W in HF. "
+            "This is a strong indicator of ANE utilization, not proof of exclusivity."
         )
     coverages = [
         _coverage(child["windows"]["hot_all"])
@@ -978,22 +978,22 @@ def render_markdown(analysis: dict) -> str:
     ]
     if coverages:
         add(
-            f"- **Couverture des fenêtres chaud** : {_fmt(min(coverages) * 100, 1)}–{_fmt(max(coverages) * 100, 1)} %. "
-            "La sensibilité de décalage est détaillée section 3 ; elle ne supprime pas l’incertitude de méthode."
+            f"- **Hot-window coverage**: {_fmt(min(coverages) * 100, 1)}–{_fmt(max(coverages) * 100, 1)}%. "
+            "Shift sensitivity is detailed in section 3; it does not remove method uncertainty."
         )
-    add("- **À ne pas extrapoler** : ces valeurs ne donnent ni l’énergie du modèle seul, ni une consommation batterie, ni un résultat universel sur d’autres clips, modèles ou machines.")
+    add("- **Do not extrapolate**: these values give neither model-only energy, nor battery drain, nor a universal result across other clips, models, or machines.")
     add("")
-    add("## 10. Limites obligatoires de lecture")
+    add("## 10. Mandatory reading limitations")
     add("")
-    add("- Les moyennes de puissance sont des estimations sur échantillons, pas des mesures énergie intégrales certifiées.")
-    add("- Le birthtime du JSON atomique inclut un petit overhead après `parent_wall` ; le décalage est donc estimé, pas exact.")
-    add("- Un brut réutilisé peut avoir un ancien birthtime : le recoupement brut est signalé `raw_birthtime_plausible=false` et n’est pas utilisé pour l’alignement principal.")
-    add("- Les timestamps des samples sont arrondis à la seconde ; les `elapsed` fournissent la durée relative, pas une horloge absolue parfaite.")
-    add("- Les deux séries `GPU Power` peuvent avoir des sémantiques ou des rails différents : aucune fusion n’est faite sans documentation supplémentaire.")
-    add("- `GPU HW active residency` est une résidence matérielle rapportée par powermetrics, pas une preuve que tout le modèle utilise le GPU ou l’ANE.")
-    add("- Les speedups comparent des pipelines complets (matériel, runtime, palettisation, décodage), pas l’ANE seul à précision égale ; `en_long_58` ajoute VAD contre mono-passe HF.")
-    add("- Sur `en_long_58`, les normalisations par token et par seconde audio traitée ne sont pas directement comparables : tokens et chevauchements VAD diffèrent. Préférer les valeurs par run et par seconde audio **source**, avec cette réserve.")
-    add("- Pour une métrique de release, il faudra instrumenter des timestamps absolus explicites au départ/à la fin de chaque run chaud ou valider une méthode d’alignement indépendante.")
+    add("- Power averages are sample-based estimates, not certified integral energy measurements.")
+    add("- The atomic JSON birthtime includes a small overhead after `parent_wall`; the offset is therefore estimated, not exact.")
+    add("- A reused raw file can have an older birthtime: the raw cross-check is flagged `raw_birthtime_plausible=false` and is not used for primary alignment.")
+    add("- Sample timestamps are rounded to the second; `elapsed` values provide relative duration, not a perfect absolute clock.")
+    add("- The two `GPU Power` series may have different semantics or rails: no merging is performed without additional documentation.")
+    add("- `GPU HW active residency` is hardware residency reported by powermetrics, not proof that the entire model uses GPU or ANE.")
+    add("- Speedups compare complete pipelines (hardware, runtime, palettization, decoding), not ANE alone at equal precision; `en_long_58` also compares VAD against single-pass HF.")
+    add("- On `en_long_58`, per-token and per-processed-audio-second normalizations are not directly comparable because VAD tokens and overlaps differ. Prefer per-run and per-**source**-audio-second values, with this caveat.")
+    add("- For a release metric, explicit absolute timestamps at the start and end of each hot run or an independently validated alignment method are required.")
     add("")
     return "\n".join(lines)
 
@@ -1001,11 +1001,11 @@ def render_markdown(analysis: dict) -> str:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     subparsers = parser.add_subparsers(dest="command", required=True)
-    snapshot = subparsers.add_parser("snapshot", help="fige les birthtimes et offsets dans un sidecar")
+    snapshot = subparsers.add_parser("snapshot", help="freeze birthtimes and offsets in a sidecar")
     snapshot.add_argument("--logs-dir", type=Path, required=True)
     snapshot.add_argument("--results-dir", type=Path, required=True)
     snapshot.add_argument("--output", type=Path, required=True)
-    analyze = subparsers.add_parser("analyze", help="analyse une archive avec timing-metadata.json")
+    analyze = subparsers.add_parser("analyze", help="analyze an archive with timing-metadata.json")
     analyze.add_argument("--archive", type=Path, required=True)
     analyze.add_argument("--output-dir", type=Path, required=True)
     analyze.add_argument("--alignment-shift", type=float, default=0.0)
@@ -1017,7 +1017,7 @@ def main(argv=None) -> int:
     args = build_parser().parse_args(argv)
     if args.command == "snapshot":
         payload = snapshot_timing(args.logs_dir, args.results_dir, args.output)
-        print(f"Timing écrit : {display_path(args.output)} ({len(payload['children'])} enfants)")
+        print(f"Timing written: {display_path(args.output)} ({len(payload['children'])} children)")
         return 0
     analysis = analyze_archive(args.archive, args.alignment_shift, args.sensitivity_shift)
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -1025,9 +1025,9 @@ def main(argv=None) -> int:
     markdown_path = args.output_dir / "powermetrics-analysis.md"
     atomic_write_json(json_path, analysis)
     atomic_write_text(markdown_path, render_markdown(analysis))
-    print(f"Analyse JSON : {display_path(json_path)}")
-    print(f"Rapport Markdown : {display_path(markdown_path)}")
-    print("STATUT : alignement estimé, pas une validation de release.")
+    print(f"Analysis JSON: {display_path(json_path)}")
+    print(f"Markdown report: {display_path(markdown_path)}")
+    print("STATUS: estimated alignment, not a release validation.")
     return 0
 
 

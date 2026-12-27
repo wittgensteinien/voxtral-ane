@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests purs du détecteur de dégénérescence (aucun asset ANE requis)."""
+"""Pure tests for the degeneracy detector (no ANE assets required)."""
 from __future__ import annotations
 
 import json
@@ -51,8 +51,8 @@ class DegeneracyTest(unittest.TestCase):
         sr = 16000
         t = np.arange(sr * 3, dtype=np.float32) / sr
         wav = (0.0008 * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
-        # Un VAD-énergie ne doit pas être présenté comme un classifieur
-        # sémantique : un niveau constant peut être de la parole comme une tonalité.
+        # An energy-based VAD must not be presented as a semantic classifier:
+        # a constant-level signal could be speech as well as a pure tone.
         self.assertFalse(energy_vad(wav, sr)["speech"])
 
     def test_waiting_ratio_excludes_hf_bos_only_on_request(self):
@@ -62,7 +62,7 @@ class DegeneracyTest(unittest.TestCase):
         self.assertEqual(waiting_ratio([]), 0.0)
 
     def test_repetition_and_compression(self):
-        text = "un deux trois quatre " * 8
+        text = "one two three four " * 8
         self.assertTrue(repeated_ngram(text, n=4, repeats=3))
         self.assertGreater(compression_ratio(text), 2.4)
         detection = detect_degeneracy(text, [100] * 20, {"speech": True})
@@ -70,7 +70,7 @@ class DegeneracyTest(unittest.TestCase):
         self.assertTrue(detection["triggered"])
 
     def test_invalid_empty_token_is_detected_even_with_text(self):
-        detection = detect_degeneracy(" texte", [32, 100, 0, 33], {"speech": True})
+        detection = detect_degeneracy(" text", [32, 100, 0, 33], {"speech": True})
         self.assertIn("invalid_token", detection["reasons"])
         self.assertEqual(detection["invalid_token_count"], 1)
         self.assertTrue(detection["triggered"])
@@ -84,7 +84,7 @@ class DegeneracyTest(unittest.TestCase):
         root = generalization_dir()
         manifest_path = root / "manifest.json"
         if not manifest_path.exists():
-            self.skipTest("corpus de généralisation absent")
+            self.skipTest("generalization corpus absent")
         import soundfile as sf
 
         manifest = json.loads(manifest_path.read_text())["clips"]
@@ -99,13 +99,13 @@ class DegeneracyTest(unittest.TestCase):
                 strip_bos=(config == "hf-mps"),
             )
 
-        # Les deux vides group8 hors silence doivent être détectés.
+        # Both non-silent empty group8 outputs must be detected.
         for clip in ("gen_en_03", "gen_en_14"):
             result = detection("ane/group8", clip, "text.txt", "generated_ids.json")
             self.assertTrue(result["triggered"], (clip, result))
             self.assertIn("empty_text", result["reasons"])
 
-        # Le vide pal4 réel est détecté ; les 39 autres sorties pal4 ne le sont pas.
+        # The real empty pal4 output is detected; the other 39 pal4 outputs are not.
         triggered = []
         for clip in manifest:
             result = detection("ane/pal4", clip, "text.txt", "generated_ids.json")
@@ -113,7 +113,7 @@ class DegeneracyTest(unittest.TestCase):
                 triggered.append(clip)
         self.assertEqual(triggered, ["gen_en_04"], triggered)
 
-        # HF a également deux vides, et non un seul : gen_en_04 et gen_en_08.
+        # HF also has two empty outputs, not just one: gen_en_04 and gen_en_08.
         hf_empty = [
             clip for clip in manifest
             if not (root / "hf-mps" / clip / "hf_text.txt").read_text().strip()

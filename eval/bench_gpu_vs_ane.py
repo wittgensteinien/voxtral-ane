@@ -1,46 +1,46 @@
 #!/usr/bin/env python3
-"""Benchmark de release GPU (HF MPS FP16) vs ANE — protocole strictement séquentiel.
+"""Release benchmark GPU (HF MPS FP16) vs ANE — strictly sequential protocol.
 
-Parent : exécute UN sous-processus par configuration ET par cas, strictement
-séquentiellement (jamais un process par config : encoder1600 et encoder3000 ne
-restent pas résidents ensemble). Ordre : tous les cas HF d'abord, puis les
-configurations ANE dans l'ordre du protocole. Le parent passe
-``--parent-start <time.perf_counter()>`` ; l'enfant calcule
-``cold_wall_seconds = time.perf_counter() - parent_start`` à la fin du premier
-appel, ce qui inclut imports + chargement + préparation/validation + premier
-appel. Le parent mesure aussi son propre wall total par enfant.
+Parent: executes ONE subprocess per configuration AND per case, strictly
+sequentially (never one process per config: encoder1600 and encoder3000 never
+reside together). Order: all HF cases first, then ANE configurations in
+protocol order. The parent passes ``--parent-start <time.perf_counter()>``; the
+child computes ``cold_wall_seconds = time.perf_counter() - parent_start`` at
+the end of the first call, which includes imports + loading +
+preparation/validation + first call. The parent also measures its own total
+wall time per child.
 
-Enfant : chargement unique, préparation/validation tracée, premier appel froid
-(warmup, ignoré pour la médiane mais ses métriques sont conservées), puis
-``--runs`` appels chauds dans le MÊME process (3 pour la release), médiane +
-min + max. Résultats JSON atomiques sanitisés (home masqué, aucun float non
-fini) dans ``benchmarks/release/gpu-vs-ane-v5`` par défaut ; logs bruts et
-sidecars de réception hors dépôt dans ``work_dir()/voxtral-ane-bench-logs-v5``.
-La campagne /4 dans ``gpu-vs-ane`` est ainsi préservée sans écrasement.
+Child: single load, tracked preparation/validation, first cold call (warmup,
+ignored for the median but its metrics are preserved), then ``--runs`` hot
+calls in the SAME process (3 for release), median + min + max. Sanitized atomic
+JSON results (home directory masked, no non-finite floats) in
+``benchmarks/release/gpu-vs-ane-v5`` by default; raw logs and receipt sidecars
+outside the repository in ``work_dir()/voxtral-ane-bench-logs-v5``.
+The /4 campaign in ``gpu-vs-ane`` is thus preserved without overwriting.
 
-Compliance : ``preconditions_compliant`` concerne swap/CPU idle/processus
-ANE/runs ; le loadavg est conservé comme métadonnée informative, pas comme un
-seuil de blocage. ``release_metrics_complete`` exige EN PLUS toutes les
-métriques requises, des runs identiques, une fusion VAD fiable, une référence
-HF stable et une puissance demandée puis validée (powermetrics requested=true
-et parsed=true). Si l'une de ces conditions manque,
-``release_metrics_complete=false`` : ``preconditions_compliant=true`` ne laisse
-jamais croire que la release est complète. Toute reprise ``--resume``
-est également marquée diagnostique/incomplète, car elle mélange des campagnes.
+Compliance: ``preconditions_compliant`` covers swap/CPU idle/ANE
+processes/runs; loadavg is kept as informational metadata, not a blocking
+threshold. ``release_metrics_complete`` ADDITIONALLY requires all required
+metrics, identical runs, reliable VAD fusion, a stable HF reference, and
+requested + validated power (powermetrics requested=true and parsed=true). If
+any of these conditions is missing, ``release_metrics_complete=false``:
+``preconditions_compliant=true`` never implies that the release is complete.
+Any ``--resume`` run is also flagged diagnostic/incomplete because it mixes
+campaigns.
 
-Imports lourds (torch, transformers, coreai, numpy, soundfile, pipeline ANE,
-VAD) uniquement paresseux, dans les fonctions enfant : ``--help``,
-``--dry-run`` et les tests restent légers (stdlib uniquement).
+Heavy imports (torch, transformers, coreai, numpy, soundfile, ANE pipeline,
+VAD) are strictly lazy, inside child functions: ``--help``, ``--dry-run``, and
+tests stay lightweight (stdlib only).
 
-Usage recommandé (depuis la racine du projet, dans un terminal interactif) :
-    bash tools/run_release_benchmark.sh         # reprise HF + ANE, diagnostic incomplet
-    bash tools/run_release_benchmark.sh --full  # neuf enfants, candidate release
+Recommended usage (from project root, in an interactive terminal):
+    bash tools/run_release_benchmark.sh         # HF + ANE resume, diagnostic incomplete
+    bash tools/run_release_benchmark.sh --full  # nine children, release candidate
 
-Usage Python direct :
+Direct Python usage:
     python3 eval/bench_gpu_vs_ane.py --dry-run
     python3 eval/bench_gpu_vs_ane.py --powermetrics-probe
     python3 eval/bench_gpu_vs_ane.py --powermetrics --resume
-    python3 eval/bench_gpu_vs_ane.py --runs 5   # exploration, non conforme release
+    python3 eval/bench_gpu_vs_ane.py --runs 5   # exploratory, non-release-compliant
 """
 from __future__ import annotations
 
@@ -79,7 +79,7 @@ from runtime.ane_defaults import DEFAULT_VAD_THRESHOLD_DB  # noqa: E402
 
 try:
     import resource
-except ImportError:  # pragma: no cover - plate-forme sans resource
+except ImportError:  # pragma: no cover - platform without resource
     resource = None
 
 SCHEMA = "bench-gpu-vs-ane/5"
@@ -123,25 +123,25 @@ POWERMETRICS_FATAL_MARKERS = (
     b"permission denied",
 )
 
-# Ordre du protocole : la baseline HF d'abord (tous ses cas), puis les deux
-# configurations ANE. fallback='none' pour les DEUX configs ANE afin d'isoler
-# le decode ; le fallback auto est validé séparément par le smoke
-# (benchmarks/release/step1-smoke.md), pas par ce benchmark.
+# Protocol order: HF baseline first (all its cases), then both ANE
+# configurations. fallback='none' for BOTH ANE configs to isolate decoding;
+# auto fallback is validated separately by the smoke test
+# (benchmarks/release/step1-smoke.md), not by this benchmark.
 CONFIGS = (
     {"name": HF_CONFIG, "kind": "hf"},
     {"name": "ane-pal4-greedy", "kind": "ane", "spec_draft": -1},
     {"name": "ane-pal4-spec32", "kind": "ane", "spec_draft": 32},
 )
 
-# Cas du protocole. Le nom du cas est le nom du clip dans le manifeste.
+# Protocol cases. The case name is the clip name in the manifest.
 CASES = (
     {"name": "fr_10", "mode": "direct", "encoder": "encoder1600", "t_mel": 1600},
     {"name": "fr_long_24", "mode": "direct", "encoder": "encoder3000", "t_mel": 3000},
     {"name": "en_long_58", "mode": "vad", "encoder": "encoder1600", "t_mel": 1600},
 )
 
-# Défauts du CLI VAD (eval/vad_chunk_validate.py) : planification faite UNE
-# fois avant le warmup, jamais répétée dans les runs chauds.
+# VAD CLI defaults (eval/vad_chunk_validate.py): planning is performed ONCE
+# before warmup and never repeated during hot runs.
 VAD_DEFAULTS = {
     "target_seconds": 8.5,
     "max_seconds": 10.5,
@@ -155,34 +155,29 @@ VAD_DEFAULTS = {
 }
 
 VAD_IDS_NOTE = (
-    "ids_vs_hf NON calculé pour en_long_58 (VAD) : les IDs ANE concaténés par "
-    "tranches ne sont pas comparables à une génération HF mono-passe ; les IDs "
-    "bruts sont conservés dans runs[].generated_ids et runs[].segments pour "
-    "trace seulement. prompt_tokens_sum_segments = somme des prompts des "
-    "tranches, PAS un prompt mono-passe."
+    "ids_vs_hf NOT computed for en_long_58 (VAD): concatenated slice ANE IDs "
+    "are not comparable to single-pass HF generation; raw IDs are kept in "
+    "runs[].generated_ids and runs[].segments for traceability only. "
+    "prompt_tokens_sum_segments = sum of slice prompts, NOT a single-pass prompt."
 )
 DIRECT_IDS_NOTE = (
-    "ids_vs_hf calculé en mono-passe (même clip, prompt HF retiré via "
-    "prompt_tokens) ; variante hors EOS rapportée par compare_ids."
+    "ids_vs_hf computed in single-pass mode (same clip, HF prompt stripped via "
+    "prompt_tokens); variant ignoring trailing EOS reported by compare_ids."
 )
 
-# Fichiers hashés pour source_tree_sha256 : modules canoniques + tests +
-# wrappers scripts/ + pyproject + lock + wrapper de campagne shell. La valeur
-# ÉVOLUE avec les sources ; depuis l'ajout du wrapper shell, le périmètre n'est
-# plus strictement identique à celui du smoke historique.
-SOURCE_TREE_DIRS = ("runtime", "eval", "export", "tools", "tests", "scripts")
+# Files hashed for source_tree_sha256: canonical modules + tests + pyproject
+# + lock + shell campaign wrapper. The value EVOLVES with the sources.
+SOURCE_TREE_DIRS = ("runtime", "eval", "export", "tools", "tests")
 SOURCE_TREE_EXTRA_FILES = (
     "pyproject.toml",
     "requirements-lock.txt",
     "tools/run_release_benchmark.sh",
 )
 SOURCE_TREE_ALGORITHM = (
-    "sha256 streaming, fichiers triés par chemin relatif POSIX : "
-    "relative_path + NUL + octets du fichier + NUL ; groupes Python "
-    "runtime/eval/export/tools/tests/scripts + pyproject.toml + "
-    "requirements-lock.txt + tools/run_release_benchmark.sh. Le wrapper shell "
-    "est inclus depuis le correctif powermetrics/reprise ; le périmètre n'est "
-    "donc plus strictement identique à celui du smoke historique."
+    "streaming sha256, files sorted by POSIX relative path: "
+    "relative_path + NUL + file bytes + NUL; Python groups "
+    "runtime/eval/export/tools/tests + pyproject.toml + "
+    "requirements-lock.txt + tools/run_release_benchmark.sh."
 )
 
 PACKAGE_NAMES = (
@@ -199,96 +194,97 @@ PACKAGE_NAMES = (
 )
 
 MEMORY_METHOD = (
-    "max_rss_bytes = ru_maxrss du processus enfant (octets sur macOS, Ko*1024 "
-    "ailleurs) : RSS du process, PAS une mesure exhaustive de la mémoire "
-    "unifiée ANE ; vm_stat_before/after = instantanés système (page size lue "
-    "dans l'en-tête vm_stat, 16384 sur arm64) ; mps_*_bytes = instantané "
-    "courant en fin d'enfant (torch.mps.current_allocated_memory / "
-    "driver_allocated_memory), pas un pic."
+    "max_rss_bytes = child process ru_maxrss (bytes on macOS, KiB*1024 "
+    "elsewhere): process RSS, NOT an exhaustive measure of unified ANE memory; "
+    "vm_stat_before/after = system snapshots (page size read from vm_stat "
+    "header, 16384 on arm64); mps_*_bytes = current snapshot at end of child "
+    "(torch.mps.current_allocated_memory / driver_allocated_memory), not a peak."
 )
 
 POWERMETRICS_NOTE = (
-    "Flux brut powermetrics capturé hors dépôt avec SHA256 du brut et du sidecar "
-    "de réception. capture_valid qualifie seulement le flux technique. parsed=true "
-    "exige le format métier validé, les timestamps absolus des runs chauds, les "
-    "timestamps de réception des échantillons, les résidus dans les tolérances et "
-    "une couverture chaude suffisante. Les puissances restent des estimations "
-    "powermetrics ; aucune exclusivité ANE n'en est déduite."
+    "Raw powermetrics stream captured outside the repository with SHA256 of the "
+    "raw stream and receipt sidecar. capture_valid qualifies only the technical "
+    "stream. parsed=true requires validated domain format, absolute hot-run "
+    "timestamps, sample receipt timestamps, residuals within tolerance, and "
+    "sufficient hot coverage. Power values remain powermetrics estimates; no "
+    "exclusive ANE execution is inferred from them."
 )
 
 NOTES = (
-    "Baseline hf-mps-fp16 = runtime officiel Mistral PyTorch MPS "
-    "(VoxtralRealtimeForConditionalGeneration.from_pretrained, dtype=float16, "
-    "device_map='mps', eval, generate do_sample=False num_beams=1), FP16 non "
-    "quantifiée ; ce n'est pas un runtime GPU quantifié tiers et le dtype est "
-    "figé (ne pas le considérer interchangeable avec du BF16).",
-    "Scopes : cold_wall_seconds = imports + chargement + préparation/validation "
-    "+ premier appel, mesurés depuis --parent-start ; le premier appel (warmup) "
-    "est ignoré pour la médiane mais conservé ; les runs chauds ont lieu dans "
-    "le même processus, modèle déjà chargé ; planning_seconds et "
-    "validation_seconds (cas VAD) sont hors chaud mais inclus dans cold_wall.",
-    "ANE : fallback='none' pour ane-pal4-greedy ET ane-pal4-spec32 afin "
-    "d'isoler le decode ; le fallback auto est validé séparément par le smoke "
-    "(benchmarks/release/step1-smoke.md).",
-    "Cas VAD en_long_58 : plan_vad_segments calculé UNE fois avant le warmup "
-    "avec les défauts du CLI (target 8.5, max 10.5, min 3, overlap 0.5, "
-    "allow_forced=False, threshold -80 dB, min_silence 250 ms, max_gap 80 ms, "
-    "edge 40 ms) et ProcessorValidator.validate une fois ; la planification "
-    "n'est pas répétée à chaque run ; à chaque appel chaud les tranches sont "
-    "séquentielles (slices start_sample:end_sample, même pipeline) puis "
-    "merge_vad_texts, fusion DANS le timing chaud ; WER calculé après le "
-    "timing. ids_vs_hf n'y est JAMAIS calculé (IDs concaténés par tranches non "
-    "comparables au mono-passe HF) ; si fusion_reliable=false pour un run, "
-    "quality_interpretable=false et les WER/CER/exact de CE run sont None et "
-    "exclus des agrégats (comme eval/vad_chunk_validate.py).",
-    "Mémoire : max_rss_bytes = RSS max du processus enfant, pas une mesure "
-    "exhaustive de la mémoire unifiée ANE ; les champs mps_* sont des "
-    "instantanés courants, pas des pics (voir memory_method).",
-    "powermetrics : " + POWERMETRICS_NOTE,
-    "Références HF pour WER/CER vs HF et compare_ids = les JSON hf-mps-fp16 "
-    "nouveaux ou repris avec validation via --hf-json ; les anciennes "
-    "références hf-mps de validation ne sont jamais utilisées. Une reprise est "
-    "tracée par le SHA256 du JSON et rend le résumé diagnostique incomplet. "
-    "Si texts_ids_identical_across_runs=false côté "
-    "HF, la référence est instable : la comparaison vs HF est signalée comme "
-    "non stable dans les avertissements.",
-    "HF : les IDs générés = prompt + tokens générés, prompt_tokens est "
-    "enregistré ; le wall HF inclut recréation des inputs (preprocessing, "
-    "comme ANE) + generate sous no_grad + batch_decode ; tok/s HF = tokens "
-    "générés / generate_seconds ; pas de empty_cache entre les runs d'un même "
-    "cas (nettoyage entre enfants = fin de process).",
-    "ANE direct : AnePipeline(PipelineConfig(...)).load une fois puis "
-    "transcribe(wav, sr, spec_draft=..., max_new=1024, fallback='none', "
-    "seed=0) ; states/wrappers recréés par le pipeline à chaque appel, jamais "
-    "réutilisés.",
-    "Exécution strictement séquentielle : un sous-processus par config ET par "
-    "cas ; encoder1600 et encoder3000 ne résident jamais ensemble.",
-    "Bimodalité éventuelle des runs à examiner via min/max ; aucune conclusion "
-    "non prouvée n'est tirée de ces écarts.",
-    "preconditions_compliant (swap/CPU idle/processus ANE/runs) ne préjuge PAS de "
-    "release_metrics_complete : cette dernière exige aussi toutes les "
-    "métriques requises, des runs identiques, une fusion fiable, une "
-    "référence HF stable et une puissance demandée puis validée "
-    "(powermetrics requested=true et parsed=true) ; si l'une de ces conditions "
-    "manque, release_metrics_complete=false.",
-    "source_tree_sha256 : " + SOURCE_TREE_ALGORITHM + ".",
+    "Baseline `hf-mps-fp16` = official Mistral PyTorch MPS runtime "
+    "(`VoxtralRealtimeForConditionalGeneration.from_pretrained`, "
+    "`dtype=float16`, `device_map='mps'`, `eval`, `generate do_sample=False "
+    "num_beams=1`), non-quantized FP16; this is not a third-party quantized "
+    "GPU runtime and the dtype is fixed (do not treat it as interchangeable "
+    "with BF16).",
+    "Scopes: `cold_wall_seconds` = imports + load + preparation/validation + "
+    "first call, measured from `--parent-start`; the first call (warmup) is "
+    "excluded from the median but recorded; hot runs take place in the same "
+    "process with the model already loaded; `planning_seconds` and "
+    "`validation_seconds` (VAD case) are outside hot timing but included in "
+    "`cold_wall`.",
+    "ANE: `fallback='none'` for both `ane-pal4-greedy` and `ane-pal4-spec32` "
+    "to isolate decoding; `fallback='auto'` is validated separately by the "
+    "smoke test (`benchmarks/release/step1-smoke.md`).",
+    "VAD case `en_long_58`: `plan_vad_segments` computed ONCE before warmup "
+    "with CLI defaults (target 8.5, max 10.5, min 3, overlap 0.5, "
+    "`allow_forced=False`, threshold -80 dB, min_silence 250 ms, max_gap 80 ms, "
+    "edge 40 ms) and `ProcessorValidator.validate` once; planning is not repeated "
+    "on each run; on each hot call, slices run sequentially "
+    "(`start_sample:end_sample`, same pipeline) followed by `merge_vad_texts`, "
+    "with fusion INSIDE hot timing; WER is computed after timing. `ids_vs_hf` "
+    "is NEVER computed here (concatenated slice IDs are not comparable to "
+    "single-pass HF); if `fusion_reliable=false` for a run, "
+    "`quality_interpretable=false` and WER/CER/exact for THAT run are `None` "
+    "and excluded from aggregates (as in `eval/vad_chunk_validate.py`).",
+    "Memory: `max_rss_bytes` = child process max RSS, not an exhaustive "
+    "measure of unified ANE memory; `mps_*` fields are current snapshots, not "
+    "peaks (see `memory_method`).",
+    "powermetrics: " + POWERMETRICS_NOTE,
+    "HF references for WER/CER vs HF and `compare_ids` = fresh or resumed "
+    "`hf-mps-fp16` JSONs validated via `--hf-json`; older validation `hf-mps` "
+    "references are never used. Any resumed run is traced by its JSON SHA256 "
+    "and marks the diagnostic summary incomplete. If "
+    "`texts_ids_identical_across_runs=false` on the HF side, the reference is "
+    "unstable and the vs-HF comparison is flagged as unstable in warnings.",
+    "HF: generated IDs = prompt + generated tokens, `prompt_tokens` is "
+    "recorded; HF wall time includes input recreation (preprocessing, matching "
+    "ANE) + `generate` under `no_grad` + `batch_decode`; HF tok/s = generated "
+    "tokens / `generate_seconds`; no `empty_cache` between runs of the same "
+    "case (cleanup between child runs = process exit).",
+    "Direct ANE: `AnePipeline(PipelineConfig(...)).load` once, then "
+    "`transcribe(wav, sr, spec_draft=..., max_new=1024, fallback='none', "
+    "seed=0)`; states/wrappers are recreated by the pipeline on every call and "
+    "never reused.",
+    "Strictly sequential execution: one subprocess per config AND per case; "
+    "`encoder1600` and `encoder3000` never reside together.",
+    "Potential run bimodality should be examined via min/max; no unproven "
+    "conclusion is drawn from these spreads.",
+    "`preconditions_compliant` (swap/CPU idle/ANE processes/runs) does NOT "
+    "guarantee `release_metrics_complete`: the latter also requires all "
+    "required metrics, identical runs, reliable fusion, a stable HF reference, "
+    "and requested + validated power (`powermetrics requested=true` and "
+    "`parsed=true`); if any of these is missing, "
+    "`release_metrics_complete=false`.",
+    "`source_tree_sha256`: " + SOURCE_TREE_ALGORITHM,
 )
 
 
 # ---------------------------------------------------------------------------
-# Sanitisation et écritures atomiques
+# Sanitization and atomic writes
 # ---------------------------------------------------------------------------
 
 def display_path(value) -> str:
-    """Chemin affichable sans révéler le répertoire personnel de l'opérateur."""
+    """Displayable path without exposing the operator's home directory."""
     text = str(value)
     home = str(Path.home())
     return text.replace(home, "~") if home and home in text else text
 
 
 def sanitize_json(value):
-    """Rend une structure sérialisable strictement : home masqué, floats non
-    finis -> None, types numpy convertis, clés privées (``_``) retirées."""
+    """Makes a structure strictly JSON-serializable: masks home directory,
+    converts non-finite floats to None, converts numpy types, strips private
+    keys (starting with ``_``)."""
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     if isinstance(value, dict):
@@ -305,7 +301,7 @@ def sanitize_json(value):
         return display_path(value)
     if isinstance(value, (bool, int)) or value is None:
         return value
-    # Types numpy et assimilés, sans importer numpy (duck typing prudent).
+    # Numpy and similar types, without importing numpy (defensive duck typing).
     module = type(value).__module__
     if module.startswith("numpy"):
         if type(value).__name__ == "ndarray":
@@ -344,11 +340,11 @@ def atomic_write_json(path: Path, payload) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Mesures système (stdlib uniquement)
+# System measurements (stdlib only)
 # ---------------------------------------------------------------------------
 
 def max_rss_bytes():
-    """RSS max du processus : octets sur macOS, Ko*1024 ailleurs."""
+    """Process max RSS: bytes on macOS, KiB*1024 elsewhere."""
     if resource is None:
         return None
     usage = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
@@ -356,7 +352,7 @@ def max_rss_bytes():
 
 
 def parse_vm_stat(text: str) -> dict:
-    """Parse la sortie de `vm_stat` : page size de l'en-tête + compteurs."""
+    """Parses `vm_stat` output: header page size + counters."""
     page_size = None
     counters = {}
     for line in text.splitlines():
@@ -375,10 +371,10 @@ def parse_vm_stat(text: str) -> dict:
 
 
 def vm_stat_snapshot(runner=subprocess.run) -> dict:
-    """Instantané vm_stat avec conversion en octets (page size 16384 arm64).
+    """vm_stat snapshot converted to bytes (16384-byte page size on arm64).
 
-    Vérifie le code retour : tout échec retourne une erreur EXPLICITE, jamais
-    un instantané silencieusement vide.
+    Checks returncode: any failure returns an EXPLICIT error, never a silently
+    empty snapshot.
     """
     try:
         proc = runner(["vm_stat"], capture_output=True, text=True, timeout=30)
@@ -386,12 +382,12 @@ def vm_stat_snapshot(runner=subprocess.run) -> dict:
         return {"error": f"{type(error).__name__}: {error}"}
     if proc.returncode != 0:
         return {
-            "error": f"vm_stat a échoué (code {proc.returncode})",
+            "error": f"vm_stat failed (code {proc.returncode})",
             "stderr": (proc.stderr or "").strip()[:500],
         }
     parsed = parse_vm_stat(proc.stdout or "")
     if not parsed["counters"]:
-        return {"error": "sortie vm_stat sans compteurs exploitables"}
+        return {"error": "vm_stat output has no usable counters"}
     page_size = parsed["page_size"] or (16384 if platform.machine() == "arm64" else 4096)
     counters = parsed["counters"]
     snapshot = {"page_size": page_size, "counters": counters}
@@ -414,10 +410,10 @@ _SWAP_RE = re.compile(r"used\s*=\s*([0-9]+(?:[.,][0-9]+)?)\s*([KMGT]?)\b", re.IG
 
 
 def parse_swap_usage(text: str) -> int:
-    """Octets de swap utilisés depuis la sortie de `sysctl -n vm.swapusage`."""
+    """Used swap bytes parsed from `sysctl -n vm.swapusage` output."""
     match = _SWAP_RE.search(text)
     if not match:
-        raise ValueError(f"vm.swapusage illisible: {text!r}")
+        raise ValueError(f"unreadable vm.swapusage: {text!r}")
     value = float(match.group(1).replace(",", "."))
     unit = match.group(2).upper()
     factor = {"": 1, "B": 1, "K": 1024, "M": 1024 ** 2, "G": 1024 ** 3, "T": 1024 ** 4}[unit]
@@ -428,7 +424,7 @@ def read_swap_usage(runner=subprocess.run) -> dict:
     try:
         proc = runner(["sysctl", "-n", "vm.swapusage"], capture_output=True, text=True, timeout=30)
         if proc.returncode != 0:
-            return {"used_bytes": None, "error": f"sysctl vm.swapusage : code {proc.returncode}"}
+            return {"used_bytes": None, "error": f"sysctl vm.swapusage: code {proc.returncode}"}
         raw = proc.stdout.strip()
         return {"used_bytes": parse_swap_usage(raw), "raw": raw}
     except (OSError, ValueError, subprocess.SubprocessError) as error:
@@ -453,7 +449,7 @@ def read_loadavg() -> list | None:
 
 
 def parse_cpu_idle_samples(text: str) -> list[float]:
-    """Extrait les pourcentages ``idle`` des lignes ``CPU usage:`` de top."""
+    """Extracts ``idle`` percentages from ``CPU usage:`` lines of top."""
     samples = []
     for line in text.splitlines():
         if "CPU usage:" not in line:
@@ -465,18 +461,17 @@ def parse_cpu_idle_samples(text: str) -> list[float]:
 
 
 def measure_cpu_idle(runner=subprocess.run) -> dict:
-    """Mesure la médiane de trois échantillons d'intervalle de ``top``.
+    """Measures the median of three interval samples from ``top``.
 
-    Sur macOS, le premier échantillon de ``top -l 4`` est cumulatif depuis le
-    boot : il est conservé pour traçabilité mais ignoré dans le calcul. Les
-    trois échantillons suivants sont des intervalles d'environ une seconde.
-    Toute erreur ou sortie incomplète produit ``median_idle_percent=None`` ;
-    jamais une valeur supposée calme.
+    On macOS, the first sample of ``top -l 4`` is cumulative since boot: it is
+    recorded for traceability but ignored in the calculation. The three
+    subsequent samples are ~1 s intervals. Any error or incomplete output
+    produces ``median_idle_percent=None``; never an assumed idle value.
     """
     result = {
         "method": (
-            "top -l 4 -n 0 -stats cpu ; premier échantillon cumulatif ignoré, "
-            "médiane des trois échantillons d'intervalle suivants"
+            "top -l 4 -n 0 -stats cpu; first cumulative sample ignored, "
+            "median of the three subsequent interval samples"
         ),
         "command": list(CPU_IDLE_TOP_COMMAND),
         "threshold_percent": CPU_IDLE_THRESHOLD_PERCENT,
@@ -496,7 +491,7 @@ def measure_cpu_idle(runner=subprocess.run) -> dict:
         return result
     if proc.returncode != 0:
         result["error"] = (
-            f"top a échoué (code {proc.returncode}) : "
+            f"top failed (code {proc.returncode}): "
             f"{(proc.stderr or '').strip()[:300]}"
         )
         return result
@@ -504,8 +499,8 @@ def measure_cpu_idle(runner=subprocess.run) -> dict:
     expected = CPU_IDLE_SAMPLE_COUNT + 1
     if len(samples) != expected:
         result["error"] = (
-            f"top a fourni {len(samples)} échantillons CPU exploitables ; "
-            f"{expected} requis (premier échantillon + {CPU_IDLE_SAMPLE_COUNT} intervalles)"
+            f"top produced {len(samples)} usable CPU samples; "
+            f"{expected} required (first sample + {CPU_IDLE_SAMPLE_COUNT} intervals)"
         )
         return result
     interval_samples = samples[1:]
@@ -521,16 +516,15 @@ def measure_cpu_idle(runner=subprocess.run) -> dict:
 
 
 def find_active_ane_processes(runner=subprocess.run, own_pid=None) -> dict:
-    """Détecte les processus ANE/benchmark connus, sans se détecter soi-même.
+    """Detects known ANE/benchmark processes without detecting itself.
 
-    La détection est volontairement basée sur les points d'entrée du projet et
-    les arguments ``.aimodel`` des processus Python. Une erreur ``ps`` est
-    explicite et doit bloquer le pré-vol plutôt que d'être assimilée à aucun
-    processus actif.
+    Detection intentionally checks project entry points and ``.aimodel``
+    arguments of Python processes. Any ``ps`` error is explicit and must block
+    preflight rather than being treated as no active process.
     """
     own_pid = os.getpid() if own_pid is None else own_pid
     result = {
-        "method": "ps -eo pid=,comm=,args= ; points d'entrée ANE du projet et arguments .aimodel",
+        "method": "ps -eo pid=,comm=,args=; project ANE entry points and .aimodel arguments",
         "processes": [],
         "error": None,
     }
@@ -548,7 +542,7 @@ def find_active_ane_processes(runner=subprocess.run, own_pid=None) -> dict:
     if proc.returncode != 0:
         result["processes"] = None
         result["error"] = (
-            f"ps a échoué (code {proc.returncode}) : "
+            f"ps failed (code {proc.returncode}): "
             f"{(proc.stderr or '').strip()[:300]}"
         )
         return result
@@ -581,12 +575,12 @@ def find_active_ane_processes(runner=subprocess.run, own_pid=None) -> dict:
             )
     if not seen_process:
         result["processes"] = None
-        result["error"] = "sortie ps sans processus exploitable"
+        result["error"] = "ps output has no usable processes"
     return result
 
 
 def read_sysctl(name: str, runner=subprocess.run) -> dict:
-    """Lit `sysctl -n <name>` ; erreurs EXPLICITES, jamais de valeur inventée."""
+    """Reads `sysctl -n <name>`; EXPLICIT errors, never a fabricated value."""
     try:
         proc = runner(["sysctl", "-n", name], capture_output=True, text=True, timeout=30)
     except (OSError, subprocess.SubprocessError) as error:
@@ -594,17 +588,16 @@ def read_sysctl(name: str, runner=subprocess.run) -> dict:
     if proc.returncode != 0:
         return {
             "value": None,
-            "error": f"sysctl {name} : code {proc.returncode} ({(proc.stderr or '').strip()[:200]})",
+            "error": f"sysctl {name}: code {proc.returncode} ({(proc.stderr or '').strip()[:200]})",
         }
     return {"value": proc.stdout.strip(), "error": None}
 
 
 def source_tree_sha256(root: Path) -> tuple[str, int]:
-    """SHA256 streaming trié : relative_path + NUL + octets + NUL par fichier.
+    """Sorted streaming SHA256: relative_path + NUL + bytes + NUL per file.
 
-    Groupes Python runtime/eval/export/tools/tests/scripts, pyproject, lock et
-    wrapper shell de campagne. La valeur change à chaque modification de source ;
-    le wrapper shell a étendu le périmètre après le smoke historique.
+    Python groups runtime/eval/export/tools/tests, pyproject, lock, and
+    the shell campaign wrapper. The digest changes whenever sources change.
     """
     root = Path(root)
     files = []
@@ -644,7 +637,7 @@ def package_versions(names=PACKAGE_NAMES) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Préconditions du protocole
+# Protocol preconditions
 # ---------------------------------------------------------------------------
 
 def evaluate_preconditions(
@@ -656,29 +649,29 @@ def evaluate_preconditions(
     allow_nonzero_swap=False,
     expected_runs=EXPECTED_RUNS,
 ):
-    """Retourne (violations, derogations) pour le pré-vol release.
+    """Returns (violations, derogations) for release preflight.
 
-    ``cpu_idle`` est le dictionnaire produit par :func:`measure_cpu_idle` (ou
-    une médiane numérique pour les tests). ``active_processes`` est le
-    dictionnaire produit par :func:`find_active_ane_processes` (ou une liste
-    pour les tests). Une mesure absente/erronée est toujours refusée. Le
-    loadavg n'est plus une précondition : il reste une métadonnée informative.
+    ``cpu_idle`` is the dict returned by :func:`measure_cpu_idle` (or a numeric
+    median for tests). ``active_processes`` is the dict returned by
+    :func:`find_active_ane_processes` (or a list for tests). Any missing or
+    errored measurement is always refused. Loadavg is no longer a precondition:
+    it remains informational metadata.
     """
     violations, derogations = [], []
     if swap_used_bytes is None:
         violations.append(
-            "swap non mesurable (sysctl vm.swapusage indisponible ou illisible) : "
-            "précondition invérifiable, run refusé"
+            "swap unmeasurable (sysctl vm.swapusage unavailable or unreadable): "
+            "unverifiable precondition, run refused"
         )
     elif swap_used_bytes > 0:
         if allow_nonzero_swap:
             derogations.append(
-                f"swap used={swap_used_bytes} octets accepté via --allow-nonzero-swap"
+                f"swap used={swap_used_bytes} bytes accepted via --allow-nonzero-swap"
             )
         else:
             violations.append(
-                f"swap used > 0 ({swap_used_bytes} octets) ; machine non calme, "
-                "libérez le swap ou passez --allow-nonzero-swap (dérogation)"
+                f"swap used > 0 ({swap_used_bytes} bytes); machine not idle, "
+                "free swap or pass --allow-nonzero-swap (derogation)"
             )
 
     if isinstance(cpu_idle, dict):
@@ -692,22 +685,22 @@ def evaluate_preconditions(
     except (TypeError, ValueError):
         cpu_median = None
     if cpu_error:
-        violations.append(f"CPU idle non mesurable : {cpu_error}")
+        violations.append(f"CPU idle unmeasurable: {cpu_error}")
     elif cpu_median is None or not math.isfinite(cpu_median):
         violations.append(
-            "CPU idle non mesurable : médiane absente ou non finie, "
-            "précondition invérifiable, run refusé"
+            "CPU idle unmeasurable: missing or non-finite median, "
+            "unverifiable precondition, run refused"
         )
     elif cpu_median < CPU_IDLE_THRESHOLD_PERCENT:
         violations.append(
-            f"CPU idle médian={cpu_median:.2f} % < "
-            f"{CPU_IDLE_THRESHOLD_PERCENT:.2f} % ; machine trop occupée, "
-            "réessayez quand le CPU sera plus disponible"
+            f"CPU idle median={cpu_median:.2f}% < "
+            f"{CPU_IDLE_THRESHOLD_PERCENT:.2f}%; machine too busy, "
+            "retry when more CPU headroom is available"
         )
 
     if active_processes is None:
         violations.append(
-            "processus ANE/benchmark non vérifiables : mesure absente, run refusé"
+            "ANE/benchmark processes unverifiable: missing measurement, run refused"
         )
     else:
         if isinstance(active_processes, dict):
@@ -717,9 +710,9 @@ def evaluate_preconditions(
             processes = active_processes
             process_error = None
         if process_error or processes is None:
-            detail = process_error or "liste de processus absente"
+            detail = process_error or "missing process list"
             violations.append(
-                f"détection des processus ANE/benchmark impossible : {detail}"
+                f"unable to detect ANE/benchmark processes: {detail}"
             )
         elif processes:
             details = []
@@ -732,26 +725,26 @@ def evaluate_preconditions(
                 else:
                     details.append(str(process))
             violations.append(
-                "processus ANE/benchmark actifs détectés : " + ", ".join(details)
+                "active ANE/benchmark processes detected: " + ", ".join(details)
             )
 
     if runs < 1:
         violations.append(
-            f"runs={runs} < 1 : au moins un run chaud est requis "
-            "(refus même avec dérogation, sinon médiane sur liste vide)"
+            f"runs={runs} < 1: at least one hot run is required "
+            "(refused even with derogation, otherwise median on empty list)"
         )
     elif runs != expected_runs:
         if runs_explicit:
             derogations.append(
-                f"runs={runs} au lieu de {expected_runs} (exploration via --runs)"
+                f"runs={runs} instead of {expected_runs} (exploratory via --runs)"
             )
         else:
-            violations.append(f"runs={runs} != {expected_runs} requis pour la release")
+            violations.append(f"runs={runs} != {expected_runs} required for release")
     return violations, derogations
 
 
 def powermetrics_sudo_ready(runner=subprocess.run) -> bool:
-    """Vérifie sudo SANS jamais présenter de prompt (`sudo -n true`)."""
+    """Checks sudo WITHOUT ever prompting (`sudo -n true`)."""
     try:
         proc = runner(["sudo", "-n", "true"], capture_output=True, timeout=30)
         return proc.returncode == 0
@@ -760,12 +753,12 @@ def powermetrics_sudo_ready(runner=subprocess.run) -> bool:
 
 
 def start_powermetrics(log_path: Path, popen=subprocess.Popen):
-    """Démarre powermetrics dans un groupe dédié **sans quitter le TTY**.
+    """Starts powermetrics in a dedicated process group **without leaving the TTY**.
 
-    ``process_group=0`` crée le groupe nécessaire au ``killpg`` tout en
-    conservant la session et le terminal contrôlant. C'est essentiel sur macOS
-    lorsque le timestamp sudo est associé au TTY : ``start_new_session=True``
-    détacherait sudo du terminal authentifié. Python >= 3.11 est requis.
+    ``process_group=0`` creates the group needed for ``killpg`` while preserving
+    the session and controlling terminal. This is essential on macOS when the
+    sudo timestamp is bound to the TTY: ``start_new_session=True`` would detach
+    sudo from the authenticated terminal. Python >= 3.11 is required.
     """
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
@@ -801,27 +794,27 @@ def _as_bytes(value) -> bytes:
 
 
 def inspect_powermetrics_raw(raw) -> tuple[bool, str | None]:
-    """Valide seulement l'absence d'erreur évidente, pas le format métier.
+    """Validates only the absence of obvious errors, not the domain format.
 
-    ``parsed`` reste volontairement False : cette fonction ne prétend pas
-    extraire des watts. Elle empêche notamment qu'un message sudo de 29 octets
-    soit pris pour une capture de puissance exploitable.
+    ``parsed`` intentionally remains False: this function does not claim to
+    extract watts. In particular, it prevents a 29-byte sudo error message from
+    being mistaken for a usable power capture.
     """
     raw = _as_bytes(raw)
     if not raw:
-        return False, "brut powermetrics vide (0 octet) : capture inexploitable"
+        return False, "empty raw powermetrics (0 bytes): unusable capture"
     lower = raw.lower()
     for marker in POWERMETRICS_FATAL_MARKERS:
         if marker in lower:
             return False, (
-                "brut powermetrics invalide : erreur détectée "
+                "invalid raw powermetrics: error detected "
                 f"({marker.decode('ascii')})"
             )
     return True, None
 
 
 def _read_powermetrics_tail(log_path: Path, handle=None, max_bytes=65536) -> bytes:
-    """Lit au plus les derniers octets, sans fermer le flux encore actif."""
+    """Reads at most the last bytes without closing the still-active stream."""
     if handle is not None:
         handle.flush()
     with Path(log_path).open("rb") as raw_handle:
@@ -832,18 +825,18 @@ def _read_powermetrics_tail(log_path: Path, handle=None, max_bytes=65536) -> byt
 
 
 def powermetrics_runtime_error(proc, handle, log_path: Path) -> str | None:
-    """Retourne une erreur si le flux est mort ou contient un échec sudo."""
+    """Returns an error if the stream died or contains a sudo failure."""
     try:
         raw = _read_powermetrics_tail(log_path, handle=handle)
     except OSError as error:
-        return f"lecture du brut powermetrics impossible : {error}"
+        return f"unable to read raw powermetrics: {error}"
     _valid, error = inspect_powermetrics_raw(raw)
     if error and raw:
         return error
     poll = getattr(proc, "poll", None)
     returncode = poll() if callable(poll) else None
     if returncode is not None:
-        return f"processus powermetrics terminé prématurément (code {returncode})"
+        return f"powermetrics process exited prematurely (code {returncode})"
     return None
 
 
@@ -855,7 +848,7 @@ def wait_powermetrics_ready(
     clock=time.monotonic,
     sleep=time.sleep,
 ) -> str | None:
-    """Surveille le démarrage AVANT de lancer le long enfant de benchmark."""
+    """Monitors startup BEFORE launching the long benchmark child."""
     deadline = clock() + max(0.0, float(grace_seconds))
     while True:
         error = powermetrics_runtime_error(proc, handle, log_path)
@@ -868,7 +861,7 @@ def wait_powermetrics_ready(
 
 
 def _signal_group(proc, sig) -> None:
-    """Signale le groupe de processus de powermetrics (repli : le process)."""
+    """Signals the powermetrics process group (fallback: the process itself)."""
     try:
         os.killpg(proc.pid, sig)
         return
@@ -881,7 +874,7 @@ def _signal_group(proc, sig) -> None:
 
 
 def powermetrics_timing_metadata(log_path: Path) -> dict:
-    """Empreinte du sidecar de réception, absent des captures legacy."""
+    """Digest of the receipt sidecar, absent from legacy captures."""
     timing_path = timing_path_for(log_path)
     try:
         timing_sha = hashlib.sha256(timing_path.read_bytes()).hexdigest()
@@ -894,17 +887,17 @@ def powermetrics_timing_metadata(log_path: Path) -> dict:
 
 
 def stop_powermetrics(proc, handle, log_path: Path) -> dict:
-    """Arrête le groupe, puis qualifie le brut sans jamais inventer de watts.
+    """Stops the process group, then qualifies the raw file without ever inventing watts.
 
-    ``capture_valid`` concerne uniquement l’intégrité du flux (non vide, pas
-    d'erreur sudo, processus encore vivant avant l'arrêt demandé). ``parsed``
-    reste False tant que le format réel n'a pas été validé séparément.
+    ``capture_valid`` covers only technical stream integrity (non-empty, no
+    sudo error, process still alive before stop was requested). ``parsed``
+    remains False until the domain format has been validated separately.
     """
     poll = getattr(proc, "poll", None)
     early_returncode = poll() if callable(poll) else None
     try:
-        # Même si le leader sudo est déjà mort, son groupe peut encore contenir
-        # powermetrics : killpg doit donc être tenté dans tous les cas.
+        # Even if the sudo leader already exited, its group may still contain
+        # powermetrics: killpg must therefore be attempted in all cases.
         for sig in (signal.SIGINT, signal.SIGKILL):
             _signal_group(proc, sig)
             try:
@@ -938,7 +931,7 @@ def stop_powermetrics(proc, handle, log_path: Path) -> dict:
         capture_valid = False
         error = (
             error or
-            f"processus powermetrics terminé avant l'arrêt demandé (code {early_returncode})"
+            f"powermetrics process exited before stop was requested (code {early_returncode})"
         )
     return {
         "raw_sha256": hashlib.sha256(raw).hexdigest() if raw else None,
@@ -954,7 +947,7 @@ def stop_powermetrics(proc, handle, log_path: Path) -> dict:
 
 
 def probe_powermetrics(log_path: Path, runner=subprocess.run) -> dict:
-    """Exécute et valide UN échantillon via le nouveau captureur horodaté."""
+    """Runs and validates ONE sample via the timestamped capturer."""
     log_path = Path(log_path)
     log_path.parent.mkdir(parents=True, exist_ok=True)
     argv = [
@@ -980,8 +973,8 @@ def probe_powermetrics(log_path: Path, runner=subprocess.run) -> dict:
         capture_valid, capture_error = inspect_powermetrics_raw(raw)
         capture_valid = False
         capture_error = (
-            f"powermetrics a dépassé {POWERMETRICS_PROBE_TIMEOUT_SECONDS} s"
-            + (f" ; {capture_error}" if capture_error else "")
+            f"powermetrics timed out after {POWERMETRICS_PROBE_TIMEOUT_SECONDS} s"
+            + (f"; {capture_error}" if capture_error else "")
         )
     except (OSError, subprocess.SubprocessError) as error:
         raw = b""
@@ -991,12 +984,12 @@ def probe_powermetrics(log_path: Path, runner=subprocess.run) -> dict:
         capture_valid, capture_error = inspect_powermetrics_raw(raw)
         if returncode != 0:
             capture_valid = False
-            capture_error = capture_error or f"powermetrics a échoué (code {returncode})"
+            capture_error = capture_error or f"powermetrics failed (code {returncode})"
     try:
         log_path.write_bytes(raw)
         write_error = None
     except OSError as error:
-        write_error = f"écriture du brut impossible : {error}"
+        write_error = f"unable to write raw file: {error}"
         capture_valid = False
         capture_error = capture_error or write_error
     info = {
@@ -1024,13 +1017,13 @@ def probe_powermetrics(log_path: Path, runner=subprocess.run) -> dict:
             info.update({
                 "parsed": False,
                 "alignment_valid": False,
-                "error": f"validateur de sonde en échec : {type(error).__name__}: {error}",
+                "error": f"probe validator failed: {type(error).__name__}: {error}",
             })
     return info
 
 
 # ---------------------------------------------------------------------------
-# Mesure chaud : 1 warmup ignoré + n runs dans le même process
+# Hot measurement: 1 ignored warmup + n runs in the same process
 # ---------------------------------------------------------------------------
 
 def _finalize_hot(cold: dict, cold_wall_seconds: float, hot_runs: list, audio_seconds) -> dict:
@@ -1087,15 +1080,15 @@ def measure_hot(
     clock=time.perf_counter,
     wall_clock=time.time,
 ) -> dict:
-    """Version synchrone avec walls monotones ET timestamps absolus.
+    """Synchronous version with monotonic wall times AND absolute timestamps.
 
-    ``wall_seconds`` reste mesuré par ``perf_counter``. ``start_unix`` /
-    ``end_unix`` sont pris juste avant/après les bornes monotones avec
-    ``time.time()`` pour aligner powermetrics ; leur léger recouvrement des
-    appels d'horloge est contrôlé par le validateur release.
+    ``wall_seconds`` remains measured with ``perf_counter``. ``start_unix`` /
+    ``end_unix`` are sampled immediately before/after the monotonic boundaries
+    using ``time.time()`` to align powermetrics; their slight clock-call
+    overhead is checked by the release validator.
     """
     if runs < 1:
-        raise ValueError(f"runs={runs} < 1 : measure_hot exige au moins un run chaud")
+        raise ValueError(f"runs={runs} < 1: measure_hot requires at least one hot run")
     started_unix = wall_clock()
     started = clock()
     cold = invoke()
@@ -1129,9 +1122,9 @@ async def measure_hot_async(
     clock=time.perf_counter,
     wall_clock=time.time,
 ) -> dict:
-    """Version async (enfant ANE) avec les mêmes horloges que la version sync."""
+    """Async version (ANE child) using the same clocks as the sync version."""
     if runs < 1:
-        raise ValueError(f"runs={runs} < 1 : measure_hot_async exige au moins un run chaud")
+        raise ValueError(f"runs={runs} < 1: measure_hot_async requires at least one hot run")
     started_unix = wall_clock()
     started = clock()
     cold = await invoke()
@@ -1158,7 +1151,7 @@ async def measure_hot_async(
 
 
 # ---------------------------------------------------------------------------
-# Qualité et comparaison d'IDs
+# Quality and ID comparison
 # ---------------------------------------------------------------------------
 
 EMPTY_QUALITY = {
@@ -1172,8 +1165,8 @@ EMPTY_QUALITY = {
 
 
 def compute_run_quality(transcript, text, hf_reference=None) -> dict:
-    """WER/CER contre la vérité du clip et contre la référence HF de CETTE
-    campagne (jamais les anciennes références hf-mps). Calculé après le timing."""
+    """WER/CER against the clip ground truth and against THIS campaign's HF
+    reference (never older validation hf-mps references). Computed after timing."""
     quality = dict(EMPTY_QUALITY)
     hyp_norm = normalize_text(text)
     if transcript and transcript.strip():
@@ -1204,10 +1197,10 @@ def _rate_or_none(values):
 
 
 def aggregate_quality(runs: list) -> dict:
-    """Médianes sur les runs INTERPRÉTABLES seulement.
+    """Medians over INTERPRETABLE runs only.
 
-    Un run VAD avec fusion_reliable=false (quality_interpretable=false) est
-    exclu : ses métriques sont None et ne doivent jamais alimenter un résumé.
+    A VAD run with fusion_reliable=false (quality_interpretable=false) is
+    excluded: its metrics are None and must never feed into a summary.
     """
     interpretable = [run for run in runs if run.get("quality_interpretable", True)]
     excluded = len(runs) - len(interpretable)
@@ -1226,14 +1219,14 @@ def aggregate_quality(runs: list) -> dict:
 
 def attach_quality(hot: dict, transcript, hf_reference=None, compare_ids_enabled=True,
                    ids_comparison_note=None) -> None:
-    """Qualité par run (warmup compris) APRÈS le timing.
+    """Per-run quality (including warmup) computed AFTER timing.
 
-    - Run VAD avec ``fusion_reliable`` false : ``quality_interpretable=false``
-      et toutes les métriques WER/CER/exact de CE run passent à None, exclues
-      des agrégats (même règle que eval/vad_chunk_validate.py).
-    - ``compare_ids_enabled=false`` (VAD en_long_58) : ``ids_vs_hf`` n'est
-      JAMAIS calculé ; ``ids_comparison_note`` explicite et IDs bruts conservés
-      pour trace seulement.
+    - VAD run with ``fusion_reliable`` false: ``quality_interpretable=false``
+      and all WER/CER/exact metrics for THAT run are set to None and excluded
+      from aggregates (same rule as eval/vad_chunk_validate.py).
+    - ``compare_ids_enabled=false`` (VAD en_long_58): ``ids_vs_hf`` is NEVER
+      computed; explicit ``ids_comparison_note`` and raw IDs are kept for
+      traceability only.
     """
     for run in [hot["warmup"]] + hot["runs"]:
         fusion_reliable = run.get("fusion_reliable")
@@ -1260,11 +1253,11 @@ def attach_quality(hot: dict, transcript, hf_reference=None, compare_ids_enabled
 
 
 # ---------------------------------------------------------------------------
-# Manifeste, plan, commandes enfant
+# Manifest, plan, child commands
 # ---------------------------------------------------------------------------
 
 def load_manifest(path: Path) -> dict:
-    """Retourne {nom_clip: clip} depuis le manifeste de validation."""
+    """Returns {clip_name: clip} from the validation manifest."""
     path = Path(path)
     doc = json.loads(path.read_text(encoding="utf-8"))
     clips = doc.get("clips") if isinstance(doc, dict) else None
@@ -1276,7 +1269,7 @@ def load_manifest(path: Path) -> dict:
         }
     if isinstance(clips, dict):
         return clips
-    raise ValueError(f"manifeste sans section « clips » exploitable : {display_path(path)}")
+    raise ValueError(f"manifest missing usable 'clips' section: {display_path(path)}")
 
 
 def asset_paths(assets_dir: Path, case: dict) -> dict:
@@ -1292,10 +1285,10 @@ def asset_paths(assets_dir: Path, case: dict) -> dict:
 
 
 def find_missing_assets(args) -> list:
-    """Liste des assets requis absents (encodeurs, chunks, lm_head, model_dir).
+    """Lists missing required assets (encoders, chunks, lm_head, model_dir).
 
-    Factorisé entre --dry-run et le run réel : le parent refuse AVANT de
-    lancer les longs runs HF si un asset ANE manque.
+    Shared between --dry-run and real execution: the parent refuses BEFORE
+    launching long HF runs if any ANE asset is missing.
     """
     missing = []
     for case in CASES:
@@ -1320,13 +1313,13 @@ class ChildSpec:
 
 
 def plan_children(args, manifest: dict) -> list:
-    """Plan strict : configs dans l'ordre (HF d'abord puis ANE), cas dans
-    l'ordre ; un enfant par config ET par cas."""
+    """Strict plan: configs in order (HF first then ANE), cases in order;
+    one child per config AND per case."""
     missing = [case["name"] for case in CASES if case["name"] not in manifest]
     if missing:
         raise ValueError(
-            "cas du protocole absents du manifeste "
-            f"{display_path(args.manifest)} : {', '.join(missing)}"
+            "protocol cases missing from manifest "
+            f"{display_path(args.manifest)}: {', '.join(missing)}"
         )
     plan = []
     for config in CONFIGS:
@@ -1362,7 +1355,7 @@ def child_argv(spec: ChildSpec, args, parent_start: float, output_path: Path, hf
 
 
 # ---------------------------------------------------------------------------
-# Campagne parent
+# Parent campaign
 # ---------------------------------------------------------------------------
 
 def campaign_metadata(
@@ -1412,7 +1405,7 @@ def campaign_metadata(
         "runs": args.runs,
         "swap": swap,
         "loadavg": load,
-        "loadavg_role": "informatif uniquement ; ne bloque pas la campagne",
+        "loadavg_role": "informational only; does not block the campaign",
         "cpu_idle": cpu_idle,
         "active_processes": active_processes,
         "preconditions_compliant": not derogations,
@@ -1438,24 +1431,24 @@ def campaign_metadata(
 
 
 def validate_resume_doc(doc, spec: ChildSpec, args, meta: dict) -> tuple[list, list]:
-    """Contrôle un JSON avant ``--resume`` ; retourne (erreurs, avertissements).
+    """Validates a JSON file before ``--resume``; returns (errors, warnings).
 
-    Les anciens JSON /3 restent utilisables pour un résumé DE DIAGNOSTIC, mais
-    leurs empreintes et captures legacy non vérifiées sont signalées. Toute
-    reprise rend de toute façon ``release_metrics_complete=false`` : elle mélange
-    nécessairement des enfants de campagnes différentes.
+    Older /3 JSONs remain usable for a DIAGNOSTIC summary, but their missing
+    hashes and unverified legacy captures are flagged. Any resume always marks
+    ``release_metrics_complete=false`` because it mixes children from different
+    campaigns.
     """
     errors, warnings = [], []
     label = f"{spec.config['name']}/{spec.case['name']}"
     if not isinstance(doc, dict):
-        return [f"{label} : JSON repris non objet"], warnings
+        return [f"{label}: resumed JSON is not an object"], warnings
     schema = doc.get("schema")
     if schema not in RESUMABLE_SCHEMAS:
-        errors.append(f"{label} : schéma {schema!r} non reprenable")
+        errors.append(f"{label}: schema {schema!r} is not resumable")
     elif schema != SCHEMA:
         warnings.append(
-            f"{label} : schéma legacy {schema} "
-            "(scopes cold/powermetrics et timestamps absolus potentiellement différents)"
+            f"{label}: legacy schema {schema} "
+            "(cold/powermetrics scopes and absolute timestamps may differ)"
         )
     expected_kind = "hf" if spec.config["kind"] == "hf" else f"ane-{spec.case['mode']}"
     expected = {
@@ -1479,27 +1472,27 @@ def validate_resume_doc(doc, spec: ChildSpec, args, meta: dict) -> tuple[list, l
         })
     for field, value in expected.items():
         if doc.get(field) != value:
-            errors.append(f"{label} : {field}={doc.get(field)!r}, attendu {value!r}")
+            errors.append(f"{label}: {field}={doc.get(field)!r}, expected {value!r}")
     runs = doc.get("runs")
     if not isinstance(runs, list) or len(runs) != args.runs:
-        errors.append(f"{label} : runs absents ou nombre différent de {args.runs}")
+        errors.append(f"{label}: missing runs or count differs from {args.runs}")
     if not isinstance(doc.get("warmup"), dict):
-        errors.append(f"{label} : warmup absent")
+        errors.append(f"{label}: missing warmup")
     if doc.get("preconditions_compliant") is not True:
-        errors.append(f"{label} : preconditions_compliant n'est pas true")
+        errors.append(f"{label}: preconditions_compliant is not true")
     source_sha = doc.get("source_tree_sha256")
     current_sha = meta.get("source_tree_sha256")
     if source_sha and current_sha and source_sha != current_sha:
-        errors.append(f"{label} : source_tree_sha256 différent du code actuel")
+        errors.append(f"{label}: source_tree_sha256 differs from current code")
     elif not source_sha:
-        warnings.append(f"{label} : source_tree_sha256 absent (JSON legacy)")
+        warnings.append(f"{label}: source_tree_sha256 missing (legacy JSON)")
     if getattr(args, "powermetrics", False):
         pm = doc.get("powermetrics")
         if not isinstance(pm, dict):
-            warnings.append(f"{label} : capture powermetrics absente")
+            warnings.append(f"{label}: missing powermetrics capture")
         elif pm.get("capture_valid") is False:
             warnings.append(
-                f"{label} : capture powermetrics invalide ({pm.get('error') or 'raison legacy'})"
+                f"{label}: invalid powermetrics capture ({pm.get('error') or 'legacy reason'})"
             )
         elif pm.get("capture_valid") is not True:
             raw_path = pm.get("log")
@@ -1511,18 +1504,18 @@ def validate_resume_doc(doc, spec: ChildSpec, args, meta: dict) -> tuple[list, l
                     pass
             _valid, raw_error = inspect_powermetrics_raw(raw)
             if raw is not None and raw_error:
-                warnings.append(f"{label} : capture powermetrics legacy invalide ({raw_error})")
+                warnings.append(f"{label}: invalid legacy powermetrics capture ({raw_error})")
             else:
                 warnings.append(
-                    f"{label} : capture powermetrics legacy sans capture_valid vérifiable"
+                    f"{label}: legacy powermetrics capture without verifiable capture_valid"
                 )
         elif not pm.get("raw_sha256"):
-            warnings.append(f"{label} : capture powermetrics sans SHA256")
+            warnings.append(f"{label}: powermetrics capture missing SHA256")
     return errors, warnings
 
 
 def _terminate_child_process(proc) -> None:
-    """Arrête un enfant et son groupe sans toucher au groupe du parent."""
+    """Terminates a child and its process group without touching the parent's group."""
     poll = getattr(proc, "poll", None)
     if callable(poll) and poll() is not None:
         return
@@ -1549,7 +1542,7 @@ def run_child_monitored(
     sleep=time.sleep,
     poll_interval=POWERMETRICS_POLL_SECONDS,
 ) -> dict:
-    """Lance un enfant et interrompt celui-ci si powermetrics défaille."""
+    """Launches a child process and terminates it if powermetrics fails."""
     started = clock()
     pm_error = None
     with open(log_path, "wb") as log_handle:
@@ -1602,13 +1595,12 @@ def run_campaign(
     sleep_func=time.sleep,
     monotonic=time.monotonic,
 ) -> int:
-    """Exécute les neuf enfants séquentiellement, avec reprise explicite.
+    """Executes the nine children sequentially, with explicit resume support.
 
-    ``runner`` est conservé pour les tests factices. En production (``None``),
-    l'enfant est surveillé avec ``run_child_monitored``. ``--resume`` réutilise
-    uniquement des JSON compatibles ; le résumé obtenu est toujours marqué
-    diagnostique/incomplet afin de ne jamais faire passer une campagne mixte
-    pour la mesure de release complète.
+    ``runner`` is kept for fake tests. In production (``None``), each child is
+    monitored with ``run_child_monitored``. ``--resume`` reuses only compatible
+    JSON files; the resulting summary is always marked diagnostic/incomplete so
+    a mixed campaign can never pass as a complete release measurement.
     """
     manifest = load_manifest(args.manifest)
     plan = plan_children(args, manifest)
@@ -1619,7 +1611,7 @@ def run_campaign(
     meta["resume_requested"] = bool(getattr(args, "resume", False))
     log_dir = Path(args.log_dir)
     log_dir.mkdir(parents=True, exist_ok=True)
-    # Un ancien résumé ne doit jamais survivre à une campagne interrompue.
+    # An old summary must never survive an interrupted campaign.
     for summary_name in ("summary.json", "summary.md"):
         try:
             (Path(args.output_dir) / summary_name).unlink(missing_ok=True)
@@ -1635,17 +1627,17 @@ def run_campaign(
             try:
                 doc = json.loads(output_path.read_text(encoding="utf-8"))
             except (OSError, ValueError) as error:
-                print(f"ERREUR reprise {label} : {error}", file=sys.stderr)
+                print(f"RESUME ERROR {label}: {error}", file=sys.stderr)
                 return 2
             errors, warnings = validate_resume_doc(doc, spec, args, meta)
             if errors:
                 for error in errors:
-                    print(f"ERREUR reprise {label} : {error}", file=sys.stderr)
+                    print(f"RESUME ERROR {label}: {error}", file=sys.stderr)
                 return 2
             results[(config_name, case_name)] = doc
             meta["resumed_children"].append(label)
             meta["resume_warnings"].extend(warnings)
-            print(f"{label} : JSON existant réutilisé (--resume, diagnostic)", flush=True)
+            print(f"{label}: reused existing JSON (--resume, diagnostic)", flush=True)
             continue
         hf_json_path = (
             None
@@ -1653,7 +1645,7 @@ def run_campaign(
             else child_output_path(args, HF_CONFIG, case_name)
         )
         if spec.config["kind"] == "ane" and (HF_CONFIG, case_name) not in results:
-            print(f"ERREUR : référence HF absente pour {label}", file=sys.stderr)
+            print(f"ERROR: missing HF reference for {label}", file=sys.stderr)
             return 2
         log_path = log_dir / f"{config_name}__{case_name}.log"
         pm_log_path = log_dir / f"{config_name}__{case_name}.powermetrics.raw"
@@ -1662,9 +1654,9 @@ def run_campaign(
         if getattr(args, "powermetrics", False):
             if not powermetrics_sudo_ready(runner=sudo_runner):
                 print(
-                    f"ERREUR : timestamp sudo expiré avant l'enfant {label}. "
-                    "Relancez tools/run_release_benchmark.sh dans le même terminal ; "
-                    "le wrapper renouvelle sudo -v et son keepalive sans prompt Python.",
+                    f"ERROR: sudo timestamp expired before child {label}. "
+                    "Re-run tools/run_release_benchmark.sh in the same terminal; "
+                    "the wrapper refreshes sudo -v and its keepalive without a Python prompt.",
                     file=sys.stderr,
                 )
                 return 2
@@ -1679,16 +1671,16 @@ def run_campaign(
                     sleep=sleep_func,
                 )
             except Exception as error:
-                startup_error = f"démarrage impossible : {error}"
+                startup_error = f"failed to start: {error}"
             if startup_error:
                 if pm_context is not None:
                     stop_powermetrics(pm_context[0], pm_context[1], pm_log_path)
                     pm_context = None
                 print(
-                    f"ERREUR : powermetrics invalide avant {label} : {startup_error} ; "
-                    "AUCUN enfant lancé. Brut : "
-                    f"{display_path(pm_log_path)}. Relancez le wrapper dans le même "
-                    "terminal après sudo -v.",
+                    f"ERROR: powermetrics invalid before {label}: {startup_error}; "
+                    "NO child launched. Raw file: "
+                    f"{display_path(pm_log_path)}. Re-run the wrapper in the same "
+                    "terminal after sudo -v.",
                     file=sys.stderr,
                 )
                 return 2
@@ -1699,7 +1691,7 @@ def run_campaign(
         parent_wall = 0.0
         doc = None
         try:
-            # Empêche qu'un ancien JSON survive à un enfant qui échoue.
+            # Prevent an old JSON from surviving a failed child run.
             if output_path.exists():
                 output_path.unlink()
             if runner is None:
@@ -1723,7 +1715,7 @@ def run_campaign(
                 parent_wall = clock() - started
                 returncode = proc.returncode
             if returncode != 0:
-                child_error = f"code enfant {returncode}"
+                child_error = f"child exit code {returncode}"
             else:
                 doc = json.loads(output_path.read_text(encoding="utf-8"))
         except Exception as error:
@@ -1733,12 +1725,12 @@ def run_campaign(
                 pm_info = stop_powermetrics(pm_context[0], pm_context[1], pm_log_path)
         pm_error = None
         if pm_info is not None and not pm_info.get("capture_valid", False):
-            pm_error = pm_info.get("error") or "capture powermetrics invalide"
+            pm_error = pm_info.get("error") or "invalid powermetrics capture"
         if child_error or monitor_error or pm_error:
             for error in (child_error, monitor_error, pm_error):
                 if error:
-                    print(f"ERREUR {label} : {error}", file=sys.stderr)
-            print(f"Log brut : {display_path(log_path)}", file=sys.stderr)
+                    print(f"ERROR {label}: {error}", file=sys.stderr)
+            print(f"Raw log: {display_path(log_path)}", file=sys.stderr)
             try:
                 output_path.unlink(missing_ok=True)
             except OSError:
@@ -1754,12 +1746,12 @@ def run_campaign(
                     doc,
                     pm_info,
                 )
-            except Exception as error:  # un validateur en échec ne doit jamais donner parsed=true
+            except Exception as error:  # a failing validator must never yield parsed=true
                 pm_info.update({
                     "parsed": False,
                     "format_valid": False,
                     "alignment_valid": False,
-                    "error": f"validateur release en échec : {type(error).__name__}: {error}",
+                    "error": f"release validator failed: {type(error).__name__}: {error}",
                 })
         doc["parent_wall_seconds"] = parent_wall
         doc["powermetrics"] = pm_info
@@ -1772,7 +1764,7 @@ def run_campaign(
         results[(config_name, case_name)] = doc
         median = doc.get("wall_median_seconds")
         print(
-            f"{label} : médiane "
+            f"{label}: median "
             f"{median if median is None else format(median, '.3f')} s, "
             f"cold {doc.get('cold_wall_seconds')} s, parent wall {parent_wall:.3f} s",
             flush=True,
@@ -1792,12 +1784,12 @@ def run_campaign(
     summary = build_summary(results, meta)
     atomic_write_json(Path(args.output_dir) / "summary.json", summary)
     atomic_write_text(Path(args.output_dir) / "summary.md", render_summary_md(summary))
-    print(f"Résumé : {display_path(Path(args.output_dir) / 'summary.md')}", flush=True)
+    print(f"Summary: {display_path(Path(args.output_dir) / 'summary.md')}", flush=True)
     return 0
 
 
 # ---------------------------------------------------------------------------
-# Résumé
+# Summary
 # ---------------------------------------------------------------------------
 
 REQUIRED_ROW_FIELDS = (
@@ -1812,8 +1804,8 @@ REQUIRED_ROW_FIELDS = (
 
 
 def _fusion_status(doc) -> bool | None:
-    """True si tous les runs VAD ont une fusion fiable, False si au moins un
-    run non fiable, None si le cas n'est pas VAD."""
+    """True if all VAD runs have reliable fusion, False if at least one run is
+    unreliable, None if the case is not VAD."""
     statuses = []
     warmup = doc.get("warmup")
     candidates = ([warmup] if isinstance(warmup, dict) else []) + (doc.get("runs") or [])
@@ -1826,11 +1818,12 @@ def _fusion_status(doc) -> bool | None:
 
 
 def build_summary(results: dict, meta: dict) -> dict:
-    """Agrège les JSON enfants + avertissements visibles + compliance.
+    """Aggregates child JSONs + visible warnings + compliance flags.
 
-    release_metrics_complete=false tant que : preconditions non conformes,
-    powermetrics non demandé ou parsed=false, métriques requises absentes, runs non
-    identiques, fusion non fiable ou référence HF instable.
+    release_metrics_complete=false whenever: preconditions are non-compliant,
+    powermetrics is not requested or parsed=false, required metrics are
+    missing, runs are not identical, fusion is unreliable, or the HF reference
+    is unstable.
     """
     table = {}
     warnings = []
@@ -1872,103 +1865,103 @@ def build_summary(results: dict, meta: dict) -> dict:
             "ids_comparison_note": doc.get("ids_comparison_note"),
         }
         table.setdefault(config_name, {})[case_name] = row
-        # Avertissements VISIBLES (repris dans summary.md, pas seulement JSON).
+        # VISIBLE warnings (shown in summary.md, not only in JSON).
         if identical is False:
             warnings.append(
-                f"{label} : texts_ids_identical_across_runs=false — runs non "
-                "identiques, médiane à interpréter avec prudence (voir min/max)"
+                f"{label}: texts_ids_identical_across_runs=false — non-identical "
+                "runs, interpret median with caution (see min/max)"
             )
         if fusion_status is False:
             warnings.append(
-                f"{label} : fusion VAD non fiable sur au moins un run — "
-                "WER/CER/exact de ce run mis à None et exclus des agrégats "
+                f"{label}: unreliable VAD fusion on at least one run — "
+                "WER/CER/exact for that run set to None and excluded from aggregates "
                 "(quality_interpretable=false)"
             )
         if hf_reference and hf_stable is False:
             warnings.append(
-                f"{label} : référence HF instable (texts_ids_identical_across_runs="
-                "false côté HF) — la comparaison vs HF n'est PAS stable"
+                f"{label}: unstable HF reference (texts_ids_identical_across_runs="
+                "false on HF side) — vs-HF comparison is NOT stable"
             )
-        # Métriques requises pour la release.
+        # Required metrics for release.
         for field in REQUIRED_ROW_FIELDS:
             if row.get(field) is None:
-                reasons.append(f"{label} : métrique requise absente : {field}")
+                reasons.append(f"{label}: missing required metric: {field}")
         if quality.get("wer_truth") is None:
             reasons.append(
-                f"{label} : WER vérité absent (transcript manquant ou runs "
-                "exclus pour fusion non fiable)"
+                f"{label}: missing truth WER (missing transcript or runs "
+                "excluded due to unreliable fusion)"
             )
         if str(doc.get("kind") or "").startswith("ane"):
             if not hf_reference:
                 reasons.append(
-                    f"{label} : référence HF de la campagne absente "
-                    "(WER/CER vs HF impossibles)"
+                    f"{label}: missing campaign HF reference "
+                    "(WER/CER vs HF unavailable)"
                 )
             elif quality.get("wer_vs_hf") is None:
                 reasons.append(
-                    f"{label} : WER vs HF absent (runs exclus ou référence inutilisable)"
+                    f"{label}: missing WER vs HF (excluded runs or unusable reference)"
                 )
     if not meta.get("preconditions_compliant", False):
         derogations = meta.get("derogations") or []
-        detail = " ; ".join(derogations) if derogations else "aucune détaillée"
+        detail = "; ".join(derogations) if derogations else "none detailed"
         reasons.insert(
-            0, f"preconditions_compliant=false (dérogations swap/CPU/ANE/runs : {detail})"
+            0, f"preconditions_compliant=false (swap/CPU/ANE/runs derogations: {detail})"
         )
     powermetrics_meta = meta.get("powermetrics") or {}
     if powermetrics_meta.get("parsed") is not True:
         reasons.append(
-            "powermetrics parsed=false : format de puissance non validé, aucune "
-            "métrique de puissance exploitable pour la release"
+            "powermetrics parsed=false: power format not validated, no usable "
+            "power metric for release"
         )
     elif powermetrics_meta.get("requested") is not True:
         reasons.append(
-            "powermetrics non demandé : la métrique de puissance requise pour "
-            "la release est absente, même si parsed=true"
+            "powermetrics not requested: required power metric for release is "
+            "missing, even if parsed=true"
         )
     elif powermetrics_meta.get("alignment_valid") is not True:
         reasons.append(
-            "powermetrics alignment_valid=false : les fenêtres chaudes absolues "
-            "ne sont pas validées pour la release"
+            "powermetrics alignment_valid=false: absolute hot windows are not "
+            "validated for release"
         )
     if powermetrics_meta.get("requested"):
         for (config_name, case_name), doc in sorted(results.items()):
             label = f"{config_name}/{case_name}"
             pm = doc.get("powermetrics")
             if not isinstance(pm, dict):
-                reasons.append(f"{label} : capture powermetrics brute absente")
+                reasons.append(f"{label}: missing raw powermetrics capture")
             elif pm.get("capture_valid") is False:
                 reasons.append(
-                    f"{label} : capture powermetrics invalide "
-                    f"({pm.get('error') or 'raison non documentée'})"
+                    f"{label}: invalid powermetrics capture "
+                    f"({pm.get('error') or 'undocumented reason'})"
                 )
             elif pm.get("capture_valid") is not True:
                 reasons.append(
-                    f"{label} : capture powermetrics legacy non vérifiable "
-                    "(champ capture_valid absent)"
+                    f"{label}: unverifiable legacy powermetrics capture "
+                    "(missing capture_valid field)"
                 )
             elif not pm.get("raw_sha256"):
-                reasons.append(f"{label} : SHA256 de la capture powermetrics absent")
+                reasons.append(f"{label}: missing powermetrics capture SHA256")
             elif pm.get("parsed") is not True:
                 reasons.append(
-                    f"{label} : powermetrics parsed=false ({pm.get('error') or 'format non validé'})"
+                    f"{label}: powermetrics parsed=false ({pm.get('error') or 'unvalidated format'})"
                 )
             elif pm.get("alignment_valid") is not True:
-                reasons.append(f"{label} : alignement powermetrics absolu non validé")
+                reasons.append(f"{label}: absolute powermetrics alignment not validated")
             elif not pm.get("timing_sha256"):
-                reasons.append(f"{label} : SHA256 du sidecar de réception absent")
+                reasons.append(f"{label}: missing receipt sidecar SHA256")
             elif not pm.get("hot_all"):
-                reasons.append(f"{label} : fenêtre chaude powermetrics absente")
+                reasons.append(f"{label}: missing powermetrics hot window")
     resumed = meta.get("resumed_children") or []
     if meta.get("resume_requested") or resumed:
         reasons.append(
-            f"mode --resume demandé ({len(resumed)} enfant(s) réutilisé(s)) : "
-            "résumé diagnostique uniquement ; relancer avec --full pour la release"
+            f"--resume mode requested ({len(resumed)} child(ren) reused): "
+            "diagnostic only; re-run with --full for release"
         )
         for warning in meta.get("resume_warnings") or []:
-            reasons.append(f"reprise : {warning}")
+            reasons.append(f"resume: {warning}")
     if warnings:
         reasons.append(
-            f"{len(warnings)} avertissement(s) de stabilité/qualité — voir le champ warnings"
+            f"{len(warnings)} stability/quality warning(s) — see warnings field"
         )
     summary = {"schema": SCHEMA, "campaign": "gpu-vs-ane"}
     summary.update(meta)
@@ -1986,7 +1979,7 @@ def _fmt(value, nd=3, pct=False):
     if value is None:
         return "—"
     if pct:
-        return f"{float(value) * 100:.1f} %"
+        return f"{float(value) * 100:.1f}%"
     return f"{float(value):.{nd}f}"
 
 
@@ -1999,57 +1992,57 @@ def _fmt_gio(bytes_value) -> str:
 def render_summary_md(summary: dict) -> str:
     lines = []
     add = lines.append
-    add("# Benchmark de release — GPU (HF MPS FP16) vs ANE")
+    add("# Release benchmark — GPU (HF MPS FP16) vs ANE")
     add("")
-    add(f"Campagne générée le {summary.get('generated_at_utc')} (UTC).")
+    add(f"Campaign generated on {summary.get('generated_at_utc')} (UTC).")
     add("")
     machine = summary.get("machine") or {}
-    add(f"- Machine : {machine.get('system')} {machine.get('machine')} "
+    add(f"- Machine: {machine.get('system')} {machine.get('machine')} "
         f"(release {machine.get('release')}), Python {summary.get('python_version')}")
     if machine.get("cpu_brand"):
-        add(f"- CPU : {machine.get('cpu_brand')} ; mémoire : {_fmt_gio(machine.get('memsize_bytes'))} Gio")
-    add(f"- Révision source : `{summary.get('source_revision')}` ; "
-        f"coreai-models : `{summary.get('coreai_models_commit')}`")
-    add(f"- source_tree_sha256 : `{summary.get('source_tree_sha256')}` "
-        f"({summary.get('source_tree_files')} fichiers)")
-    add(f"- Algorithme source_tree : {summary.get('source_tree_algorithm')}")
-    add(f"- dtype figé : {summary.get('dtype')} ; runs à chaud : {summary.get('runs')}")
+        add(f"- CPU: {machine.get('cpu_brand')}; memory: {_fmt_gio(machine.get('memsize_bytes'))} GiB")
+    add(f"- Source revision: `{summary.get('source_revision')}`; "
+        f"coreai-models: `{summary.get('coreai_models_commit')}`")
+    add(f"- source_tree_sha256: `{summary.get('source_tree_sha256')}` "
+        f"({summary.get('source_tree_files')} files)")
+    add(f"- source_tree algorithm: {summary.get('source_tree_algorithm')}")
+    add(f"- Fixed dtype: {summary.get('dtype')}; hot runs: {summary.get('runs')}")
     swap = summary.get("swap") or {}
     cpu_idle = summary.get("cpu_idle") or {}
     active_processes = summary.get("active_processes") or {}
-    add(f"- Swap used : {swap.get('used_bytes')} octets")
-    add(f"- Loadavg (informatif, non bloquant) : {summary.get('loadavg')}")
+    add(f"- Swap used: {swap.get('used_bytes')} bytes")
+    add(f"- Loadavg (informational, non-blocking): {summary.get('loadavg')}")
     add(
-        f"- CPU idle : médiane {cpu_idle.get('median_idle_percent')} % "
-        f"(seuil {cpu_idle.get('threshold_percent')} %), échantillons "
-        f"{cpu_idle.get('samples_percent')}, minimum {cpu_idle.get('min_idle_percent')} %"
+        f"- CPU idle: median {cpu_idle.get('median_idle_percent')}% "
+        f"(threshold {cpu_idle.get('threshold_percent')}%), samples "
+        f"{cpu_idle.get('samples_percent')}, minimum {cpu_idle.get('min_idle_percent')}%"
     )
-    add(f"- Méthode CPU : {cpu_idle.get('method')} ; erreur : {cpu_idle.get('error')}")
-    add(f"- Processus ANE/benchmark au pré-vol : {active_processes.get('processes')} "
-        f"; erreur : {active_processes.get('error')}")
-    add(f"- **preconditions_compliant : {summary.get('preconditions_compliant')}** "
-        "(swap/CPU idle/processus ANE/runs)")
+    add(f"- CPU method: {cpu_idle.get('method')}; error: {cpu_idle.get('error')}")
+    add(f"- Conflicting ANE/benchmark processes at preflight: {active_processes.get('processes')}"
+        f"; error: {active_processes.get('error')}")
+    add(f"- **preconditions_compliant: {summary.get('preconditions_compliant')}** "
+        "(swap/CPU idle/ANE processes/runs)")
     for derogation in summary.get("derogations") or []:
-        add(f"  - Dérogation : {derogation}")
-    add(f"- **release_metrics_complete : {summary.get('release_metrics_complete')}**")
+        add(f"  - Derogation: {derogation}")
+    add(f"- **release_metrics_complete: {summary.get('release_metrics_complete')}**")
     resumed = summary.get("resumed_children") or []
     if resumed:
-        add(f"- Enfants réutilisés via `--resume` (diagnostic uniquement) : {resumed}")
+        add(f"- Children reused via `--resume` (diagnostic only): {resumed}")
     for reason in summary.get("release_metrics_reasons") or []:
-        add(f"  - Raison de non-complétude : {reason}")
+        add(f"  - Incomplete reason: {reason}")
     add("")
-    add("## Avertissements")
+    add("## Warnings")
     add("")
     warnings = summary.get("warnings") or []
     if warnings:
         for warning in warnings:
             add(f"- ⚠ {warning}")
     else:
-        add("- Aucun.")
+        add("- None.")
     add("")
-    add("## Résultats (runs chauds, même process, warmup ignoré)")
+    add("## Results (hot runs, same process, warmup ignored)")
     add("")
-    add("| Config | Cas | Cold (s) | Médiane (s) | RTF | Min (s) | Max (s) | tok/s | WER vérité | WER vs HF | Alertes |")
+    add("| Config | Case | Cold (s) | Median (s) | RTF | Min (s) | Max (s) | tok/s | WER truth | WER vs HF | Alerts |")
     add("|---|---|---|---|---|---|---|---|---|---|---|")
     for config_name in summary.get("configs") or []:
         for case_name in summary.get("cases") or []:
@@ -2059,11 +2052,11 @@ def render_summary_md(summary: dict) -> str:
             quality = row.get("quality_median") or {}
             alerts = []
             if row.get("texts_ids_identical_across_runs") is False:
-                alerts.append("runs non identiques")
+                alerts.append("non-identical runs")
             if row.get("fusion_reliable") is False or row.get("quality_runs_excluded"):
-                alerts.append("fusion non fiable, WER exclus")
+                alerts.append("unreliable fusion, WER excluded")
             if row.get("hf_reference_stable") is False:
-                alerts.append("réf. HF instable")
+                alerts.append("unstable HF ref.")
             add(
                 f"| {config_name} | {case_name} "
                 f"| {_fmt(row.get('cold_wall_seconds'), 2)} "
@@ -2074,12 +2067,12 @@ def render_summary_md(summary: dict) -> str:
                 f"| {_fmt(row.get('decode_tokens_per_second_median'), 1)} "
                 f"| {_fmt(quality.get('wer_truth'), pct=True)} "
                 f"| {_fmt(quality.get('wer_vs_hf'), pct=True)} "
-                f"| {' ; '.join(alerts) if alerts else '—'} |"
+                f"| {'; '.join(alerts) if alerts else '—'} |"
             )
     add("")
-    add("## Mémoire / Puissance (par config et par cas)")
+    add("## Memory / Power (by config and case)")
     add("")
-    add("| Config | Cas | Max RSS (Gio) | Powermetrics | SHA256 brut |")
+    add("| Config | Case | Max RSS (GiB) | Powermetrics | Raw SHA256 |")
     add("|---|---|---|---|---|")
     for config_name in summary.get("configs") or []:
         for case_name in summary.get("cases") or []:
@@ -2090,21 +2083,21 @@ def render_summary_md(summary: dict) -> str:
             if pm:
                 capture_valid = pm.get("capture_valid")
                 if capture_valid is False:
-                    status = f"INVALIDE ({pm.get('raw_bytes')} octets) : {pm.get('error')}"
+                    status = f"INVALID ({pm.get('raw_bytes')} bytes): {pm.get('error')}"
                 elif capture_valid is None:
                     status = (
-                        f"brut legacy non vérifié ({pm.get('raw_bytes')} octets), "
+                        f"unverified legacy raw ({pm.get('raw_bytes')} bytes), "
                         f"parsed={pm.get('parsed')}"
                     )
                 else:
                     status = (
-                        f"brut capturé ({pm.get('raw_bytes')} octets), "
+                        f"raw captured ({pm.get('raw_bytes')} bytes), "
                         f"parsed={pm.get('parsed')}, capture_valid=True"
                     )
                 sha = pm.get("raw_sha256")
                 sha_cell = f"`{sha[:16]}…`" if sha else "—"
             else:
-                status = "non capturé"
+                status = "not captured"
                 sha_cell = "—"
             add(
                 f"| {config_name} | {case_name} "
@@ -2112,10 +2105,10 @@ def render_summary_md(summary: dict) -> str:
                 f"| {status} | {sha_cell} |"
             )
     add("")
-    add("SHA256 tronqué à 16 caractères dans ce tableau ; valeur complète dans "
-        "`summary.json`. Max RSS = RSS du processus enfant, PAS la mémoire "
-        "unifiée ANE exhaustive. parsed=true exige la validation du format, du "
-        "sidecar de réception et de l'alignement absolu des runs chauds.")
+    add("SHA256 truncated to 16 characters in this table; full value is in "
+        "`summary.json`. Max RSS = child process RSS, NOT exhaustive unified "
+        "ANE memory. `parsed=true` requires format validation, receipt sidecar "
+        "validation, and absolute hot-run alignment.")
     add("")
     validated_power = []
     for config_name in summary.get("configs") or []:
@@ -2125,9 +2118,9 @@ def render_summary_md(summary: dict) -> str:
             if pm.get("parsed") is True and pm.get("hot_all"):
                 validated_power.append((config_name, case_name, pm))
     if validated_power:
-        add("## Puissance validée sur les fenêtres chaudes absolues")
+        add("## Validated power over absolute hot windows")
         add("")
-        add("| Config | Cas | Combiné W | CPU W | ANE W | GPU usage W | GPU actif % | J/run | Couverture | Gigue max (s) |")
+        add("| Config | Case | Combined W | CPU W | ANE W | GPU usage W | GPU active % | J/run | Coverage | Max jitter (s) |")
         add("|---|---|---:|---:|---:|---:|---:|---:|---:|---:|")
         for config_name, case_name, pm in validated_power:
             energy = pm.get("energy") or {}
@@ -2140,14 +2133,15 @@ def render_summary_md(summary: dict) -> str:
                 f"| {_fmt(energy.get('gpu_usage_power_mean_w'))} "
                 f"| {_fmt(energy.get('gpu_active_residency_mean_percent'), 2)} "
                 f"| {_fmt(energy.get('energy_per_hot_run_j'), 2)} "
-                f"| {_fmt(float(hot.get('coverage_ratio') or 0.0) * 100.0, 2)} % "
+                f"| {_fmt(float(hot.get('coverage_ratio') or 0.0) * 100.0, 2)}% "
                 f"| {_fmt(pm.get('receipt_jitter_max_seconds'))} |"
             )
         add("")
-        add("Puissances estimées par powermetrics ; énergie système pendant les runs, "
-            "CPU et arrière-plan inclus, pas énergie du modèle seul ni preuve d'exclusivité ANE.")
+        add("Power values are estimated by powermetrics; energy is combined system "
+            "energy during runs, including CPU and background activity, not "
+            "model-only energy or proof of exclusive ANE execution.")
         add("")
-    add("## Notes de protocole")
+    add("## Protocol notes")
     add("")
     for note in summary.get("notes") or []:
         add(f"- {note}")
@@ -2160,54 +2154,54 @@ def render_summary_md(summary: dict) -> str:
 # ---------------------------------------------------------------------------
 
 def dry_run(args) -> int:
-    """Affiche le plan SANS imports lourds ni mesures swap/CPU/processus."""
+    """Displays the execution plan WITHOUT heavy imports or swap/CPU/process checks."""
     try:
         manifest = load_manifest(args.manifest)
         plan = plan_children(args, manifest)
     except (OSError, ValueError) as error:
-        print(f"ERREUR dry-run : {error}", file=sys.stderr)
+        print(f"DRY-RUN ERROR: {error}", file=sys.stderr)
         return 2
     missing_assets = find_missing_assets(args)
-    print("PLAN DRY-RUN (aucun module lourd chargé, swap/CPU/processus non mesurés)")
-    print(f"  manifeste   : {display_path(args.manifest)}")
-    print(f"  output-dir  : {display_path(args.output_dir)}")
-    print(f"  log-dir     : {display_path(args.log_dir)} (hors dépôt)")
-    print(f"  model-dir   : {display_path(args.model_dir)}")
-    print(f"  assets-dir  : {display_path(args.assets_dir)}")
-    print(f"  runs chauds : {args.runs} (warmup froid ignoré pour la médiane)")
+    print("DRY-RUN PLAN (no heavy module loaded, swap/CPU/processes not measured)")
+    print(f"  manifest   : {display_path(args.manifest)}")
+    print(f"  output-dir : {display_path(args.output_dir)}")
+    print(f"  log-dir    : {display_path(args.log_dir)} (outside repo)")
+    print(f"  model-dir  : {display_path(args.model_dir)}")
+    print(f"  assets-dir : {display_path(args.assets_dir)}")
+    print(f"  hot runs   : {args.runs} (cold warmup ignored for median)")
     if getattr(args, "resume", False):
-        print("  reprise --resume : JSON compatibles réutilisés ; résumé DIAGNOSTIC incomplet")
+        print("  --resume   : compatible JSONs reused; summary marked DIAGNOSTIC incomplete")
     print(f"  max_new={args.max_new} ctx={args.ctx} prefill_qlen={args.prefill_qlen}")
-    print("  exécution strictement séquentielle, un sous-processus par config ET par cas :")
+    print("  strictly sequential execution, one subprocess per config AND per case:")
     for spec in plan:
         mode = spec.case["mode"]
         if spec.config["kind"] == "hf":
-            detail = "HF direct complet (mps, fp16)"
+            detail = "HF full direct (mps, fp16)"
         elif mode == "vad":
             detail = f"ANE VAD {spec.case['encoder']}/t_mel{spec.case['t_mel']} spec_draft={spec.config['spec_draft']} fallback=none"
         else:
             detail = f"ANE direct {spec.case['encoder']}/t_mel{spec.case['t_mel']} spec_draft={spec.config['spec_draft']} fallback=none"
-        hf_hint = "" if spec.config["kind"] == "hf" else f" --hf-json <json HF du cas {spec.case['name']}>"
-        print(f"    {spec.config['name']} / {spec.case['name']} : {detail}{hf_hint}")
+        hf_hint = "" if spec.config["kind"] == "hf" else f" --hf-json <HF JSON for case {spec.case['name']}>"
+        print(f"    {spec.config['name']} / {spec.case['name']}: {detail}{hf_hint}")
     if missing_assets:
-        print("  Assets manquants (le run réel refusera AVANT tout enfant) :", file=sys.stderr)
+        print("  Missing assets (real run will refuse BEFORE any child):", file=sys.stderr)
         for item in missing_assets:
             print(f"    - {item}", file=sys.stderr)
         return 2
-    print("  Tous les assets requis sont présents.")
+    print("  All required assets are present.")
     return 0
 
 
 # ---------------------------------------------------------------------------
-# Enfant : exécution d'une config sur un cas
+# Child: execute one config on one case
 # ---------------------------------------------------------------------------
 
 def extract_hf_reference(hf_doc: dict, hf_json_path) -> dict:
-    """Référence HF du JSON parent, nouveau ou reprise validée (run chaud n°0).
+    """HF reference from parent JSON, fresh or validated resume (hot run #0).
 
-    Expose la STABILITÉ des runs HF et le SHA256 du JSON source. Une reprise
-    reste explicitement identifiable et ne peut pas être confondue avec les
-    anciennes références ``hf-mps``.
+    Exposes HF run STABILITY and the source JSON SHA256. Resumed references
+    remain explicitly identifiable and cannot be confused with legacy
+    ``hf-mps`` references.
     """
     runs = hf_doc.get("runs") or []
     if runs:
@@ -2224,8 +2218,8 @@ def extract_hf_reference(hf_doc: dict, hf_json_path) -> dict:
         "generated_ids": run.get("generated_ids"),
         "prompt_tokens": run.get("prompt_tokens"),
         "source": (
-            "campagne courante ou reprise --resume hf-mps-fp16 "
-            "(jamais les anciennes références hf-mps)"
+            "current campaign or --resume hf-mps-fp16 "
+            "(never legacy hf-mps references)"
         ),
         "source_json": display_path(hf_json_path),
         "source_sha256": source_sha256,
@@ -2244,7 +2238,7 @@ def memory_snapshot(vm_before, torch_module=None) -> dict:
         "memory_method": MEMORY_METHOD,
         "mps_current_allocated_bytes": None,
         "mps_driver_allocated_bytes": None,
-        "mps_note": "instantané courant en fin d'enfant, pas un pic",
+        "mps_note": "current snapshot at end of child, not a peak",
     }
     mps = getattr(torch_module, "mps", None) if torch_module is not None else None
     if mps is not None:
@@ -2281,10 +2275,10 @@ def _base_result(args, spec_config, spec_case, audio_seconds) -> dict:
 
 
 def run_hf_child(args, clip, case, config, parent_start, vm_before) -> dict:
-    """Enfant HF : modèle chargé une fois, WAV lu une fois hors timing ; à
-    chaque appel, inputs recréés avec le même processor (preprocessing inclus,
-    comme ANE), floats castés au device/dtype modèle, generate sous no_grad,
-    batch_decode DANS le timing. Pas de empty_cache entre les runs."""
+    """HF child: model loaded once, WAV read once outside timing; on each call,
+    inputs are recreated with the same processor (preprocessing included,
+    matching ANE), floats cast to model device/dtype, generate under no_grad,
+    batch_decode INSIDE timing. No empty_cache between runs."""
     import soundfile as sf
     import torch
     from transformers import AutoProcessor, VoxtralRealtimeForConditionalGeneration
@@ -2294,7 +2288,7 @@ def run_hf_child(args, clip, case, config, parent_start, vm_before) -> dict:
     if wav.ndim > 1:
         wav = wav.mean(axis=1)
     if sr != 16000:
-        raise ValueError(f"{case['name']}: échantillonnage {sr} Hz au lieu de 16000")
+        raise ValueError(f"{case['name']}: sample rate {sr} Hz instead of 16000")
     audio_seconds = len(wav) / sr
 
     load_started = time.perf_counter()
@@ -2328,10 +2322,10 @@ def run_hf_child(args, clip, case, config, parent_start, vm_before) -> dict:
             )
         generate_seconds = time.perf_counter() - generate_started
         generated_cpu = generated.detach().cpu()
-        # batch_decode dans le timing (le wall entoure tout invoke()).
+        # batch_decode inside timing (wall wraps all of invoke()).
         text = proc.batch_decode(generated_cpu, skip_special_tokens=True)[0]
         ids = generated_cpu[0].tolist()
-        # HF : IDs = prompt + tokens générés ; prompt_tokens enregistré.
+        # HF: IDs = prompt + generated tokens; prompt_tokens recorded.
         prompt_tokens = int(inputs["input_ids"].shape[1])
         generated_tokens = max(len(ids) - prompt_tokens, 0)
         return {
@@ -2365,7 +2359,7 @@ def run_hf_child(args, clip, case, config, parent_start, vm_before) -> dict:
 
 
 async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm_before) -> dict:
-    """Enfant ANE : pipeline chargé une fois ; direct ou VAD selon le cas."""
+    """ANE child: pipeline loaded once; direct or VAD depending on the case."""
     from runtime.ane_asset_identity import assets_fingerprint, runtime_fingerprint
     from runtime.ane_pipeline import AnePipeline, PipelineConfig
     from runtime.vad_chunking import read_pcm16_wav
@@ -2396,8 +2390,8 @@ async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm
     segments = None
     plan_metrics = None
     if case["mode"] == "vad":
-        # Planification UNE fois avant le warmup, avec les défauts du CLI ;
-        # hors chaud mais incluse dans cold_wall_seconds. Jamais répétée.
+        # Planning ONCE before warmup with CLI defaults; outside hot timing
+        # but included in cold_wall_seconds. Never repeated.
         from eval.vad_chunk_validate import ProcessorValidator
         from runtime.vad_chunking import merge_vad_texts, plan_vad_segments
 
@@ -2413,13 +2407,13 @@ async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm
     assets_after = assets_fingerprint(args.model_dir, paths["encoder"], paths["chunks"], paths["lm_head"])
     runtime_after = runtime_fingerprint()
     if assets_before != assets_after or runtime_before != runtime_after:
-        raise RuntimeError("assets ou sources modifiés pendant le chargement ANE")
+        raise RuntimeError("assets or sources modified during ANE load")
 
     if case["mode"] == "vad":
         async def invoke():
-            # Tranches séquentielles via slices start_sample:end_sample avec le
-            # même pipeline, puis fusion DANS le timing chaud. States/wrappers
-            # recréés par le pipeline à chaque transcribe, jamais réutilisés.
+            # Sequential slices via start_sample:end_sample using the same
+            # pipeline, then merge INSIDE hot timing. States/wrappers are
+            # recreated by the pipeline on every transcribe, never reused.
             texts, ids_all, segment_rows = [], [], []
             generated_tokens = 0
             decode_seconds = 0.0
@@ -2451,17 +2445,17 @@ async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm
                     "total_seconds": timing.get("total_seconds"),
                 })
             merged, seams, warnings = merge_vad_texts(texts, segments)
-            # Même règle que eval/vad_chunk_validate.py : une fusion non fiable
-            # invalide les métriques qualité de CE run (voir attach_quality).
+            # Same rule as eval/vad_chunk_validate.py: unreliable fusion
+            # invalidates quality metrics for THAT run (see attach_quality).
             fusion_reliable = (not warnings) and all(
                 seam.get("reliable", False) for seam in seams
             )
             return {
                 "text": merged,
-                # IDs bruts concaténés : TRACE SEULE, jamais comparés au HF
-                # mono-passe (voir ids_comparison_note).
+                # Concatenated raw IDs: TRACE ONLY, never compared to
+                # single-pass HF (see ids_comparison_note).
                 "generated_ids": ids_all,
-                # Somme des prompts des tranches : PAS un prompt mono-passe.
+                # Sum of slice prompts: NOT a single-pass prompt.
                 "prompt_tokens_sum_segments": prompt_tokens_sum,
                 "generated_tokens": generated_tokens,
                 "decode_seconds": decode_seconds,
@@ -2511,9 +2505,9 @@ async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm
             }
 
     hot = await measure_hot_async(invoke, args.runs, parent_start, audio_seconds=audio_seconds)
-    # Qualité APRÈS le timing, contre la vérité du clip et le JSON HF de cette
-    # campagne (passé par le parent via --hf-json). Pour le VAD, la comparaison
-    # d'IDs est DÉSACTIVÉE (tranches != mono-passe).
+    # Quality AFTER timing, against clip ground truth and this campaign's HF
+    # JSON (passed by parent via --hf-json). For VAD, ID comparison is
+    # DISABLED (slices != single-pass).
     compare_ids_enabled = case["mode"] != "vad"
     attach_quality(
         hot,
@@ -2536,8 +2530,8 @@ async def run_ane_child(args, clip, case, config, parent_start, hf_reference, vm
         "vad_plan_metrics": plan_metrics,
         "vad_defaults": dict(VAD_DEFAULTS),
         "planning_note": (
-            "planification VAD calculée une seule fois avant le warmup, non "
-            "répétée dans les runs chauds ; fusion dans le timing chaud"
+            "VAD planning computed once before warmup, not repeated during hot "
+            "runs; fusion inside hot timing"
             if case["mode"] == "vad" else None
         ),
         "compare_ids_enabled": compare_ids_enabled,
@@ -2558,7 +2552,7 @@ def child_main(args) -> int:
     vm_before = vm_stat_snapshot()
     manifest = load_manifest(args.manifest)
     if args.case not in manifest:
-        print(f"ERREUR enfant : cas {args.case} absent du manifeste", file=sys.stderr)
+        print(f"CHILD ERROR: case {args.case} missing from manifest", file=sys.stderr)
         return 2
     clip = manifest[args.case]
     case = next(c for c in CASES if c["name"] == args.case)
@@ -2574,7 +2568,7 @@ def child_main(args) -> int:
             run_ane_child(args, clip, case, config, parent_start, hf_reference, vm_before)
         )
     atomic_write_json(Path(args.output), result)
-    print(f"enfant {config['name']}/{case['name']} terminé -> {display_path(args.output)}", flush=True)
+    print(f"child {config['name']}/{case['name']} finished -> {display_path(args.output)}", flush=True)
     return 0
 
 
@@ -2584,7 +2578,7 @@ def child_main(args) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Benchmark de release GPU (HF MPS FP16) vs ANE, strictement séquentiel.",
+        description="Release benchmark GPU (HF MPS FP16) vs ANE, strictly sequential.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
     parser.add_argument("--manifest", type=Path, default=validation_dir() / "manifest.json")
@@ -2597,34 +2591,34 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--assets-dir", type=Path, default=DEFAULT_ANE_ASSETS_DIR)
     parser.add_argument(
         "--runs", type=int, default=None,
-        help="runs chauds par cas (défaut 3 = release) ; toute valeur explicite "
-             "différente de 3 est une dérogation : preconditions_compliant=false ; "
-             "runs<1 est refusé même avec dérogation",
+        help="hot runs per case (default 3 = release); any explicit value "
+             "other than 3 is a derogation: preconditions_compliant=false; "
+             "runs<1 is refused even with derogation",
     )
     parser.add_argument("--max-new", type=int, default=DEFAULT_MAX_NEW)
     parser.add_argument("--ctx", type=int, default=DEFAULT_CTX)
     parser.add_argument("--prefill-qlen", type=int, default=DEFAULT_PREFILL_QLEN)
     parser.add_argument(
         "--dry-run", action="store_true",
-        help="affiche le plan sans imports lourds ni mesures swap/CPU/processus",
+        help="display the plan without heavy imports or swap/CPU/process checks",
     )
     parser.add_argument(
         "--preflight-only", action="store_true",
-        help="mesure swap/CPU/processus et s'arrête sans charger de modèle",
+        help="measure swap/CPU/processes and exit without loading a model",
     )
     parser.add_argument("--allow-nonzero-swap", action="store_true",
-                        help="dérogation : autorise swap used > 0 (preconditions_compliant=false)")
+                        help="derogation: allow swap used > 0 (preconditions_compliant=false)")
     parser.add_argument("--powermetrics", action="store_true",
-                        help="capture powermetrics horodatée par enfant et validation release du format/alignement")
+                        help="timestamped powermetrics capture per child and release format/alignment validation")
     parser.add_argument(
         "--powermetrics-probe", action="store_true",
-        help="valide un échantillon sudo -n dans le TTY courant, sans charger de modèle",
+        help="validate one sudo -n sample in the current TTY, without loading a model",
     )
     parser.add_argument(
         "--resume", action="store_true",
-        help="réutilise les JSON compatibles ; résumé diagnostique toujours incomplet",
+        help="reuse compatible JSONs; diagnostic summary is always marked incomplete",
     )
-    # Options internes de l'enfant (lancé par le parent).
+    # Internal child options (launched by parent).
     parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
     parser.add_argument("--config", choices=[c["name"] for c in CONFIGS], default=None, help=argparse.SUPPRESS)
     parser.add_argument("--case", choices=[c["name"] for c in CASES], default=None, help=argparse.SUPPRESS)
@@ -2642,13 +2636,13 @@ def main(argv=None) -> int:
             if getattr(args, name) is None
         ]
         if missing:
-            print(f"ERREUR enfant : options manquantes : {', '.join(missing)}", file=sys.stderr)
+            print(f"CHILD ERROR: missing options: {', '.join(missing)}", file=sys.stderr)
             return 2
         return child_main(args)
     if args.powermetrics_probe:
         if args.powermetrics or args.dry_run or args.preflight_only or args.resume:
             print(
-                "ERREUR : --powermetrics-probe s'utilise seul, sans autre mode.",
+                "ERROR: --powermetrics-probe must be used alone, without other modes.",
                 file=sys.stderr,
             )
             return 2
@@ -2657,15 +2651,15 @@ def main(argv=None) -> int:
         atomic_write_json(Path(args.log_dir) / "powermetrics-probe.json", info)
         if info.get("capture_valid") and info.get("parsed") and info.get("alignment_valid"):
             print(
-                "POWERMETRICS PROBE OK : format et réception horodatée validés "
-                f"({info['raw_bytes']} octets), SHA256={info['raw_sha256']} ; parsed=true."
+                "POWERMETRICS PROBE OK: format and timestamped receipt validated "
+                f"({info['raw_bytes']} bytes), SHA256={info['raw_sha256']}; parsed=true."
             )
-            print(f"Brut : {display_path(probe_log)}")
-            print(f"Sidecar : {info.get('timing_log')}")
+            print(f"Raw: {display_path(probe_log)}")
+            print(f"Sidecar: {info.get('timing_log')}")
             return 0
         print(
-            f"ERREUR POWERMETRICS PROBE : {info['error']} ; "
-            f"brut : {display_path(probe_log)}",
+            f"POWERMETRICS PROBE ERROR: {info['error']}; "
+            f"raw: {display_path(probe_log)}",
             file=sys.stderr,
         )
         return 2
@@ -2674,7 +2668,7 @@ def main(argv=None) -> int:
     if args.dry_run:
         return dry_run(args)
     swap = read_swap_usage()
-    load = read_loadavg()  # Métadonnée informative, jamais un seuil de blocage.
+    load = read_loadavg()  # Informational metadata, never a blocking threshold.
     cpu_idle = measure_cpu_idle()
     active_processes = find_active_ane_processes()
     violations, derogations = evaluate_preconditions(
@@ -2687,32 +2681,32 @@ def main(argv=None) -> int:
     )
     if violations:
         for violation in violations:
-            print(f"PRECONDITION REFUSÉE : {violation}", file=sys.stderr)
+            print(f"PRECONDITION REFUSED: {violation}", file=sys.stderr)
         return 2
     if args.preflight_only:
         print(
-            "PRÉ-VOL OK : swap, CPU idle et processus ANE conformes ; "
-            "aucun modèle chargé (--preflight-only)."
+            "PREFLIGHT OK: swap, CPU idle, and ANE processes compliant; "
+            "no model loaded (--preflight-only)."
         )
         print(
-            f"CPU idle médian={cpu_idle.get('median_idle_percent')} % ; "
-            f"échantillons={cpu_idle.get('samples_percent')} ; "
-            f"loadavg informatif={load}"
+            f"CPU idle median={cpu_idle.get('median_idle_percent')}%; "
+            f"samples={cpu_idle.get('samples_percent')}; "
+            f"informational loadavg={load}"
         )
         return 0
     if args.powermetrics and not powermetrics_sudo_ready():
         print(
-            "powermetrics demandé mais sudo n'est pas disponible sans prompt ; "
-            "utilisez tools/run_release_benchmark.sh dans le terminal interactif "
-            "(le wrapper gère sudo -v et le keepalive, sans prompt Python).",
+            "powermetrics requested but sudo is not available without a prompt; "
+            "use tools/run_release_benchmark.sh in an interactive terminal "
+            "(the wrapper handles sudo -v and keepalive without a Python prompt).",
             file=sys.stderr,
         )
         return 2
-    # Validation des assets AVANT la campagne : ne jamais lancer les longs
-    # runs HF si un asset ANE manque (même contrôle que --dry-run).
+    # Asset validation BEFORE the campaign: never launch long HF runs if an
+    # ANE asset is missing (same check as --dry-run).
     missing_assets = find_missing_assets(args)
     if missing_assets:
-        print("ERREUR : assets requis manquants, aucun enfant ne sera lancé :", file=sys.stderr)
+        print("ERROR: missing required assets, no child will be launched:", file=sys.stderr)
         for item in missing_assets:
             print(f"  - {item}", file=sys.stderr)
         return 2
@@ -2727,7 +2721,7 @@ def main(argv=None) -> int:
     try:
         return run_campaign(args, meta=meta)
     except (OSError, ValueError) as error:
-        print(f"ERREUR campagne : {error}", file=sys.stderr)
+        print(f"CAMPAIGN ERROR: {error}", file=sys.stderr)
         return 2
 
 

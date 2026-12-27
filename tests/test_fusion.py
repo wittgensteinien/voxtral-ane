@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Tests purs de runtime/fusion.py (stdlib uniquement, sans ANE ni numpy).
+"""Pure tests for runtime/fusion.py (stdlib only, no ANE or numpy).
 
-Les fonctions sont extraites de eval/long_chunk_validate.py ; les attentes
-reprennent les cas validés par le `--self-test` de ce script.
+These functions were extracted from eval/long_chunk_validate.py; expectations
+mirror the cases validated by that script's `--self-test`.
 """
 from __future__ import annotations
 
@@ -63,7 +63,7 @@ class WordSimilarityTest(unittest.TestCase):
         self.assertEqual(word_similarity(["a"], ["b"]), 0.0)
 
     def test_partial_match_ratio(self):
-        # Cas du self-test validé : une substitution sur 4 mots -> 0.75.
+        # Validated self-test case: one substitution out of 4 words -> 0.75.
         score = word_similarity(
             ["echo", "foxtrot", "golf", "hotel"],
             ["echo", "foxtrot", "xray", "hotel"],
@@ -73,8 +73,8 @@ class WordSimilarityTest(unittest.TestCase):
 
 class FindOverlapTest(unittest.TestCase):
     def test_exact_overlap(self):
-        acc = "un deux trois quatre cinq six sept".split()
-        seg = "cinq six sept huit neuf dix".split()
+        acc = "one two three four five six seven".split()
+        seg = "five six seven eight nine ten".split()
         k, score = find_overlap(acc, seg)
         self.assertEqual(k, 3)
         self.assertEqual(score, 1.0)
@@ -86,8 +86,8 @@ class FindOverlapTest(unittest.TestCase):
         self.assertEqual((k, score), (0, 0.0))
 
     def test_largest_k_wins_on_equal_score(self):
-        # k=2 et k=1 atteignent tous deux 1.0 : le parcours décroissant avec
-        # comparaison stricte conserve k=2.
+        # Both k=2 and k=1 achieve 1.0: descending scan with strict
+        # comparison keeps k=2.
         k, score = find_overlap(["a", "b", "b"], ["b", "b", "c"])
         self.assertEqual((k, score), (2, 1.0))
 
@@ -100,7 +100,7 @@ class FindOverlapTest(unittest.TestCase):
 
 
 class NoDuplicationGuardTest(unittest.TestCase):
-    """runtime/vad_chunking.py doit importer ces fonctions, pas les redéfinir."""
+    """runtime/vad_chunking.py must import these functions, not redefine them."""
 
     def test_vad_chunking_imports_fusion_without_redefining(self):
         source = (ROOT / "runtime" / "vad_chunking.py").read_text(encoding="utf-8")

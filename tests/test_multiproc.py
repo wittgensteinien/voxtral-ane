@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Test décisif : la résidence des programmes ANE est-elle PAR PROCESS ?
+"""Decisive test: is ANE program residency PER PROCESS?
 
-P0 charge chunk0, P1 charge chunk1. Le parent enchaîne : hidden -> P0.extend -> P1.extend -> retour.
-Si la résidence est par process, chaque extend reste à ~32 ms (programme unique résident).
-Si elle est globale, on retrouve les switches ~600 ms.
+P0 loads chunk0, P1 loads chunk1. Parent chains: hidden -> P0.extend -> P1.extend -> return.
+If residency is per process, each extend stays around ~32 ms (single resident program).
+If it is global, ~600 ms switches reappear.
 
-Usage : python3 tests/test_multiproc.py (depuis le venv Core AI)
+Usage: python3 tests/test_multiproc.py (from the Core AI venv)
 """
 import os
 import sys
@@ -65,7 +65,7 @@ def main():
     p1 = ctx.Process(target=worker, args=(CHUNK1, child1, "P1"))
     p0.start()
     p1.start()
-    print("attente ready...", flush=True)
+    print("waiting for ready...", flush=True)
     print(parent0.recv(), parent1.recv(), flush=True)
 
     rng = np.random.default_rng(0)
@@ -74,7 +74,7 @@ def main():
     for c in (parent0, parent1):
         c.send((h, 0))
         c.recv()
-    print("warmup OK — mesure de 6 tokens en chaîne P0->P1", flush=True)
+    print("warmup OK — measuring 6 chained tokens P0->P1", flush=True)
     for k in range(6):
         t0 = time.perf_counter()
         parent0.send((h, 0))

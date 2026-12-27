@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Construit et vérifie un manifest.json pour une staging root Hugging Face.
+"""Build and verify a manifest.json for a Hugging Face staging root.
 
-Les arguments fichiers peuvent être des fichiers ou des répertoires (notamment
-des bundles .aimodel), relatifs à --root. Tous les fichiers des répertoires sont
-inclus récursivement. La staging root ne doit contenir que les bundles destinés
-à la publication : tout bundle .aimodel non déclaré fait échouer la vérification.
+File arguments may be files or directories (including .aimodel bundles),
+relative to --root. All files inside directories are included recursively.
+The staging root must contain only the bundles intended for publication:
+any undeclared .aimodel bundle causes verification to fail.
 """
 from __future__ import annotations
 
@@ -23,12 +23,12 @@ from runtime.hf_assets import make_file_entry, sha256_file, verify_snapshot  # n
 
 def _relative(value: str) -> str:
     if not value or "\\" in value or "\x00" in value:
-        raise ValueError(f"chemin relatif invalide: {value!r}")
+        raise ValueError(f"invalid relative path: {value!r}")
     parts = value.split("/")
     if value.startswith("/") or any(part in {"", ".", ".."} for part in parts):
-        raise ValueError(f"chemin non canonique: {value!r}")
+        raise ValueError(f"non-canonical path: {value!r}")
     if Path(value).is_absolute() or (parts[0].endswith(":") and len(parts[0]) == 2):
-        raise ValueError(f"chemin absolu interdit: {value!r}")
+        raise ValueError(f"absolute path forbidden: {value!r}")
     return value
 
 
@@ -44,9 +44,9 @@ def _expand_files(root: Path, values: list[str]) -> list[str]:
         elif path.is_file():
             files.add(relative)
         else:
-            raise FileNotFoundError(f"entrée absente: {relative}")
+            raise FileNotFoundError(f"missing entry: {relative}")
     if not files:
-        raise ValueError("aucun fichier à manifester")
+        raise ValueError("no files to include in manifest")
     return sorted(files)
 
 
@@ -55,7 +55,7 @@ def _pairs(values: list[str], label: str) -> dict[str, str]:
     for value in values:
         key, separator, item = value.partition("==")
         if not separator or not key or not item or key in result:
-            raise ValueError(f"{label} attend des valeurs UNIQUE==VALEUR: {value!r}")
+            raise ValueError(f"{label} expects UNIQUE==VALUE entries: {value!r}")
         result[key] = item
     return result
 
@@ -72,14 +72,14 @@ def _source_files(values: list[str]) -> list[dict[str, str]]:
             or any(character not in "0123456789abcdefABCDEF" for character in digest)
             or relative in seen
         ):
-            raise ValueError(f"--source-file-sha256 invalide: {value!r}")
+            raise ValueError(f"invalid --source-file-sha256: {value!r}")
         seen.add(relative)
         entries.append({"path": relative, "sha256": digest.lower()})
     return entries
 
 
 def _benchmark_summary(path: Path) -> dict:
-    """Extrait les métadonnées du benchmark sans les déclarer à la main."""
+    """Extract benchmark metadata without declaring it by hand."""
     document = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(document, dict):
         raise ValueError("benchmark summary must be a JSON object")
@@ -121,39 +121,39 @@ def _bundle_roots(entries: list[dict]) -> set[str]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, required=True, help="staging root HF")
-    parser.add_argument("--output", type=Path, required=True, help="manifest.json à écrire")
+    parser.add_argument("--root", type=Path, required=True, help="HF staging root")
+    parser.add_argument("--output", type=Path, required=True, help="manifest.json path to write")
     parser.add_argument("--source-repo", required=True)
     parser.add_argument("--source-revision", required=True)
-    parser.add_argument("--tag", required=True, help="tag GitHub de la release ou RC")
+    parser.add_argument("--tag", required=True, help="GitHub release or RC tag")
     parser.add_argument(
         "--benchmark-summary",
         type=Path,
-        help="summary.json dont le schéma, le source tree, le SHA256 et les statuts sont copiés",
+        help="summary.json whose schema, source tree, SHA256, and statuses are copied",
     )
     parser.add_argument(
         "--runtime",
         action="append",
         default=[],
-        metavar="PAQUET==VERSION",
-        help="version validée, répétez l'option pour chaque paquet",
+        metavar="PACKAGE==VERSION",
+        help="validated version, repeat the option for each package",
     )
     parser.add_argument(
         "--source-file-sha256",
         action="append",
         default=[],
-        metavar="FICHIER=SHA256",
-        help="empreinte d'un fichier du modèle source, option répétable",
+        metavar="FILE=SHA256",
+        help="SHA256 digest of a source model file, repeatable option",
     )
-    parser.add_argument("files", nargs="+", help="fichiers ou répertoires relatifs à --root")
+    parser.add_argument("files", nargs="+", help="files or directories relative to --root")
     args = parser.parse_args()
 
     try:
         if not args.root.is_dir():
-            raise ValueError("--root n'est pas un répertoire")
+            raise ValueError("--root is not a directory")
         runtime = _pairs(args.runtime, "--runtime")
         if not runtime:
-            raise ValueError("au moins un --runtime PAQUET==VERSION est requis")
+            raise ValueError("at least one --runtime PACKAGE==VERSION is required")
         files = _expand_files(args.root, args.files)
         source_model = {
             "repo_id": args.source_repo,
@@ -178,11 +178,11 @@ def main() -> None:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         args.output.write_bytes(payload)
     except (OSError, ValueError) as error:
-        parser.exit(1, f"erreur: {error}\n")
+        parser.exit(1, f"error: {error}\n")
 
     print(
-        f"manifeste vérifié: {len(files)} fichiers, "
-        f"{len(_bundle_roots(manifest['files']))} bundles .aimodel"
+        f"manifest verified: {len(files)} files, "
+        f"{len(_bundle_roots(manifest['files']))} .aimodel bundles"
     )
     print(f"SHA256 manifest.json: {hashlib.sha256(payload).hexdigest()}")
 

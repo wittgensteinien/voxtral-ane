@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests de contrôle du fallback AnePipeline, avec un faux backend sans ANE."""
+"""Control tests for AnePipeline fallback, using a fake backend without ANE."""
 from __future__ import annotations
 
 import sys
@@ -87,15 +87,15 @@ class PipelineControlTest(unittest.TestCase):
             if label == "initial":
                 return _result(label, "", [32] * 80, decode=1.0)
             if label.startswith("shift"):
-                return _result(label, " bonjour", [100, 32], margin=5.0, logprob=-0.2, decode=2.0)
-            raise AssertionError("le sampling ne doit pas suivre un shift récupéré")
+                return _result(label, " hello", [100, 32], margin=5.0, logprob=-0.2, decode=2.0)
+            raise AssertionError("sampling must not follow a recovered shift")
 
         pipeline = self.make_pipeline(responder)
         result = self.transcribe(pipeline)
-        self.assertEqual(result["text"], " bonjour")
+        self.assertEqual(result["text"], " hello")
         self.assertEqual(result["timing"]["fallback_gate"], "recovered_shift")
         self.assertEqual(len(result["attempts"]), 2)
-        # 1 + 2 secondes de decode, et non seulement les 2 s du candidat choisi.
+        # 1 + 2 seconds of decode, not just the 2 s of the selected candidate.
         self.assertAlmostEqual(pipeline.profile_totals["decode_seconds"], 3.0)
         self.assertEqual(result["timing"]["generated_tokens"], len(result["generated_ids"]))
         self.assertEqual(result["timing"]["all_attempts_timing"]["generated_tokens"], 82)
@@ -107,7 +107,7 @@ class PipelineControlTest(unittest.TestCase):
             if label == "initial":
                 return _result(label, "", [32] * 80, decode=1.0)
             if label.startswith("shift"):
-                raise AudioTooLongError("trop long")
+                raise AudioTooLongError("too long")
             return _result(label, " hallucination", [100], margin=0.1, logprob=-20.0, decode=1.0)
 
         result = self.transcribe(self.make_pipeline(responder))
@@ -120,13 +120,13 @@ class PipelineControlTest(unittest.TestCase):
         calls = []
         def responder(label, temp, shift):
             calls.append(label)
-            return _result(label, " phrase valide", [32] * 91 + [100] * 9,
+            return _result(label, " valid sentence", [32] * 91 + [100] * 9,
                            margin=8.0, logprob=-0.1, decode=1.0)
 
         result = self.transcribe(self.make_pipeline(responder))
         self.assertEqual(result["timing"]["fallback_gate"], "confident_initial")
         self.assertEqual(calls, ["initial"])
-        self.assertEqual(result["text"], " phrase valide")
+        self.assertEqual(result["text"], " valid sentence")
 
     def test_no_speech_gate_blocks_all_fallbacks(self):
         calls = []
@@ -145,7 +145,7 @@ class PipelineControlTest(unittest.TestCase):
 
     def test_clean_confident_text_survives_vad_false_negative(self):
         def responder(label, temp, shift):
-            return _result(label, " phrase valide", [100], margin=8.0, logprob=-0.1)
+            return _result(label, " valid sentence", [100], margin=8.0, logprob=-0.1)
 
         import asyncio
         pipeline = self.make_pipeline(responder)
@@ -153,7 +153,7 @@ class PipelineControlTest(unittest.TestCase):
             active = asyncio.run(pipeline.transcribe(
                 np.ones(16000, dtype=np.float32) * 0.01, sr=16000, fallback="auto"
             ))
-        self.assertEqual(active["text"], " phrase valide")
+        self.assertEqual(active["text"], " valid sentence")
         self.assertEqual(active["timing"]["fallback_gate"], "vad_no_speech")
         self.assertFalse(active["timing"]["text_suppressed"])
 
@@ -186,13 +186,13 @@ class PipelineControlTest(unittest.TestCase):
             if label == "initial":
                 return _result(label, "", [32] * 80)
             if label.startswith("shift"):
-                raise AudioTooLongError("trop long")
+                raise AudioTooLongError("too long")
             if label == "sample_T0.2":
-                raise RuntimeError("ANE indisponible")
-            return _result(label, " récupéré", [100], margin=5.0, logprob=-0.2)
+                raise RuntimeError("ANE unavailable")
+            return _result(label, " recovered", [100], margin=5.0, logprob=-0.2)
 
         result = self.transcribe(self.make_pipeline(responder))
-        self.assertEqual(result["text"], " récupéré")
+        self.assertEqual(result["text"], " recovered")
         self.assertEqual(result["timing"]["fallback_gate"], "recovered_sample_T0.4")
         errors = [item for item in result["timing"]["attempts"] if item["error"]]
         self.assertEqual(len(errors), 2)

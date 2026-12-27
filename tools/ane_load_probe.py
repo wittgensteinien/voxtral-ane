@@ -1,7 +1,7 @@
-"""Diagnostic minimal : charge UN asset ANE et une fonction, puis quitte.
+"""Minimal diagnostic: load ONE ANE asset and one function, then exit.
 
-Usage : python scripts/ane_load_probe.py <aimodel> <fonction>
-Aucun calcul, aucune allocation d'entrées : uniquement load + load_function.
+Usage: python tools/ane_load_probe.py <aimodel> <function>
+No computation, no input allocation: only load + load_function.
 """
 import asyncio
 import sys
@@ -26,6 +26,6 @@ async def main():
 if __name__ == "__main__":
     try:
         asyncio.run(main())
-    except Exception as exc:  # diagnostic : on veut le message exact
-        print(f"ECHEC asset={sys.argv[1]} fn={sys.argv[2]} : {type(exc).__name__}: {exc}")
+    except Exception as exc:  # diagnostic: we want the exact message
+        print(f"FAIL asset={sys.argv[1]} fn={sys.argv[2]}: {type(exc).__name__}: {exc}")
         sys.exit(1)

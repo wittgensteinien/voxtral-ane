@@ -1,47 +1,47 @@
 #!/usr/bin/env python3
-"""Validation des clips « long_concatenated » par segmentation réelle.
+"""Validation of 'long_concatenated' clips via real segmentation.
 
-Pour chaque clip long_concatenated du manifeste source :
-  1. Découpe le WAV en segments de --segment-seconds (défaut 12 s) avec
-     --overlap-seconds (défaut 2 s) de recouvrement — soit un stride de 10 s,
-     ce ne sont PAS des segments de 10 s — dans <segments-dir>/<clip>/segXXX.wav,
-     avec métadonnées start/end (secondes et samples) dans
-     <segments-dir>/<clip>/segments.json. Découpe par copie d'octets PCM16
-     (aucun réencodage, module wave de la stdlib).
-  2. Écrit un manifeste dérivé <segments-dir>/manifest.json dont les clips
-     « <clip>/segXXX » (kind "segment", wav relatif au manifeste dérivé) sont
-     transcrits par eval/ane_batch_validate.py, appelé avec --kind all,
-     --encoder assets/ane/encoder3000/encoder.aimodel et --t-mel 3000 par défaut.
-  3. Exécute les --configs séquentiellement (défaut pal4) via ane_batch_validate.py.
-     --skip-existing assure la reprise : segments déjà transcrits (sauté par
-     ane_batch_validate.py) puis clips dont text.txt/timing.json/segments.json
-     sont déjà présents (sauté par ce script).
-  4. Fusionne les textes de segments en supprimant le recouvrement approximatif
-     à chaque jonction — jamais de concaténation naïve silencieuse :
-       - comparaison suffixe du texte accumulé / préfixe du nouveau segment sur
-         les mots normalisés (minuscules, apostrophe typographique ramenée à ',
-         ponctuation de bord retirée, accents conservés) ;
-       - pour k de 30 à 1 mots, similarité SequenceMatcher 2*M/(len(a)+len(b))
-         entre les k derniers mots accumulés et les k premiers du segment ;
-         meilleur k retenu (à score égal, le plus grand k l'emporte) ;
-       - jonction fiable si k >= 3 mots ET score >= 0,55 (--fusion-threshold) ;
-         les mots originaux (casse, ponctuation) du texte accumulé sont conservés
-         dans la zone de recouvrement, seul le suffixe non recouvrant du nouveau
-         segment est ajouté ;
-       - sinon : concaténation directe + avertissement explicite (segments.json
-         et stderr), pour ne jamais perdre de mots silencieusement.
-  5. Écrit dans <output-dir>/<config>/<clip>/ :
-       - text.txt      texte fusionné (compatible compute_validation_metrics.py) ;
-       - timing.json   agrégat : somme des temps segments, wall total, nb de segments ;
-       - segments.json découpage (start/end par segment) + scores de fusion.
+For each long_concatenated clip in the source manifest:
+  1. Slices the WAV into segments of --segment-seconds (default 12 s) with
+     --overlap-seconds (default 2 s) overlap — i.e., a 10 s stride, NOT 10 s
+     segments — under <segments-dir>/<clip>/segXXX.wav, with start/end metadata
+     (seconds and samples) in <segments-dir>/<clip>/segments.json. Slices via
+     raw PCM16 byte copy (no re-encoding, stdlib wave module).
+  2. Writes a derived manifest <segments-dir>/manifest.json whose clips
+     "<clip>/segXXX" (kind "segment", wav relative to derived manifest) are
+     transcribed by eval/ane_batch_validate.py, invoked with --kind all,
+     --encoder assets/ane/encoder3000/encoder.aimodel, and --t-mel 3000 by default.
+  3. Runs --configs sequentially (default pal4) via ane_batch_validate.py.
+     --skip-existing enables resume: already transcribed segments (skipped by
+     ane_batch_validate.py) and clips whose text.txt/timing.json/segments.json
+     already exist (skipped by this script).
+  4. Merges segment texts by removing approximate overlap at each seam — never
+     a silent naive concatenation:
+       - compares accumulated text suffix / new segment prefix on normalized
+         words (lowercase, typographic apostrophe mapped to ', edge punctuation
+         stripped, accents preserved);
+       - for k from 30 down to 1 words, SequenceMatcher similarity
+         2*M/(len(a)+len(b)) between the last k accumulated words and the first
+         k words of the segment; keeps the best k (ties broken in favor of
+         larger k);
+       - seam is reliable if k >= 3 words AND score >= 0.55 (--fusion-threshold);
+         original words (case, punctuation) from the accumulated text are kept
+         in the overlap region, and only the non-overlapping suffix of the new
+         segment is appended;
+       - otherwise: direct concatenation + explicit warning (segments.json and
+         stderr), so words are never silently dropped.
+  5. Writes into <output-dir>/<config>/<clip>/:
+       - text.txt      merged transcript (compatible with compute_validation_metrics.py);
+       - timing.json   aggregate: sum of segment times, total wall time, segment count;
+       - segments.json slicing plan (start/end per segment) + fusion scores.
 
-Sorties brutes des segments (text.txt, timing.json, run.log), produites via
-ane_batch_validate.py : <segments-dir>/ane/<config>/<clip>/segXXX/.
+Raw segment outputs (text.txt, timing.json, run.log) produced via
+ane_batch_validate.py: <segments-dir>/ane/<config>/<clip>/segXXX/.
 
-Usage (depuis la racine du projet) :
+Usage (from project root):
     env/bin/python eval/long_chunk_validate.py --prepare-only
     env/bin/python eval/long_chunk_validate.py --configs pal4 --skip-existing
-    python3 eval/long_chunk_validate.py --self-test   # tests synthétiques de fusion
+    python3 eval/long_chunk_validate.py --self-test   # synthetic fusion tests
 """
 import argparse
 import json
@@ -59,40 +59,38 @@ if str(ROOT) not in sys.path:
 from eval.ane_batch_validate import CONFIGS, DEFAULT_PREFILL  # noqa: E402
 from tools.paths import validation_dir  # noqa: E402
 
-# Règle de fusion documentée (voir docstring) : une jonction est fiable si le
-# meilleur recouvrement porte sur au moins MIN_OVERLAP_WORDS mots ET atteint le
-# seuil de similarité FUSION_THRESHOLD ; la recherche est bornée à
-# MAX_OVERLAP_WORDS mots. Les constantes et fonctions de fusion sont définies
-# dans runtime.fusion (source canonique) et réexportées ici pour compatibilité :
-# les appelants historiques les importent depuis eval.long_chunk_validate.
+# Documented fusion rule (see docstring): a seam is reliable if the best
+# overlap spans at least MIN_OVERLAP_WORDS words AND reaches similarity
+# threshold FUSION_THRESHOLD; the search is bounded to MAX_OVERLAP_WORDS words.
+# Constants and fusion functions live in runtime.fusion (canonical source) and
+# are re-exported here for compatibility with historical callers.
 from runtime.fusion import (  # noqa: E402
     FUSION_THRESHOLD,
     MAX_OVERLAP_WORDS,
     MIN_OVERLAP_WORDS,
     find_overlap,
-    normalize_word,  # noqa: F401  (réexporté pour compatibilité)
+    normalize_word,  # noqa: F401  (re-exported for compatibility)
     tokenize,
-    word_similarity,  # noqa: F401  (réexporté pour compatibilité)
+    word_similarity,  # noqa: F401  (re-exported for compatibility)
 )
 
 
 # ---------------------------------------------------------------------------
-# Fusion des textes de segments
+# Segment text merging
 # ---------------------------------------------------------------------------
 
 def merge_segment_texts(texts, threshold=FUSION_THRESHOLD,
                         min_words=MIN_OVERLAP_WORDS, max_words=MAX_OVERLAP_WORDS):
-    """Fusionne les textes de segments dans l'ordre en supprimant le
-    recouvrement approximatif à chaque jonction.
+    """Merges segment texts in order by stripping approximate overlap at each seam.
 
-    Les mots originaux (casse, ponctuation) du texte accumulé sont conservés
-    dans la zone de recouvrement ; seul le suffixe non recouvrant du nouveau
-    segment est ajouté. Une jonction sans recouvrement fiable (k < min_words
-    ou score < threshold) donne lieu à une concaténation directe TOUJOURS
-    signalée dans les avertissements.
+    Original words (case, punctuation) from the accumulated text are preserved
+    in the overlap region; only the non-overlapping suffix of the new segment
+    is appended. A seam without reliable overlap (k < min_words or
+    score < threshold) falls back to direct concatenation and is ALWAYS
+    reported in warnings.
 
-    Retourne (texte_fusionné, jonctions, avertissements) ; jonctions[i] décrit
-    la jonction avec le segment d'index i+1 (index 0-based dans texts).
+    Returns (merged_text, seams, warnings); seams[i] describes the seam with
+    segment index i+1 (0-based index in texts).
     """
     merged_tokens, merged_norms = [], []
     seams, warnings = [], []
@@ -108,13 +106,13 @@ def merge_segment_texts(texts, threshold=FUSION_THRESHOLD,
         k, score = find_overlap(acc_words, seg_words, max_words)
         reliable = k >= min_words and score >= threshold
         if reliable:
-            cut = seg_idx[k - 1] + 1  # premier token après les k mots recouvrants
+            cut = seg_idx[k - 1] + 1  # first token after the k overlapping words
         else:
             cut = 0
             warnings.append(
-                f"segment {i}: recouvrement non fiable (k={k} mots, "
-                f"score={score:.3f}, seuil={threshold}, min={min_words} mots) ; "
-                f"concaténation directe")
+                f"segment {i}: unreliable overlap (k={k} words, "
+                f"score={score:.3f}, threshold={threshold}, min={min_words} words); "
+                f"direct concatenation")
         seams.append({"segment": i, "overlap_words": k,
                       "score": round(score, 4), "reliable": reliable})
         merged_tokens.extend(tokens[cut:])
@@ -123,19 +121,19 @@ def merge_segment_texts(texts, threshold=FUSION_THRESHOLD,
 
 
 # ---------------------------------------------------------------------------
-# Découpe audio
+# Audio slicing
 # ---------------------------------------------------------------------------
 
 def segmentation_plan(duration_seconds, segment_seconds, overlap_seconds):
-    """Plan de découpe : segments de segment_seconds au stride
-    segment_seconds - overlap_seconds, couvrant [0, duration] ; le dernier
-    segment finit exactement à duration et aucun segment n'est redondant.
-    Retourne une liste de (start_seconds, end_seconds)."""
+    """Slicing plan: segments of segment_seconds with stride
+    segment_seconds - overlap_seconds covering [0, duration]; the last segment
+    ends exactly at duration and no segment is redundant.
+    Returns a list of (start_seconds, end_seconds)."""
     stride = segment_seconds - overlap_seconds
     if segment_seconds <= 0 or stride <= 0:
-        raise ValueError("il faut 0 < overlap-seconds < segment-seconds")
+        raise ValueError("must satisfy 0 < overlap-seconds < segment-seconds")
     if duration_seconds <= 0:
-        raise ValueError("durée audio nulle")
+        raise ValueError("zero audio duration")
     starts, s = [], 0.0
     while True:
         starts.append(round(s, 6))
@@ -147,23 +145,23 @@ def segmentation_plan(duration_seconds, segment_seconds, overlap_seconds):
 
 
 def cut_wav_segments(wav_path, out_dir, segment_seconds, overlap_seconds, expected_sr):
-    """Découpe un WAV mono PCM16 en segments par copie d'octets exacte (sans
-    réencodage). Retourne (métadonnées des segments, sample_rate, durée)."""
+    """Slices a mono PCM16 WAV into segments by exact byte copy (without
+    re-encoding). Returns (segment_metadata, sample_rate, duration)."""
     if not wav_path.exists():
-        raise ValueError(f"WAV introuvable : {wav_path}")
+        raise ValueError(f"WAV not found: {wav_path}")
     try:
         with wave.open(str(wav_path), "rb") as w:
             nch, sw = w.getnchannels(), w.getsampwidth()
             sr, nframes = w.getframerate(), w.getnframes()
             raw = w.readframes(nframes)
     except wave.Error as e:
-        raise ValueError(f"{wav_path}: WAV illisible ({e})") from e
+        raise ValueError(f"{wav_path}: unreadable WAV ({e})") from e
     if nch != 1 or sw != 2:
-        raise ValueError(f"{wav_path}: WAV mono PCM 16 bits requis "
-                         f"(reçu {nch} canal(aux), {sw * 8} bits)")
+        raise ValueError(f"{wav_path}: mono 16-bit PCM WAV required "
+                         f"(got {nch} channel(s), {sw * 8} bits)")
     if sr != expected_sr:
-        raise ValueError(f"{wav_path}: échantillonnage {sr} Hz inattendu "
-                         f"(attendu {expected_sr} Hz)")
+        raise ValueError(f"{wav_path}: unexpected sample rate {sr} Hz "
+                         f"(expected {expected_sr} Hz)")
     duration = nframes / sr
     plan = segmentation_plan(duration, segment_seconds, overlap_seconds)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -190,12 +188,12 @@ def cut_wav_segments(wav_path, out_dir, segment_seconds, overlap_seconds, expect
 
 
 # ---------------------------------------------------------------------------
-# Préparation : segments WAV + manifeste dérivé pour ane_batch_validate.py
+# Preparation: WAV segments + derived manifest for ane_batch_validate.py
 # ---------------------------------------------------------------------------
 
 def prepare_segments(args, manifest, selected, segments_dir):
-    """Découpe les clips retenus et écrit le manifeste dérivé.
-    Retourne (plans, derived_manifest_path) ; plans[clip] = metas segments."""
+    """Slices selected clips and writes the derived manifest.
+    Returns (plans, derived_manifest_path); plans[clip] = segment metadata."""
     sample_rate = manifest.get("sample_rate", 16000)
     stride = round(args.segment_seconds - args.overlap_seconds, 6)
     plans, derived_clips = {}, {}
@@ -232,14 +230,14 @@ def prepare_segments(args, manifest, selected, segments_dir):
                 "license": clip.get("license", manifest.get("license")),
             }
         print(f"  {name}: {duration:.2f} s -> {len(metas)} segments "
-              f"({args.segment_seconds:g} s, recouvrement {args.overlap_seconds:g} s, "
-              f"stride {stride:g} s) dans {segments_dir / name}", flush=True)
+              f"({args.segment_seconds:g} s, overlap {args.overlap_seconds:g} s, "
+              f"stride {stride:g} s) in {segments_dir / name}", flush=True)
     derived = {
         "sample_rate": sample_rate,
         "source_manifest": str(args.manifest),
-        "method": (f"découpe des clips long_concatenated en segments de "
-                   f"{args.segment_seconds:g} s avec {args.overlap_seconds:g} s de "
-                   f"recouvrement (stride {stride:g} s)"),
+        "method": (f"slicing long_concatenated clips into {args.segment_seconds:g} s "
+                   f"segments with {args.overlap_seconds:g} s overlap "
+                   f"(stride {stride:g} s)"),
         "segment_seconds": args.segment_seconds,
         "overlap_seconds": args.overlap_seconds,
         "stride_seconds": stride,
@@ -253,13 +251,13 @@ def prepare_segments(args, manifest, selected, segments_dir):
 
 
 # ---------------------------------------------------------------------------
-# Transcription ANE via ane_batch_validate.py + lecture des sorties brutes
+# ANE transcription via ane_batch_validate.py + reading raw outputs
 # ---------------------------------------------------------------------------
 
 def run_ane_batch(args, derived_path, segments_dir, config, clip_name,
                   n_segments, prefill_qlen):
-    """Lance eval/ane_batch_validate.py sur les segments d'un clip pour une
-    config. Sorties brutes : <segments-dir>/ane/<config>/<clip>/segXXX/."""
+    """Runs eval/ane_batch_validate.py on the segments of one clip for a config.
+    Raw outputs: <segments-dir>/ane/<config>/<clip>/segXXX/."""
     seg_names = [f"{clip_name}/seg{i:03d}" for i in range(n_segments)]
     cmd = [
         sys.executable, "eval/ane_batch_validate.py",
@@ -285,23 +283,23 @@ def run_ane_batch(args, derived_path, segments_dir, config, clip_name,
 
 
 def read_segment_outputs(segments_dir, config, clip_name, metas):
-    """Lit text.txt/timing.json bruts des segments.
-    Retourne (texts, timings, errors) ; texts/timings alignés sur metas si
-    errors est vide."""
+    """Reads raw text.txt/timing.json for segments.
+    Returns (texts, timings, errors); texts/timings align with metas when
+    errors is empty."""
     texts, timings, errors = [], [], []
     for m in metas:
         raw = segments_dir / "ane" / config / clip_name / f"seg{m['index']:03d}"
         text_path, timing_path = raw / "text.txt", raw / "timing.json"
         if not text_path.exists() or not timing_path.exists():
-            errors.append(f"seg{m['index']:03d}: text.txt/timing.json absents "
-                          f"dans {raw} (voir run.log)")
+            errors.append(f"seg{m['index']:03d}: missing text.txt/timing.json "
+                          f"in {raw} (see run.log)")
             continue
         timing = json.loads(timing_path.read_text(encoding="utf-8"))
         if timing.get("timed_out") or timing.get("returncode") not in (0, None):
-            errors.append(f"seg{m['index']:03d}: run en échec "
+            errors.append(f"seg{m['index']:03d}: failed run "
                           f"(returncode={timing.get('returncode')}, "
-                          f"timed_out={timing.get('timed_out')}) ; "
-                          f"voir {raw / 'run.log'}")
+                          f"timed_out={timing.get('timed_out')}); "
+                          f"see {raw / 'run.log'}")
             continue
         texts.append(text_path.read_text(encoding="utf-8"))
         timings.append(timing)
@@ -309,11 +307,11 @@ def read_segment_outputs(segments_dir, config, clip_name, metas):
 
 
 # ---------------------------------------------------------------------------
-# Tests synthétiques de la fonction de fusion (aucun audio, aucun modèle)
+# Synthetic self-tests of the fusion function (no audio, no model)
 # ---------------------------------------------------------------------------
 
 def run_self_test():
-    print("Self-test de la fusion de segments (synthétique, sans audio ni modèle) :")
+    print("Segment fusion self-test (synthetic, no audio or model):")
     failures = []
 
     def check(name, ok, detail=""):
@@ -324,138 +322,137 @@ def run_self_test():
         if not ok:
             failures.append(name)
 
-    # 1. recouvrement exact
-    s1 = "un deux trois quatre cinq six sept"
-    s2 = "cinq six sept huit neuf dix"
+    # 1. exact overlap
+    s1 = "one two three four five six seven"
+    s2 = "five six seven eight nine ten"
     merged, seams, warnings = merge_segment_texts([s1, s2])
-    check("recouvrement exact : texte fusionné",
-          merged == "un deux trois quatre cinq six sept huit neuf dix", merged)
-    check("recouvrement exact : k=3, score=1.0, fiable",
+    check("exact overlap: merged text",
+          merged == "one two three four five six seven eight nine ten", merged)
+    check("exact overlap: k=3, score=1.0, reliable",
           seams[0]["overlap_words"] == 3 and seams[0]["score"] == 1.0
           and seams[0]["reliable"], str(seams[0]))
-    check("recouvrement exact : aucun avertissement", not warnings, str(warnings))
+    check("exact overlap: no warnings", not warnings, str(warnings))
 
-    # 2. recouvrement approximatif (une substitution dans la zone de recouvrement)
+    # 2. approximate overlap (one substitution inside overlap region)
     s1 = "alpha bravo charlie delta echo foxtrot golf hotel"
     s2 = "echo foxtrot xray hotel india juliet kilo lima"
     merged, seams, warnings = merge_segment_texts([s1, s2])
-    check("recouvrement approximatif : texte fusionné",
+    check("approximate overlap: merged text",
           merged == "alpha bravo charlie delta echo foxtrot golf hotel "
                     "india juliet kilo lima", merged)
-    check("recouvrement approximatif : k=4, score=0.75, fiable",
+    check("approximate overlap: k=4, score=0.75, reliable",
           seams[0]["overlap_words"] == 4 and abs(seams[0]["score"] - 0.75) < 1e-9
           and seams[0]["reliable"], str(seams[0]))
-    check("recouvrement approximatif : mot substitué écarté, mots originaux préservés",
+    check("approximate overlap: substituted word discarded, original words preserved",
           "xray" not in merged.split() and merged.split().count("golf") == 1, merged)
 
-    # 3. normalisation casse/ponctuation ; mots originaux préservés dans la sortie
+    # 3. case/punctuation/accent normalization; original words preserved in output
     s1 = "Voici le Nouveau Système."
     s2 = "le nouveau système est prêt"
     merged, seams, warnings = merge_segment_texts([s1, s2])
-    check("casse/ponctuation : texte fusionné",
+    check("case/punctuation/accents: merged text",
           merged == "Voici le Nouveau Système. est prêt", merged)
-    check("casse/ponctuation : k=3, score=1.0, fiable",
+    check("case/punctuation/accents: k=3, score=1.0, reliable",
           seams[0]["overlap_words"] == 3 and seams[0]["score"] == 1.0
           and seams[0]["reliable"], str(seams[0]))
 
-    # 4. chaîne de trois segments
+    # 4. chain of three segments
     s1 = "the sun rises over the green hills"
     s2 = "the green hills are calm in spring"
     s3 = "calm in spring the flowers bloom"
     merged, seams, warnings = merge_segment_texts([s1, s2, s3])
-    check("chaîne de 3 segments : texte fusionné",
+    check("3-segment chain: merged text",
           merged == "the sun rises over the green hills are calm in spring "
                     "the flowers bloom", merged)
-    check("chaîne de 3 segments : 2 jonctions fiables",
+    check("3-segment chain: 2 reliable seams",
           len(seams) == 2 and all(s["reliable"] for s in seams), str(seams))
 
-    # 5. aucun recouvrement fiable -> concaténation directe signalée
+    # 5. no reliable overlap -> flagged direct concatenation
     merged, seams, warnings = merge_segment_texts(["alpha bravo charlie delta",
                                                    "one two three four"])
-    check("sans recouvrement : concaténation directe",
+    check("no overlap: direct concatenation",
           merged == "alpha bravo charlie delta one two three four", merged)
-    check("sans recouvrement : jonction non fiable + avertissement",
+    check("no overlap: unreliable seam + warning",
           not seams[0]["reliable"] and len(warnings) == 1, str((seams, warnings)))
 
-    # 6. segment vide
+    # 6. empty segment
     merged, seams, warnings = merge_segment_texts(["alpha bravo", "", "charlie delta"])
-    check("segment vide : pas de crash, jonctions signalées",
+    check("empty segment: no crash, seams flagged",
           merged == "alpha bravo charlie delta" and len(seams) == 2
           and all(not s["reliable"] for s in seams) and len(warnings) == 2,
           str((merged, seams, warnings)))
 
-    # 7. seuil de similarité respecté (même entrée qu'au test 2, seuil 0.9)
+    # 7. similarity threshold respected (same input as test 2, threshold 0.9)
     s1 = "alpha bravo charlie delta echo foxtrot golf hotel"
     s2 = "echo foxtrot xray hotel india juliet kilo lima"
     merged, seams, warnings = merge_segment_texts([s1, s2], threshold=0.9)
-    check("seuil : score 0.75 < 0.9 -> jonction non fiable, concaténation signalée",
+    check("threshold: score 0.75 < 0.9 -> unreliable seam, flagged concatenation",
           not seams[0]["reliable"] and len(warnings) == 1 and merged == s1 + " " + s2,
           str((seams[0], merged)))
 
     if failures:
-        print(f"Self-test : {len(failures)} échec(s) : {failures}")
+        print(f"Self-test: {len(failures)} failure(s): {failures}")
         return 1
-    print("Self-test : tous les tests passent.")
+    print("Self-test: all tests passed.")
     return 0
 
 
 # ---------------------------------------------------------------------------
-# Programme principal
+# Main program
 # ---------------------------------------------------------------------------
 
 def main():
     ap = argparse.ArgumentParser(
-        description="Validation des clips long_concatenated par segmentation "
-                    "réelle (défaut 12 s / recouvrement 2 s), transcription ANE "
-                    "via ane_batch_validate.py, puis fusion des textes de segments.",
+        description="Validation of long_concatenated clips via real segmentation "
+                    "(default 12 s / 2 s overlap), ANE transcription via "
+                    "ane_batch_validate.py, and segment text merging.",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter)
     ap.add_argument("--manifest", type=Path,
                     default=validation_dir() / "manifest.json",
-                    help="manifeste de validation source")
+                    help="source validation manifest")
     ap.add_argument("--output-dir", type=Path,
                     default=validation_dir() / "ane",
-                    help="racine des résultats fusionnés <output-dir>/<config>/<clip>/ "
-                         "(même défaut que ane_batch_validate.py)")
+                    help="root of merged results <output-dir>/<config>/<clip>/ "
+                         "(same default as ane_batch_validate.py)")
     ap.add_argument("--segments-dir", type=Path, default=None,
-                    help="segments WAV + manifeste dérivé "
-                         "(défaut: <manifest.parent>/segments)")
+                    help="WAV segments + derived manifest "
+                         "(default: <manifest.parent>/segments)")
     ap.add_argument("--configs", nargs="+", choices=tuple(CONFIGS), default=["pal4"],
-                    help="configs ANE exécutées séquentiellement")
+                    help="ANE configs executed sequentially")
     ap.add_argument("--names", nargs="*", default=None,
-                    help="ne traiter que ces clips long_concatenated")
+                    help="only process these long_concatenated clips")
     ap.add_argument("--segment-seconds", type=float, default=12.0,
-                    help="durée d'un segment")
+                    help="segment duration")
     ap.add_argument("--overlap-seconds", type=float, default=2.0,
-                    help="recouvrement entre segments consecutifs")
+                    help="overlap between consecutive segments")
     ap.add_argument("--encoder", type=Path,
                     default=Path("assets/ane/encoder3000/encoder.aimodel"),
-                    help="asset encodeur ANE transmis à ane_batch_validate.py")
+                    help="ANE encoder asset passed to ane_batch_validate.py")
     ap.add_argument("--t-mel", type=int, default=3000,
-                    help="frames mel de l'encodeur (--t-mel d'ane_batch_validate.py)")
+                    help="encoder mel frames (--t-mel for ane_batch_validate.py)")
     ap.add_argument("--spec-draft", type=int, default=32,
-                    help="token de draft spéculatif (-1 = désactivé)")
+                    help="speculative draft token (-1 = disabled)")
     ap.add_argument("--prefill-qlen", type=int, choices=(8, 16, 64), default=None,
-                    help="qlen de prefill (défaut: valeur par config d'ane_batch_validate.py)")
+                    help="prefill qlen (default: per-config value from ane_batch_validate.py)")
     ap.add_argument("--fusion-threshold", type=float, default=FUSION_THRESHOLD,
-                    help="seuil de similarité pour un recouvrement fiable "
-                         f"(min {MIN_OVERLAP_WORDS} mots, max {MAX_OVERLAP_WORDS} mots)")
+                    help="similarity threshold for a reliable overlap "
+                         f"(min {MIN_OVERLAP_WORDS} words, max {MAX_OVERLAP_WORDS} words)")
     ap.add_argument("--skip-existing", action="store_true",
-                    help="reprise : saute les segments déjà transcrits et les clips "
-                         "dont la fusion est déjà présente")
+                    help="resume: skip already transcribed segments and clips "
+                         "whose merged output is already present")
     ap.add_argument("--prepare-only", action="store_true",
-                    help="génère les segments + le manifeste dérivé sans lancer l'ANE")
+                    help="generate segments + derived manifest without running ANE")
     ap.add_argument("--self-test", action="store_true",
-                    help="tests synthétiques de la fonction de fusion "
-                         "(sans audio ni modèle)")
+                    help="synthetic tests of the fusion function (no audio or model)")
     args = ap.parse_args()
 
     if args.self_test:
         return run_self_test()
 
     if not (0 < args.overlap_seconds < args.segment_seconds):
-        ap.error("il faut 0 < --overlap-seconds < --segment-seconds")
+        ap.error("must satisfy 0 < --overlap-seconds < --segment-seconds")
     if not (0.0 <= args.fusion_threshold <= 1.0):
-        ap.error("--fusion-threshold doit être dans [0, 1]")
+        ap.error("--fusion-threshold must be in [0, 1]")
 
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     segments_dir = args.segments_dir or (args.manifest.parent / "segments")
@@ -463,12 +460,12 @@ def main():
                 if clip.get("kind") == "long_concatenated"
                 and (args.names is None or name in args.names)]
     if not selected:
-        raise ValueError("aucun clip long_concatenated sélectionné dans le manifeste")
+        raise ValueError("no long_concatenated clip selected in manifest")
 
-    print(f"Préparation des segments dans {segments_dir} ...", flush=True)
+    print(f"Preparing segments in {segments_dir} ...", flush=True)
     plans, derived_path = prepare_segments(args, manifest, selected, segments_dir)
     total_seg = sum(len(m) for m in plans.values())
-    print(f"Manifeste dérivé : {derived_path} ({total_seg} segments)", flush=True)
+    print(f"Derived manifest: {derived_path} ({total_seg} segments)", flush=True)
     if args.prepare_only:
         return 0
 
@@ -479,22 +476,22 @@ def main():
             out_clip = args.output_dir / config / name
             done = [out_clip / f for f in ("text.txt", "timing.json", "segments.json")]
             if args.skip_existing and all(p.exists() for p in done):
-                print(f"SKIP {config}/{name} (fusion déjà présente dans {out_clip})",
+                print(f"SKIP {config}/{name} (merged output already present in {out_clip})",
                       flush=True)
                 continue
             t0 = time.perf_counter()
             rc = run_ane_batch(args, derived_path, segments_dir, config, name,
                                len(plans[name]), prefill_qlen)
             if rc != 0:
-                errors.append(f"{config}/{name}: ane_batch_validate.py a échoué (rc={rc})")
-                print(f"ERREUR {config}/{name}: ane_batch_validate.py rc={rc}", flush=True)
+                errors.append(f"{config}/{name}: ane_batch_validate.py failed (rc={rc})")
+                print(f"ERROR {config}/{name}: ane_batch_validate.py rc={rc}", flush=True)
                 continue
             texts, timings, seg_errors = read_segment_outputs(
                 segments_dir, config, name, plans[name])
             if seg_errors:
                 errors.extend(f"{config}/{name}: {e}" for e in seg_errors)
                 for e in seg_errors:
-                    print(f"ERREUR {config}/{name} {e}", flush=True)
+                    print(f"ERROR {config}/{name} {e}", flush=True)
                 continue
             t_f0 = time.perf_counter()
             merged_text, seams, warnings = merge_segment_texts(
@@ -543,10 +540,9 @@ def main():
                 "timed_out": False,
                 "fusion_seconds": round(fusion_s, 4),
                 "merged_words": len(merged_text.split()),
-                # Une fusion avec avertissements est une concaténation directe :
-                # le texte peut dupliquer ou perdre des mots aux coutures. On le
-                # signale dans le timing pour que les métriques ne soient pas
-                # interprétées comme une mesure de qualité du modèle.
+                # A merge with warnings is a direct concatenation: text may
+                # duplicate or drop words at seams. Record this in timing so
+                # metrics are not interpreted as a measurement of model quality.
                 "fusion_reliable": not warnings,
                 "fusion_warnings": warnings,
                 "fusion_seams": seams,
@@ -570,9 +566,9 @@ def main():
                     for i, m in enumerate(plans[name])
                 ],
                 "fusion": {
-                    "method": "meilleur recouvrement suffixe(texte accumulé)/"
-                              "prefixe(segment) sur mots normalisés, similarité "
-                              "SequenceMatcher, k de 30 à 1 mots",
+                    "method": "best overlap suffix(accumulated text)/"
+                              "prefix(segment) on normalized words, SequenceMatcher "
+                              "similarity, k from 30 down to 1 words",
                     "threshold": args.fusion_threshold,
                     "min_overlap_words": MIN_OVERLAP_WORDS,
                     "max_overlap_words": MAX_OVERLAP_WORDS,
@@ -583,17 +579,17 @@ def main():
             }
             (out_clip / "segments.json").write_text(
                 json.dumps(segments_doc, ensure_ascii=False, indent=2), encoding="utf-8")
-            state = "OK" if not warnings else "FUSION NON FIABLE"
-            print(f"{state} {config}/{name}: {n} segments fusionnés en {wall_total:.1f} s "
+            state = "OK" if not warnings else "UNRELIABLE FUSION"
+            print(f"{state} {config}/{name}: {n} segments merged in {wall_total:.1f} s "
                   f"-> {out_clip / 'text.txt'}", flush=True)
             if warnings:
-                print(f"  /!\\ {len(warnings)} couture(s) non fiable(s) : le WER de ce clip "
-                      "mesure la fusion, pas le modèle. Préférer le direct ou revoir le "
-                      "découpage.", flush=True)
-            print(f"  texte: {merged_text[:160]}", flush=True)
+                print(f"  /!\\ {len(warnings)} unreliable seam(s): the WER of this clip "
+                      "measures the merge, not the model. Prefer direct mode or adjust "
+                      "slicing.", flush=True)
+            print(f"  text: {merged_text[:160]}", flush=True)
 
     if errors:
-        print(f"\n{len(errors)} erreur(s) :", file=sys.stderr)
+        print(f"\n{len(errors)} error(s):", file=sys.stderr)
         for e in errors:
             print(f"  - {e}", file=sys.stderr)
         return 1

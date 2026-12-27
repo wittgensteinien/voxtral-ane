@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests du validateur release powermetrics avec horloges synthétiques."""
+"""Tests for the release powermetrics validator with synthetic clocks."""
 from __future__ import annotations
 
 import json
@@ -164,7 +164,7 @@ class ValidateCaptureTest(unittest.TestCase):
             timing.unlink()
             validated = release.validate_capture(raw, timing, doc, doc["powermetrics"])
             self.assertFalse(validated["parsed"])
-            self.assertIn("illisible", validated["error"])
+            self.assertIn("unreadable", validated["error"])
 
     def test_missing_absolute_run_timestamp_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -187,7 +187,7 @@ class ValidateCaptureTest(unittest.TestCase):
             doc["powermetrics"]["timing_sha256"] = legacy.sha256_file(timing)
             validated = release.validate_capture(raw, timing, doc, doc["powermetrics"])
             self.assertFalse(validated["parsed"])
-            self.assertIn("gigue", validated["error"])
+            self.assertIn("jitter", validated["error"])
 
     def test_insufficient_hot_coverage_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -197,7 +197,7 @@ class ValidateCaptureTest(unittest.TestCase):
             doc["runs"][0]["end_unix"] = BASE - 9.0
             validated = release.validate_capture(raw, timing, doc, doc["powermetrics"])
             self.assertFalse(validated["parsed"])
-            self.assertIn("couverture", validated["error"])
+            self.assertIn("coverage", validated["error"])
 
     def test_raw_sha_mismatch_is_refused(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -227,7 +227,7 @@ class ValidateCaptureTest(unittest.TestCase):
             validated = release.validate_capture(raw, timing, doc, doc["powermetrics"])
             self.assertFalse(validated["parsed"])
             self.assertFalse(validated["format_valid"])
-            self.assertIn("manquantes", validated["error"])
+            self.assertIn("missing", validated["error"])
 
 
 class ReleaseReportTest(unittest.TestCase):
@@ -255,9 +255,9 @@ class ReleaseReportTest(unittest.TestCase):
             comparison = report["comparisons"][0]
             self.assertAlmostEqual(comparison["wall_speedup_spec32_vs_hf"], 4.0)
             markdown = release.render_release_markdown(report)
-            self.assertIn("alignement absolu validé", markdown)
-            self.assertIn("release_power_metrics_validated` : **True**", markdown)
-            self.assertIn("Couverture", markdown)
+            self.assertIn("validated absolute alignment", markdown)
+            self.assertIn("release_power_metrics_validated`: **True**", markdown)
+            self.assertIn("Coverage", markdown)
             self.assertTrue(markdown.endswith("\n"))
             self.assertFalse(markdown.endswith("\n\n"))
 
@@ -279,7 +279,7 @@ class ReleaseReportTest(unittest.TestCase):
             }), encoding="utf-8")
             mixed_path = results / "ane-pal4-spec32" / "fr_10.json"
             mixed = json.loads(mixed_path.read_text(encoding="utf-8"))
-            mixed["source_tree_sha256"] = "autre-campagne"
+            mixed["source_tree_sha256"] = "other-campaign"
             mixed_path.write_text(json.dumps(mixed), encoding="utf-8")
             report = release.build_release_report(results, logs)
             self.assertFalse(report["release_power_metrics_validated"])

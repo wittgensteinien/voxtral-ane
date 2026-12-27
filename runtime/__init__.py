@@ -1,1 +1,1 @@
-"""Paquet runtime de neural-voxtral."""
+"""Runtime package for neural-voxtral."""

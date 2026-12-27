@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
-"""Capture powermetrics avec timestamps absolus de réception des échantillons.
+"""Captures powermetrics output with absolute sample receipt timestamps.
 
-Le script est lancé par eval/bench_gpu_vs_ane.py dans le TTY courant et dans un
-groupe de processus dédié. Il lance ``sudo -n powermetrics`` sans créer de
-nouvelle session, active le buffering ligne par ligne (``-b 1``), recopie le
-brut sur stdout et écrit un sidecar JSONL ``powermetrics-receipt/1``.
+This script is launched by eval/bench_gpu_vs_ane.py in the current TTY and in a
+dedicated process group. It runs ``sudo -n powermetrics`` without creating a
+new session, enables line buffering (``-b 1``), copies the raw stream to stdout,
+and writes a ``powermetrics-receipt/1`` JSONL sidecar.
 
-Chaque en-tête est horodaté immédiatement après ``readline()`` avec
-``time.time()`` et ``time.monotonic()``. Le sidecar permet ensuite de valider
-l'alignement avec les débuts/fins absolus des runs chauds ; il ne fabrique aucune
-valeur de puissance et ne modifie pas les mesures du brut.
+Each header is timestamped immediately after ``readline()`` with ``time.time()``
+and ``time.monotonic()``. The sidecar then enables validation of alignment with
+the absolute start/end timestamps of hot runs; it fabricates no power values and
+does not alter the raw measurements.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ HEADER_RE = re.compile(
 
 
 def timing_path_for(raw_path: Path) -> Path:
-    """Sidecar JSONL associé à un brut ``*.powermetrics.raw``."""
+    """JSONL sidecar associated with a raw ``*.powermetrics.raw`` file."""
     raw_path = Path(raw_path)
     name = raw_path.name
     if name.endswith(".powermetrics.raw"):
@@ -43,7 +43,7 @@ def timing_path_for(raw_path: Path) -> Path:
 
 
 def powermetrics_argv(samplers: str, sample_rate_ms: int, sample_count: int) -> list[str]:
-    """Construit la commande racine, avec line buffering explicite."""
+    """Builds the root command with explicit line buffering."""
     return [
         "sudo", "-n", "powermetrics",
         "--samplers", samplers,
@@ -69,15 +69,15 @@ def run_capture(
     stdout=None,
     handle_signals: bool = False,
 ) -> tuple[int, int]:
-    """Capture un flux et retourne ``(returncode, sample_count)``.
+    """Captures a stream and returns ``(returncode, sample_count)``.
 
-    Les injections ``popen`` et horloges permettent des tests stdlib sans sudo.
-    ``stdout`` reçoit les octets powermetrics strictement inchangés.
+    Injecting ``popen`` and clocks enables stdlib tests without sudo.
+    ``stdout`` receives the powermetrics bytes strictly unchanged.
     """
     if sample_rate_ms <= 0:
-        raise ValueError("sample_rate_ms doit être > 0")
+        raise ValueError("sample_rate_ms must be > 0")
     if sample_count == 0 or sample_count < -1:
-        raise ValueError("sample_count doit être -1 ou >= 1")
+        raise ValueError("sample_count must be -1 or >= 1")
     timing_path = Path(timing_path)
     timing_path.parent.mkdir(parents=True, exist_ok=True)
     output = stdout if stdout is not None else sys.stdout.buffer
@@ -87,8 +87,8 @@ def run_capture(
     stop_signals = []
     if handle_signals:
         def request_stop(signum, _frame):
-            # Le handler retourne : readline attend alors l'EOF du child, qui
-            # reçoit le même signal dans le groupe et termine proprement.
+            # The handler returns: readline then waits for EOF from the child,
+            # which receives the same signal in the process group and exits cleanly.
             stop_signals.append(int(signum))
 
         for sig in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP):
@@ -190,7 +190,7 @@ def main(argv=None) -> int:
         print(f"powermetrics capture error: {type(error).__name__}: {error}", file=sys.stderr)
         return 2
     if returncode != 0:
-        print(f"powermetrics a terminé avec le code {returncode} après {count} échantillons", file=sys.stderr)
+        print(f"powermetrics exited with code {returncode} after {count} samples", file=sys.stderr)
     return returncode
 
 

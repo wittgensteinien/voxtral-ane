@@ -1,25 +1,24 @@
-"""Constantes et fonctions de fusion de textes de segments (source canonique).
+"""Constants and functions for merging segment transcripts (canonical source).
 
-Extraits de eval/long_chunk_validate.py sans modification de logique : la règle
-de fusion y est documentée et validée par son `--self-test`. Ce module ne
-dépend que de la bibliothèque standard afin d'être importable par
-runtime/vad_chunking.py sans créer de cycle runtime/eval.
+Extracted from eval/long_chunk_validate.py without logic changes: the merge
+rule is documented there and validated by its `--self-test`. This module
+depends only on the standard library so that runtime/vad_chunking.py can
+import it without introducing a runtime/eval import cycle.
 
-Règle : comparaison suffixe du texte accumulé / préfixe du nouveau segment sur
-les mots normalisés (minuscules, apostrophe typographique ramenée à ', ponctuation
-de bord retirée, accents conservés) ; pour k de MAX_OVERLAP_WORDS à 1 mots,
-similarité SequenceMatcher 2*M/(len(a)+len(b)) entre les k derniers mots
-accumulés et les k premiers du segment ; meilleur k retenu (à score égal, le
-plus grand k l'emporte) ; jonction fiable si k >= MIN_OVERLAP_WORDS mots ET
-score >= FUSION_THRESHOLD.
+Rule: compare the suffix of the accumulated text against the prefix of the new
+segment on normalized words (lowercase, curly apostrophes normalized to ',
+edge punctuation stripped, accents preserved); for k from MAX_OVERLAP_WORDS
+down to 1, compute SequenceMatcher similarity 2*M/(len(a)+len(b)) between the
+last k accumulated words and the first k segment words; keep the best k (on a
+tie, the largest k wins); a seam is reliable if k >= MIN_OVERLAP_WORDS words
+AND score >= FUSION_THRESHOLD.
 """
 import difflib
 import string
 
-# Règle de fusion documentée (voir docstring) : une jonction est fiable si le
-# meilleur recouvrement porte sur au moins MIN_OVERLAP_WORDS mots ET atteint le
-# seuil de similarité FUSION_THRESHOLD ; la recherche est bornée à
-# MAX_OVERLAP_WORDS mots.
+# Documented merge rule (see docstring): a seam is reliable if the best overlap
+# covers at least MIN_OVERLAP_WORDS words AND reaches the similarity threshold
+# FUSION_THRESHOLD; the search is bounded by MAX_OVERLAP_WORDS words.
 FUSION_THRESHOLD = 0.55
 MIN_OVERLAP_WORDS = 3
 MAX_OVERLAP_WORDS = 30
@@ -28,36 +27,34 @@ _PUNCT_BORD = string.punctuation + "«»“”‘’…—–"
 
 
 # ---------------------------------------------------------------------------
-# Fusion des textes de segments
+# Segment text merging
 # ---------------------------------------------------------------------------
 
 def normalize_word(word):
-    """Forme normalisée pour la comparaison : minuscules, apostrophes
-    typographiques ramenées à ', ponctuation retirée en bord de mot.
-    Les accents sont conservés."""
+    """Normalized form for comparison: lowercase, curly apostrophes normalized
+    to ', edge punctuation stripped. Accents are preserved."""
     return word.lower().replace("’", "'").replace("‘", "'").strip(_PUNCT_BORD)
 
 
 def tokenize(text):
-    """Retourne (tokens originaux, forme normalisée de chaque token)."""
+    """Return (original tokens, normalized form of each token)."""
     tokens = text.split()
     return tokens, [normalize_word(t) for t in tokens]
 
 
 def word_similarity(a, b):
-    """Similarité entre deux séquences de mots normalisés : ratio
-    SequenceMatcher 2*M/(len(a)+len(b)) — 1.0 si identiques, 0.0 si aucun
-    mot commun."""
+    """Similarity between two sequences of normalized words: SequenceMatcher
+    ratio 2*M/(len(a)+len(b)) — 1.0 if identical, 0.0 if no shared words."""
     if not a or not b:
         return 0.0
     return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
 def find_overlap(acc_words, seg_words, max_words=MAX_OVERLAP_WORDS):
-    """Meilleur recouvrement suffixe/prefixe : pour k décroissant de max_words
-    à 1, compare les k derniers mots du texte accumulé aux k premiers mots du
-    segment. Retourne (k, score) ; (0, 0.0) si aucun mot commun. À score égal,
-    le plus grand k l'emporte (parcours décroissant, comparaison stricte)."""
+    """Best suffix/prefix overlap: for k descending from max_words to 1,
+    compare the last k words of the accumulated text to the first k words of
+    the segment. Returns (k, score); (0, 0.0) if no common words. On a tie,
+    the largest k wins (descending scan, strict comparison)."""
     best_k, best_score = 0, 0.0
     for k in range(min(max_words, len(acc_words), len(seg_words)), 0, -1):
         score = word_similarity(acc_words[-k:], seg_words[:k])

@@ -1,19 +1,19 @@
-"""Détection de dégénérescence et VAD-énergie, sans dépendance ANE.
+"""Degeneracy detection and energy-based VAD, with no ANE dependency.
 
-Règles volontairement explicites et testables :
-- VAD : trames de 30 ms, hop 10 ms ; bruit = 20e percentile des dBFS ;
-  marge = clamp(0,35 × (pic des trames - bruit), 3…18 dB). Le plancher
-  absolu est configurable (`threshold_db`, -80 dBFS par défaut) ; la parole
-  doit former au moins 120 ms continus et occuper au moins 2 % des trames.
-- Attente : fraction des tokens générés égaux à 32 ou 33 ; alerte si > 90 %.
-  L'exclusion du BOS initial `1` est explicite avec `strip_bos=True` pour les
-  sorties HF ; les IDs ANE ne doivent pas être modifiés implicitement.
-- Répétition : ratio zlib brut/compressé >= 2,4 sur au moins 80 caractères,
-  ou un 4-gramme de tokens répété trois fois consécutives.
-- Token invalide : le token spécial vide/padding `0` est toujours signalé.
-- Le repli n'est déclenché que si la VAD détecte de la parole ET qu'au moins
-  une condition de dégénérescence est vraie. Ce VAD-énergie n'est pas un
-  classifieur sémantique parole/musique.
+Intentionally explicit and testable rules:
+- VAD: 30 ms frames, 10 ms hop; noise = 20th percentile of frame dBFS;
+  margin = clamp(0.35 * (frame peak - noise), 3..18 dB). The absolute floor
+  is configurable (`threshold_db`, -80 dBFS by default); speech must span at
+  least 120 ms continuously and cover at least 2% of frames.
+- Waiting: fraction of generated tokens equal to 32 or 33; alert if > 90%.
+  Excluding the initial BOS `1` is explicit with `strip_bos=True` for HF
+  outputs; ANE IDs must not be modified implicitly.
+- Repetition: raw/compressed zlib ratio >= 2.4 on at least 80 characters,
+  or a token 4-gram repeated three consecutive times.
+- Invalid token: the empty/padding special token `0` is always flagged.
+- Fallback triggers only if VAD detects speech AND at least one degeneracy
+  condition holds. This energy-based VAD is not a semantic speech/music
+  classifier.
 """
 from __future__ import annotations
 
@@ -24,11 +24,11 @@ from collections import Counter
 import numpy as np
 
 WAIT_TOKENS = frozenset({32, 33})
-INVALID_TOKENS = frozenset({0})  # token spécial vide / padding, jamais une sortie texte valide
+INVALID_TOKENS = frozenset({0})  # empty/padding special token, never a valid text output
 
 
 def frame_dbfs(wav: np.ndarray, sr: int, frame_ms: int = 30, hop_ms: int = 10) -> np.ndarray:
-    """Niveau RMS dBFS par trame, avec trames incomplètes ignorées."""
+    """Per-frame RMS level in dBFS, ignoring incomplete trailing frames."""
     wav = np.asarray(wav, dtype=np.float32).reshape(-1)
     if not len(wav):
         return np.array([-240.0], dtype=np.float32)
@@ -55,14 +55,14 @@ def energy_vad(
     frame_ms: int = 30,
     hop_ms: int = 10,
 ) -> dict:
-    """VAD-énergie avec bruit adaptatif ; `threshold_db=None` retire le plancher."""
+    """Energy-based VAD with adaptive noise floor; `threshold_db=None` removes the floor."""
     db = frame_dbfs(wav, sr, frame_ms=frame_ms, hop_ms=hop_ms)
     noise = float(np.percentile(db, 20))
     peak = float(db.max())
     dynamic = max(0.0, peak - noise)
-    # Seuil relatif : les fichiers FLEURS peuvent avoir 40 dB de différence
-    # de niveau entre eux. Le plancher absolu est appliqué seulement s'il est
-    # demandé, afin que `None` et les valeurs < -80 soient réellement utilisables.
+    # Relative threshold: FLEURS clips can differ by 40 dB in level. The
+    # absolute floor is applied only when requested so that `None` and values
+    # below -80 actually take effect.
     relative_margin = min(float(max_margin_db), max(float(min_margin_db), 0.35 * dynamic))
     threshold = noise + relative_margin
     if threshold_db is not None:
@@ -73,7 +73,7 @@ def energy_vad(
         current = current + 1 if value else 0
         longest = max(longest, current)
     hop_seconds = hop_ms / 1000.0
-    # Une suite de N trames couvre (N-1) hops + une largeur de trame.
+    # A run of N frames spans (N-1) hops + one frame width.
     longest_ms = 0 if longest == 0 else (longest - 1) * hop_ms + frame_ms
     duration_seconds = max(len(wav) / sr, hop_seconds)
     speech_seconds = float(active.sum()) * hop_seconds
@@ -115,7 +115,7 @@ def _tokens(text: str) -> list[str]:
 
 
 def repeated_ngram(text: str, n: int = 4, repeats: int = 3) -> bool:
-    """Détecte `repeats` blocs consécutifs identiques de `n` tokens."""
+    """Detect `repeats` consecutive identical blocks of `n` tokens."""
     tokens = _tokens(text)
     if len(tokens) < n * repeats:
         return False
@@ -137,7 +137,7 @@ def detect_degeneracy(
     compression_threshold: float = 2.4,
     strip_bos: bool = False,
 ) -> dict:
-    """Retourne les raisons et mesures ; `triggered` inclut toujours le gate VAD."""
+    """Return reasons and measurements; `triggered` always includes the VAD gate."""
     stripped = (text or "").strip()
     ids = list(generated_ids or [])
     wait = waiting_ratio(ids, strip_bos=strip_bos)

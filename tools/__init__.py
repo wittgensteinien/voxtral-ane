@@ -1,1 +1,1 @@
-"""Paquet tools de neural-voxtral."""
+"""neural-voxtral tools package."""

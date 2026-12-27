@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests purs du découpage VAD et de la fusion (sans ANE)."""
+"""Pure tests for VAD chunking and merging (no ANE)."""
 from __future__ import annotations
 
 import asyncio
@@ -65,18 +65,18 @@ class VadChunkingTest(unittest.TestCase):
     def test_merge_without_overlap_preserves_words_and_flags_duplication(self):
         segments = [{"overlap_seconds": 0.0}, {"overlap_seconds": 0.0}]
         merged, seams, warnings = merge_vad_texts(
-            ["un deux trois quatre", "un deux trois quatre cinq"], segments
+            ["one two three four", "one two three four five"], segments
         )
-        self.assertEqual(merged, "un deux trois quatre un deux trois quatre cinq")
+        self.assertEqual(merged, "one two three four one two three four five")
         self.assertFalse(seams[0]["reliable"])
         self.assertTrue(warnings)
 
     def test_merge_with_overlap_removes_exact_duplicate(self):
         segments = [{"overlap_seconds": 0.0}, {"overlap_seconds": 0.5, "forced_seam": True}]
         merged, seams, warnings = merge_vad_texts(
-            ["un deux trois quatre cinq", "trois quatre cinq six sept"], segments
+            ["one two three four five", "three four five six seven"], segments
         )
-        self.assertEqual(merged, "un deux trois quatre cinq six sept")
+        self.assertEqual(merged, "one two three four five six seven")
         self.assertTrue(seams[0]["reliable"])
         self.assertFalse(warnings)
 
@@ -131,7 +131,7 @@ class VadChunkingTest(unittest.TestCase):
     def test_read_result_restores_detection_and_attempts(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            (directory / "text.txt").write_text("bonjour", encoding="utf-8")
+            (directory / "text.txt").write_text("hello", encoding="utf-8")
             (directory / "generated_ids.json").write_text("[1, 2]", encoding="utf-8")
             (directory / "timing.json").write_text(
                 json.dumps({"total_seconds": 1.0, "attempts": [{"attempt": "initial"}]}),
@@ -153,7 +153,7 @@ class VadChunkingTest(unittest.TestCase):
     def test_read_result_without_detection_is_explicitly_empty(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)
-            (directory / "text.txt").write_text("bonjour", encoding="utf-8")
+            (directory / "text.txt").write_text("hello", encoding="utf-8")
             (directory / "generated_ids.json").write_text("[1, 2]", encoding="utf-8")
             (directory / "timing.json").write_text(
                 json.dumps({"total_seconds": 1.0, "attempts": [{"attempt": "initial"}]}),
@@ -200,7 +200,7 @@ class VadChunkingTest(unittest.TestCase):
                 "transcription_sha256": "weights-a",
             }
             result = {
-                "text": "bonjour",
+                "text": "hello",
                 "generated_ids": [1, 2],
                 "timing": {"attempts": []},
                 "initial_detection": None,
@@ -208,7 +208,7 @@ class VadChunkingTest(unittest.TestCase):
                 "attempts": [],
             }
             write_result(directory, result, fingerprint)
-            self.assertEqual(read_reusable_result(directory, fingerprint)["text"], "bonjour")
+            self.assertEqual(read_reusable_result(directory, fingerprint)["text"], "hello")
             changed = dict(fingerprint, plan_sha256="plan-b")
             self.assertIsNone(read_reusable_result(directory, changed))
             (directory / "fingerprint.json").unlink()
@@ -216,7 +216,7 @@ class VadChunkingTest(unittest.TestCase):
 
     def test_strict_json_masks_home_paths_in_error_strings(self):
         home = str(Path.home())
-        sanitized = strict_json({"error": f"échec dans {home}/tmp/asset"})
+        sanitized = strict_json({"error": f"failure in {home}/tmp/asset"})
         self.assertNotIn(home, sanitized["error"])
 
     def test_truncated_wav_is_a_clip_level_value_error(self):
@@ -283,7 +283,7 @@ class VadChunkingTest(unittest.TestCase):
         root = validation_dir()
         manifest_path = root / "manifest.json"
         if not manifest_path.exists():
-            self.skipTest("corpus long absent")
+            self.skipTest("long corpus absent")
         manifest = json.loads(manifest_path.read_text())
         expected = {"fr_long_24": 3, "en_long_35": 5, "en_long_58": 8}
         for name, count in expected.items():

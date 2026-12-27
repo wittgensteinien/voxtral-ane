@@ -1,29 +1,29 @@
 #!/usr/bin/env python3
-"""Exporte le lm_head Voxtral (embeddings liés) en asset Core AI séparé, fully-static.
+"""Export the Voxtral lm_head (tied embeddings) as a separate, fully-static Core AI asset.
 
-Pourquoi un asset séparé : dans le graphe `extend` du décodeur, le lm_head déquantize la
-table d'embedding int8 complète ([131072, 1, 3072] -> intermédiaire fp16 de 805 Mo) ;
-fusionné au transformer 26 couches, l'inférence ANE avorte (erreur 47/0x15). Ici le
-graphe est réduit à UNE matmul avec la table fp16 **bakée en constante** (déquantifiée
-sur l'hôte avec les mêmes fonctions quantize/dequantize que l'export du décodeur ->
-valeurs identiques à ce que le graphe décodeur calculerait) : pas d'intermédiaire de
-dequant, pas d'input table (pas de souci d'interleave), programme minimal.
+Why a separate asset: in the decoder's `extend` graph, lm_head dequantizes the
+full int8 embedding table ([131072, 1, 3072] -> 805 MB fp16 intermediate); when
+fused with the 26-layer transformer, ANE inference aborts (error 47/0x15). Here
+the graph is reduced to a SINGLE matmul with the fp16 table **baked as a constant**
+(dequantized on host using the exact same quantize/dequantize functions as the
+decoder export -> values identical to what the decoder graph would compute): no
+dequant intermediate, no table input (no interleaving issues), minimal program.
 
-Fonction `lm_head` :
-  input  : hidden [1, 8, 1, 3072] fp16 (sortie `out_hidden` de l'asset décodeur)
+Function `lm_head`:
+  input  : hidden [1, 8, 1, 3072] fp16 (`out_hidden` output from the decoder asset)
   output : logits [1, 8, 1, 131072] fp16
 
-Usage (depuis la racine du projet, avec le python du venv d'export) :
+Usage (from the project root, with the export venv's python):
     python export/export_voxtral_lmhead.py \
-        --out <répertoire-de-sortie> [--query-len 8]
+        --out <output-dir> [--query-len 8]
 """
 import argparse
 import asyncio
 import sys
 from pathlib import Path
 
-# Racine du projet sur sys.path pour les imports qualifiés (tools.paths, ...),
-# que ce script soit lancé directement ou via un wrapper.
+# Project root on sys.path for qualified imports (tools.paths, ...),
+# whether this script is run directly or via a wrapper.
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
@@ -40,20 +40,20 @@ from coreai_models.primitives.ios.quantization import (
 
 from tools.paths import DEFAULT_MODEL_DIR
 
-MODEL_DIR = DEFAULT_MODEL_DIR  # défaut canonique (tools/paths.py), surchargeable via --model-dir
+MODEL_DIR = DEFAULT_MODEL_DIR  # canonical default (tools/paths.py), overridable via --model-dir
 
 
 class LmHeadModule(nn.Module):
-    """lm_head à embeddings liés : logits = table_fp16 @ hidden, table bakée en constante.
+    """Tied-embedding lm_head: logits = table_fp16 @ hidden, with table baked as a constant.
 
-    Reproduit exactement le calcul tied-embeddings de MistralExtend.forward (même
-    reshape/permute), avec la table déjà déquantifiée (dtype fp16 => le branche
-    dequant de ce calcul est sautée, comme dans le graphe d'origine pour une table fp16).
+    Reproduces the exact tied-embeddings computation from MistralExtend.forward
+    (same reshape/permute), with the table already dequantized (fp16 dtype => the
+    dequant branch is skipped, matching the original graph for an fp16 table).
     """
 
     def __init__(self, table_fp16: torch.Tensor) -> None:
         super().__init__()
-        # table_fp16 : [vocab, 1, hidden] — layout de load_embeddings.embedding_table
+        # table_fp16: [vocab, 1, hidden] — layout of load_embeddings.embedding_table
         self.register_buffer("table", table_fp16, persistent=False)
 
     def forward(self, hidden: torch.Tensor) -> torch.Tensor:
@@ -67,7 +67,7 @@ async def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model-dir", type=Path, default=MODEL_DIR)
-    ap.add_argument("--query-len", type=int, default=8, help="longueur de requête static (decode)")
+    ap.add_argument("--query-len", type=int, default=8, help="static query length (decode)")
     args = ap.parse_args()
 
     torch.set_default_dtype(torch.float16)
@@ -78,15 +78,15 @@ async def main() -> None:
     hidden = cfg["text_config"]["hidden_size"]
     print(f"lm_head: vocab={vocab} hidden={hidden} q={args.query_len}", flush=True)
 
-    # Table fp16 = déquantifiée exactement comme le graphe décodeur le fait
-    # (mêmes quantize_per_tensor / dequantize_per_tensor, mêmes poids).
+    # fp16 table = dequantized identically to the decoder graph
+    # (same quantize_per_tensor / dequantize_per_tensor, same weights).
     with safe_open(args.model_dir / "model.safetensors", framework="pt", device="cpu") as f:
         embed = f.get_tensor("language_model.model.embed_tokens.weight").to(torch.float16)
     table = embed.unsqueeze(1)  # [vocab, 1, hidden]
     int8_table, scale, zero_point = quantize_per_tensor(table, nbits=8, symmetric=True)
     table_fp16 = dequantize_per_tensor(int8_table, scale, zero_point, torch.float16)
     print(f"table: int8 {tuple(int8_table.shape)} scale={float(scale):.6e} "
-          f"-> fp16 {tuple(table_fp16.shape)} ({table_fp16.numel() * 2 / 1e6:.0f} Mo)", flush=True)
+          f"-> fp16 {tuple(table_fp16.shape)} ({table_fp16.numel() * 2 / 1e6:.0f} MB)", flush=True)
     del embed, int8_table
 
     model = LmHeadModule(table_fp16).eval()

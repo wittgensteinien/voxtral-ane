@@ -1,4 +1,4 @@
-"""Tests stdlib du chargeur HF, sans réseau ni runtime Core AI."""
+"""Stdlib tests for the HF asset loader, without network or Core AI runtime."""
 
 from __future__ import annotations
 
@@ -30,7 +30,7 @@ BUNDLE = "decoder.aimodel"
 FILE_CONTENTS = {
     f"{BUNDLE}/metadata.json": b'{"bundle": "test"}',
     f"{BUNDLE}/main.mlirb": b"mlirb\x00\x01\x02" * 37,
-    # Volontairement binaire : ce n'est pas une empreinte hexadécimale.
+    # Intentionally binary: this is not a hexadecimal digest.
     f"{BUNDLE}/main.hash": bytes([0, 1, 2, 3, 254, 255]) + b"\x00\x80",
     f"{BUNDLE}/weights.bin": b"all bundle files must be declared",
     f"{BUNDLE}/nested/vocab.json": b'{"tokens": ["a", "b"]}',
@@ -234,7 +234,7 @@ class DownloadTest(unittest.TestCase):
         write_files(self.source, FILE_CONTENTS)
         self.manifest = make_manifest(self.source)
         self.payload = write_manifest(self.source, self.manifest)
-        # Ce fichier ne doit jamais être copié par le faux client HF.
+        # This file must never be copied by the fake HF client.
         (self.source / "not-requested.txt").write_bytes(b"not requested")
         self.downloads = base / "downloads"
         self.calls = []

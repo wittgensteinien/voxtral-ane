@@ -1,4 +1,4 @@
-# Environnements Python et builds
+# Python environments and build artifacts
 env/
 .venv/
 venv/
@@ -6,7 +6,7 @@ venv/
 build/
 dist/
 
-# Poids, assets et checkouts externes locaux
+# Model weights, assets, and local external checkouts
 /assets/
 models/
 external/
@@ -19,7 +19,7 @@ external/
 *.gguf
 main.hash
 
-# Audio, features et sorties volumineuses
+# Audio, features, and large outputs
 *.wav
 *.mp3
 *.flac
@@ -37,18 +37,18 @@ __pycache__/
 .ruff_cache/
 .mypy_cache/
 
-# Caches et système
+# Caches and OS files
 .cache/
 .DS_Store
 
-# Runtime local
+# Local runtime files
 *.sock
 *.tmp
 
 # Internal release preparation (never publish)
 docs/internal/
 
-# Secrets et credentials
+# Secrets and credentials
 .env
 .env.*
 !.env.example

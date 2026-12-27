@@ -1,1 +1,1 @@
-"""Paquet export de neural-voxtral."""
+"""Export package for neural-voxtral."""

@@ -1,57 +1,58 @@
-# Perf decode ANE — findings (2026-12-23)
+# ANE Decode Perf — Findings (2026-12-23)
 
-> **Mise à jour du 24 déc. : la palettisation 4-bit change ces conclusions.** La config
-> 2×13L palettisée atteint **37,5–37,9 tok/s** en spéculatif et supprime les switches dans le
-> bench. Voir **`docs/PALETTIZATION-2026-12-24.md`**. Les mesures ci-dessous restent
-> valables pour les assets fp16 initiaux, pas pour la nouvelle config.
+> **Dec 24 update: 4-bit palettization changes these conclusions.** The palettized
+> 2×13L config reaches **37.5–37.9 tok/s** with speculative decoding and eliminates
+> switches in the benchmark. See **`docs/PALETTIZATION-2026-12-24.md`**. The
+> measurements below remain valid for the initial fp16 assets, not for the new config.
 
-Pipeline 100 % ANE **fonctionnel et validé contre HF** (transcription identique, teacher-forced
-argmax 108/108, cos min 0,9999). Vitesse actuelle : **0,48 tok/s** (2,07 s/token).
-Commande pipeline : voir `scripts/build_assets.sh` (section « Pipeline »).
+100% ANE pipeline **working and validated against HF** (identical transcription,
+teacher-forced argmax 108/108, min cosine 0.9999). Current speed: **0.48 tok/s**
+(2.07 s/token). Pipeline command: see `scripts/build_assets.sh` ("Pipeline" section).
 
-## Mesures (scripts/bench_*.py)
+## Measurements (scripts/bench_*.py)
 
-| Mesure | Valeur |
+| Metric | Value |
 |---|---|
-| extend_512_8 résident (7 couches) | ~32 ms, **quasi plat en qlen** (q=64 ≈ 35 ms) |
-| lm_head résident (q=8) | ~18 ms |
-| gather résident | ~0,5 ms |
-| **Switch inter-assets** | **~600 ms FIXE** (0,8 Go → 579 ms ; 1,7 Go → 650 ms) |
-| Switch intra-asset (gather↔extend) | gratuit |
-| Capacité de résidence multi-programmes | ≈ 3,2–3,4 Go (2,5 Go OK ; 3,2 Go OK après warmup ; 3,4 Go thrash) |
+| Resident extend_512_8 (7 layers) | ~32 ms, **nearly flat in qlen** (q=64 ≈ 35 ms) |
+| Resident lm_head (q=8) | ~18 ms |
+| Resident gather | ~0.5 ms |
+| **Inter-asset switch** | **~600 ms FIXED** (0.8 GB → 579 ms; 1.7 GB → 650 ms) |
+| Intra-asset switch (gather↔extend) | free |
+| Multi-program residency capacity | ≈ 3.2–3.4 GB (2.5 GB OK; 3.2 GB OK after warmup; 3.4 GB thrashes) |
 
-- Le coût résident = streaming des poids (~53 Go/s) ; le compute est quasi gratuit
-  (d'où le plateau en qlen : q=64 coûtes presque aussi cher que q=8).
-- Le switch n'est **pas** proportionnel aux octets ni lié à la pression RAM
-  (retesté avec 7,7 Go libres : identique). Pas de knob mémoire dans l'API runtime
-  (`SpecializationOptions` = compute units seulement).
-- Working set du pipeline : 4 chunks (6,4 Go) + lm_head (0,8 Go) ≈ 7,2 Go ≫ cap 3,3 Go
-  → thrash systématique → ~4 switches × 600 ms ≈ 2,1 s/token. **C'est toute la lenteur.**
-- `extend` exige l'input `embedding_table` (402 Mo, inutilisé par le graphe en
-  `--split-lm-head`). Réutiliser le **même** objet NDArray : des wrappers frais autour de
-  la table → SEGFAULT du runtime (exit 139).
+- Resident cost = weight streaming (~53 GB/s); compute is nearly free (hence the
+  flat qlen curve: q=64 costs almost the same as q=8).
+- Switching is **not** proportional to bytes and not tied to RAM pressure (re-tested
+  with 7.7 GB free: identical). No memory knob in the runtime API
+  (`SpecializationOptions` = compute units only).
+- Pipeline working set: 4 chunks (6.4 GB) + lm_head (0.8 GB) ≈ 7.2 GB ≫ 3.3 GB cap
+  → systematic thrashing → ~4 switches × 600 ms ≈ 2.1 s/token. **This accounts for
+  all the slowness.**
+- `extend` requires the `embedding_table` input (402 MB, unused by the graph under
+  `--split-lm-head`). Reuse the **same** NDArray object: fresh wrappers around the
+  table → runtime SEGFAULT (exit 139).
 
-## Limite de couches ANE (important)
+## ANE layer limit (important)
 
-| Config | Compile | Inférence |
+| Config | Compile | Inference |
 |---|---|---|
-| 7 couches (chunk) | OK | OK (~32 ms) |
-| **13 couches** | OK | **OK** (~60 ms résident) |
-| 26 couches (1 chunk) | OK (388 s) | **ÉCHOUE** : ANE err 47, underlying 0x15 (request aborted) |
+| 7 layers (chunk) | OK | OK (~32 ms) |
+| **13 layers** | OK | **OK** (~60 ms resident) |
+| 26 layers (1 chunk) | OK (388 s) | **FAILS**: ANE err 47, underlying 0x15 (request aborted) |
 
-La « limite 8 couches » du commentaire dans `export_voxtral_decoder.py` est en fait entre
-13 et 26 couches. Pistes : binary search (18–20L), 2×13L + lm_head ≈ 2 switches/token
-(~1,3–1,4 s/token, 1,5×), fusion lm_head dans le dernier chunk (flag
-`--disable-embedding-quantization` ajouté dans `export_voxtral_decoder.py`, **non testé** —
-évite le dequant 805 Mo par appel en passant une table fp16), quantization int8/int4 des
-poids pour passer sous la cap 3,3 Go (int4 → ~2 Go → switches gratuits → ~6–7 tok/s ;
-le stack a du sub-byte natif : `primitives/ios/quantization.py`, nbits 2/4/8, câblé Gemma-QAT).
+The "8-layer limit" comment in `export_voxtral_decoder.py` is actually between 13 and
+26 layers. Directions: binary search (18–20L), 2×13L + lm_head ≈ 2 switches/token
+(~1.3–1.4 s/token, 1.5×), fusing lm_head into the last chunk (`--disable-embedding-quantization`
+flag added in `export_voxtral_decoder.py`, **untested** — avoids 805 MB dequant per
+call by passing an fp16 table), int8/int4 weight quantization to fit under the 3.3 GB
+cap (int4 → ~2 GB → free switches → ~6–7 tok/s; the stack has native sub-byte support:
+`primitives/ios/quantization.py`, nbits 2/4/8, wired for Gemma-QAT).
 
-## Disque — fuite MPSGraph (critique)
+## Disk — MPSGraph leak (critical)
 
-Chaque compilation ANE laisse **~1,5 Go** de temporaires dans
-`/var/folders/.../T/com.apple.MetalPerformanceShadersGraph/mpsgraph-<pid>-*`, **jamais
-nettoyés**, même après les runs terminés ou plantés. Cleanup :
+Each ANE compilation leaves **~1.5 GB** of temporary files in
+`/var/folders/.../T/com.apple.MetalPerformanceShadersGraph/mpsgraph-<pid>-*`, **never
+cleaned up**, even after finished or crashed runs. Cleanup:
 
 ```bash
 T=/var/folders/2z/kp6hg4d95vl5z8m3nvd0bf9h0000gn/T/com.apple.MetalPerformanceShadersGraph
@@ -61,32 +62,32 @@ for d in $T/mpsgraph-*; do
 done
 ```
 
-- `~/Library/Caches/coreai-cache` : cache légitime (plusieurs Go par asset), supprimable
-  (recompilation au chargement suivant, ~2–6 min/asset ; 26L ≈ 388 s et ~20 Go de temporaires).
-- Après un « disk full », des entrées de cache peuvent être **corrompues** (erreur
-  `Foundation._GenericObjCError error 0` au `load_function`). Identifier l'entrée par
-  **SHA256 du `main.mlirb`** (le nom du répertoire dans
-  `~/Library/Caches/coreai-cache/26B131/python/<sha256>/`) et ne supprimer que celle-là.
-- Les bundles `.aimodel` dans `/tmp` sont **volatils au reboot** → copie de travail dans
-  `assets/ane/` (ce repo). Régénération : `scripts/build_assets.sh`.
+- `~/Library/Caches/coreai-cache`: legitimate cache (several GB per asset), deletable
+  (recompiles on next load, ~2–6 min/asset; 26L ≈ 388 s and ~20 GB of temps).
+- After a "disk full" event, cache entries may be **corrupted** (`Foundation._GenericObjCError error 0`
+  on `load_function`). Identify the entry by the **SHA256 of `main.mlirb`** (the
+  directory name under `~/Library/Caches/coreai-cache/26B131/python/<sha256>/`) and
+  delete only that one.
+- `.aimodel` bundles in `/tmp` are **volatile across reboots** → working copy kept in
+  `assets/ane/` (this repo). Regeneration: `scripts/build_assets.sh`.
 
-## Validation (ne pas régresser)
+## Validation (do not regress)
 
-- `scripts/hf_reference.py` : référence HF complète (fix dtype : caster les inputs au dtype
-  du modèle). Sorties : `/tmp/audio_embeds_hf.npy`, `/tmp/hf_generated_ids.json`.
-- `scripts/hf_teacher_logits.py` : logits HF teacher-forced → `/tmp/hf_teacher_logits.npy`.
-- `scripts/ane_teacher_logits.py --chunks-dir <dir>` : logits de la chaîne ANE + comparaison
-  automatique vs HF. Attendu : argmax 108/108, cos min ≈ 0,9999.
-- `scripts/eager_teacher.py` : valide la classe d'export eager vs HF (cos 0,9998).
-  Les « lignes tout à zéro » sont un artefact torch CPU fp16, absent sur ANE — ignorer.
-- `scripts/compare_encoder.py` : encodeur ANE vs HF (cos 0,996).
-- `scripts/chain_validate.py` : compare la chaîne ANE à **notre propre classe eager** —
-  insuffisant seul (c'est comme ça que le bug du residual est passé inaperçu).
+- `scripts/hf_reference.py`: full HF reference (dtype fix: cast inputs to model
+  dtype). Outputs: `/tmp/audio_embeds_hf.npy`, `/tmp/hf_generated_ids.json`.
+- `scripts/hf_teacher_logits.py`: teacher-forced HF logits → `/tmp/hf_teacher_logits.npy`.
+- `scripts/ane_teacher_logits.py --chunks-dir <dir>`: ANE chain logits + automatic
+  comparison vs HF. Expected: argmax 108/108, min cosine ≈ 0.9999.
+- `scripts/eager_teacher.py`: validates the eager export class vs HF (cosine 0.9998).
+  The "all-zero rows" are a torch CPU fp16 artifact absent on ANE — ignore.
+- `scripts/compare_encoder.py`: ANE encoder vs HF (cosine 0.996).
+- `scripts/chain_validate.py`: compares the ANE chain to **our own eager class** —
+  insufficient on its own (that is how the residual bug went unnoticed).
 
-## Bug root cause (corrigé le 2026-12-23, ne pas régresser)
+## Root cause bug (fixed 2026-12-23, do not regress)
 
-`VoxtralBlock.forward` dans `scripts/export_voxtral_decoder.py` : le residual ré-injecté
-doit être le hidden **non normé** :
+`VoxtralBlock.forward` in `scripts/export_voxtral_decoder.py`: the re-injected
+residual must be the **un-normalized** hidden state:
 
 ```python
 h = x + r
@@ -94,5 +95,5 @@ r = self.mlp(self.post_attention_layernorm(h) * self.ada_scale)
 return h + r
 ```
 
-Symptôme avant fix : génération coincée sur le token 32 (STREAMING_PAD), logits « délavés »
-(marge top1/top2 ~3 au lieu de ~10 chez HF).
+Symptom before fix: generation stuck on token 32 (STREAMING_PAD), "washed-out" logits
+(top1/top2 margin ~3 instead of ~10 in HF).

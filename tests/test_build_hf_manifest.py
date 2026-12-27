@@ -1,4 +1,4 @@
-"""Tests hors ligne du générateur de manifeste Hugging Face."""
+"""Offline tests for the Hugging Face manifest generator."""
 from __future__ import annotations
 
 import hashlib
@@ -133,7 +133,7 @@ class BuildManifestTest(unittest.TestCase):
         )
         result = self._run(*arguments, "decoder.aimodel")
         self.assertNotEqual(result.returncode, 0)
-        self.assertIn("au moins un --runtime", result.stderr)
+        self.assertIn("at least one --runtime", result.stderr)
 
 
 if __name__ == "__main__":

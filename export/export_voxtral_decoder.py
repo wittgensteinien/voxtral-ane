@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
-"""Exporte le décodeur texte de Voxtral Mini 4B Realtime en asset Core AI static-shape (voie ANE).
+"""Export the Voxtral Mini 4B Realtime text decoder to a static-shape Core AI asset (ANE path).
 
-Adaptation de la recette iOS Mistral d'Apple (apple/coreai-models) au décodeur
-VoxtralRealtimeText : mêmes primitives (projections Conv2d 1x1, SDPA par tête,
-RoPE NeoX, KVCacheHandler, échelle de formes statiques), plus le conditionnement
-ada_rms_norm précalculé en constante par couche (t_cond figé à
-num_delay_tokens=6, défaut du modèle ; le multiplier par constante reste
-ANE-friendly, aucune op GELU dans le graphe).
+Adaptation of Apple's iOS Mistral recipe (apple/coreai-models) to the
+VoxtralRealtimeText decoder: same primitives (1x1 Conv2d projections, per-head
+SDPA, NeoX RoPE, KVCacheHandler, static-shape ladder), plus per-layer constant
+precomputed ada_rms_norm conditioning (t_cond fixed at num_delay_tokens=6, the
+model default; constant multiplication remains ANE-friendly with no GELU op in
+the graph).
 
-Usage (depuis la racine du projet, avec le python du venv d'export) :
+Usage (from the project root, with the export venv's python):
     python export/export_voxtral_decoder.py \
-        --layers 2 --context 256 --out <répertoire-de-sortie>
+        --layers 2 --context 256 --out <output-dir>
 
-Les chemins par défaut (modèle, exports) viennent de tools/paths.py et sont
-surchargeables par variables d'environnement (VOXTRAL_WORK_DIR, VOXTRAL_EXPORTS_DIR).
+Default paths (model, exports) come from tools/paths.py and can be overridden
+via environment variables (VOXTRAL_WORK_DIR, VOXTRAL_EXPORTS_DIR).
 """
 import argparse
 import asyncio
@@ -25,8 +25,8 @@ import sys
 from pathlib import Path
 from types import SimpleNamespace
 
-# Racine du projet sur sys.path pour les imports qualifiés (tools.paths, ...),
-# que ce script soit lancé directement ou via un wrapper.
+# Project root on sys.path for qualified imports (tools.paths, ...),
+# whether this script is run directly or via a wrapper.
 _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT))
@@ -54,18 +54,18 @@ from coreai_models.export.ios import export_ios_model
 
 from tools.paths import DEFAULT_MODEL_DIR
 
-NUM_DELAY_TOKENS = 6  # config.default_num_delay_tokens du modèle
-MODEL_DIR = DEFAULT_MODEL_DIR  # défaut canonique (tools/paths.py), surchargeable via --model-dir
+NUM_DELAY_TOKENS = 6  # model config.default_num_delay_tokens
+MODEL_DIR = DEFAULT_MODEL_DIR  # canonical default (tools/paths.py), overridable via --model-dir
 
-# Globaux de chunking (définis dans main() avant construction du modèle) :
-# exporte les couches [LAYER_OFFSET, LAYER_OFFSET + --layers) pour chaîner
-# plusieurs graphes de ≤8 couches (au-delà, l'inférence ANE avorte).
+# Chunking globals (set in main() before building the model):
+# export layers [LAYER_OFFSET, LAYER_OFFSET + --layers) to chain
+# multiple graphs of <=8 layers (beyond that, ANE inference aborts).
 LAYER_OFFSET = 0
 APPLY_FINAL_NORM = True
 
 
 def compute_t_cond(num_delay_tokens: int, dim: int, dtype: torch.dtype) -> torch.Tensor:
-    """VoxtralRealtimeTimeEmbedding (sinusoïdal, theta=10000) appliqué à num_delay_tokens."""
+    """VoxtralRealtimeTimeEmbedding (sinusoidal, theta=10000) applied to num_delay_tokens."""
     inv_freq = torch.exp(-math.log(10000.0) * torch.arange(dim // 2).float() / (dim // 2))
     inv_freq = inv_freq.to(dtype)
     t = torch.full((1,), num_delay_tokens, dtype=dtype)
@@ -74,7 +74,7 @@ def compute_t_cond(num_delay_tokens: int, dim: int, dtype: torch.dtype) -> torch
 
 
 class VoxtralBlock(nn.Module):
-    """Bloc décodeur Voxtral = bloc Mistral iOS + conditionnement ada_rms_norm constant."""
+    """Voxtral decoder block = iOS Mistral block + constant ada_rms_norm conditioning."""
 
     def __init__(self, config, layer_idx: int) -> None:
         super().__init__()
@@ -89,8 +89,8 @@ class VoxtralBlock(nn.Module):
             self.input_layernorm(x), rope_cos, rope_sin, in_step, causal_mask, cache
         )
         h = x + r
-        # HF VoxtralRealtimeTextDecoderLayer : le residual ré-injecté est le hidden
-        # NON normé (h) ; seul l'entrée du MLP est normée + conditionnée par ada_scale.
+        # HF VoxtralRealtimeTextDecoderLayer: the re-injected residual is the
+        # UNNORMALIZED hidden state (h); only the MLP input is normalized + conditioned by ada_scale.
         r = self.mlp(self.post_attention_layernorm(h) * self.ada_scale)
         return h + r
 
@@ -108,7 +108,7 @@ class VoxtralModel(MistralModel):
             token_embeddings = layer(
                 token_embeddings, rope_cos, rope_sin, in_step, causal_mask, cache
             )
-        # La norm finale n'est appliquée que par le DERNIER chunk de la chaîne.
+        # Final norm is applied only by the LAST chunk in the chain.
         return self.norm(token_embeddings) if APPLY_FINAL_NORM else token_embeddings
 
 
@@ -119,19 +119,19 @@ class VoxtralExtend(MistralExtend):
         self.emb_zero_point = nn.Parameter(torch.zeros([], dtype=torch.int8), requires_grad=False)
         self.emb_scale = nn.Parameter(torch.ones([], dtype=torch.float16), requires_grad=False)
         self.prefill_mode = False
-        self.lm_head = None  # embeddings liés (tie_word_embeddings=True)
+        self.lm_head = None  # tied embeddings (tie_word_embeddings=True)
         self.kv_cache = KVCacheHandler(config.num_hidden_layers, config.hidden_size)
         head_dim = getattr(config, "head_dim", None) or config.hidden_size // config.num_attention_heads
         self.rope = RoPECache(head_dim, config.max_position_embeddings, resolve_rope_theta(config))
 
 
 class VoxtralExtendNoHead(VoxtralExtend):
-    """VoxtralExtend sans lm_head : retourne les hidden states normés [1, q, 1, hidden]
-    au lieu des logits. Le lm_head (dequant de la table int8 complète = intermédiaire
-    fp16 de 805 Mo pour un vocab 131072) faitplanter l'inférence ANE quand il est fusionné
-    dans le graphe extend à 26 couches (erreur ANE 47/0x15) — il est exporté à part
-    (export/export_voxtral_lmhead.py). Le graphe restant est identique au prompt_opt
-    (prouvé exécutable sur ANE à 26 couches)."""
+    """VoxtralExtend without lm_head: returns normalized hidden states [1, q, 1, hidden]
+    instead of logits. The lm_head (dequant of the full int8 table = 805 MB fp16
+    intermediate for a 131072 vocab) crashes ANE inference when fused into the
+    26-layer extend graph (ANE error 47/0x15) — it is exported separately
+    (export/export_voxtral_lmhead.py). The remaining graph matches prompt_opt
+    (proven executable on ANE at 26 layers)."""
 
     def forward(
         self,
@@ -154,17 +154,17 @@ class VoxtralExtendNoHead(VoxtralExtend):
 
 
 class VoxtralTextForCausalLMForiOS(MistralForCausalLMForiOS):
-    """Décodeur texte Voxtral exporté via la recette iOS Mistral d'Apple."""
+    """Voxtral text decoder exported via Apple's iOS Mistral recipe."""
 
-    # Échelle de formes statiques surchargeable (défauts Apple ci-dessous) :
-    # le compile ANE on-device coûte ~1 graphe par rung, donc on peut réduire
-    # l'échelle pour itérer vite (ex. --query-lens 8 --min-cache-len <ctx>).
-    # NB : réduire la liste GATHER casse le compile du transformeur (constat
-    # empirique, cause inconnue) — d'où un attribut séparé GATHER_QUERY_LENS.
+    # Overridable static-shape ladder (Apple defaults below):
+    # on-device ANE compilation costs ~1 graph per rung, so the ladder can be
+    # shrunk to iterate faster (e.g. --query-lens 8 --min-cache-len <ctx>).
+    # Note: shrinking the GATHER list breaks transformer compilation (empirical
+    # observation, unknown cause) — hence a separate GATHER_QUERY_LENS attribute.
     IOS_STATIC_QUERY_LENS = (8, 16, 64)
     IOS_STATIC_MIN_CACHE_LEN = 256
-    GATHER_QUERY_LENS: tuple[int, ...] | None = None  # None = même liste que IOS_STATIC_QUERY_LENS
-    SPLIT_LM_HEAD = False  # True : extend retourne les hidden states (lm_head exporté à part)
+    GATHER_QUERY_LENS: tuple[int, ...] | None = None  # None = same list as IOS_STATIC_QUERY_LENS
+    SPLIT_LM_HEAD = False  # True: extend returns hidden states (lm_head exported separately)
 
     @classmethod
     def export_static_shape_configs(cls, config, max_context_length: int) -> dict:
@@ -190,9 +190,9 @@ class VoxtralTextForCausalLMForiOS(MistralForCausalLMForiOS):
         )
 
     def _mutate_state_dict(self, state_dict: dict) -> None:
-        # 1. Remap "language_model.model.*" -> "model.*" (avec renumérotation
-        #    des couches pour le chunking : checkpoint layer (LAYER_OFFSET+i) -> i),
-        #    collecte ada_rms_norm
+        # 1. Remap "language_model.model.*" -> "model.*" (with layer renumbering
+        #    for chunking: checkpoint layer (LAYER_OFFSET+i) -> i),
+        #    collect ada_rms_norm
         ada: dict[int, dict] = {}
         n_layers = self.config.num_hidden_layers
         for k in list(state_dict.keys()):
@@ -212,7 +212,7 @@ class VoxtralTextForCausalLMForiOS(MistralForCausalLMForiOS):
                 ada.setdefault(int(m.group(1)), {})[m.group(2)] = state_dict.pop(k)
                 continue
             state_dict[nk] = state_dict.pop(k)
-        # 2. ada_scale par couche : 1 + linear2(gelu(linear1(t_cond)))
+        # 2. Per-layer ada_scale: 1 + linear2(gelu(linear1(t_cond)))
         t_cond = compute_t_cond(NUM_DELAY_TOKENS, self.config.hidden_size, torch.float16)
         for layer, lins in ada.items():
             h = F.linear(t_cond, lins["linear1"].to(torch.float16))
@@ -220,16 +220,16 @@ class VoxtralTextForCausalLMForiOS(MistralForCausalLMForiOS):
             h = F.linear(h, lins["linear2"].to(torch.float16))
             scale = (1 + h).reshape(1, 1, 1, -1)
             state_dict[f"model.layers.{layer}.ada_scale"] = scale
-        # 3. Reshapes Conv2d, quantif embedding int8, préfixe extend.* (logique Apple)
+        # 3. Conv2d reshapes, int8 embedding quantization, extend.* prefix (Apple logic)
         super()._mutate_state_dict(state_dict)
 
 
 def palettize_model(model, config, context: int, preset_name: str, workers: int):
-    """Applique la palettisation de poids coreai-opt avant l'export iOS.
+    """Apply coreai-opt weight palettization before iOS export.
 
-    Les imports sont paresseux pour préserver le chemin fp16 existant sans
-    dépendance à coreai-opt. Contrairement à palettize_pytorch_model(), le nombre
-    de workers est pilotable (le helper Apple en force 32).
+    Imports are lazy to preserve the existing fp16 path without requiring
+    coreai-opt. Unlike palettize_pytorch_model(), the worker count is
+    configurable (Apple's helper hardcodes 32).
     """
     from coreai_models.export.presets import get_preset
     from coreai_opt.common import ExportBackend
@@ -239,7 +239,7 @@ def palettize_model(model, config, context: int, preset_name: str, workers: int)
     preset = get_preset(preset_name)
     palettization_config = preset.get("torch_palettization_config")
     if palettization_config is None:
-        raise ValueError(f"{preset_name} n'est pas un preset de palettisation iOS")
+        raise ValueError(f"{preset_name} is not an iOS palettization preset")
     config_obj = KMeansPalettizerConfig.from_dict(
         {"kmeans_palettization_config": palettization_config}
     )
@@ -273,7 +273,7 @@ def palettize_model(model, config, context: int, preset_name: str, workers: int)
     prepared = palettizer.prepare(example_inputs=example_inputs, num_workers=workers)
     finalized = palettizer.finalize(prepared, backend=ExportBackend.CoreAI)
     indices = [k for k in finalized.state_dict() if k.endswith(".indices")]
-    print(f"palettization: {len(indices)} tenseurs avec indices LUT", flush=True)
+    print(f"palettization: {len(indices)} tensors with LUT indices", flush=True)
     return finalized
 
 
@@ -289,7 +289,7 @@ def build_config(voxtral_cfg: dict, layers: int, context: int) -> MistralConfig:
         head_dim=tc["head_dim"],
         rms_norm_eps=tc["rms_norm_eps"],
         rope_parameters={"rope_type": "default", "rope_theta": tc["rope_parameters"]["rope_theta"]},
-        max_position_embeddings=context,  # plafonné : fenêtre 8192 == contexte => causal plein
+        max_position_embeddings=context,  # capped: 8192 window == context => full causal
         sliding_window=None,
         tie_word_embeddings=True,
         hidden_act=tc["hidden_act"],
@@ -301,7 +301,7 @@ def build_config(voxtral_cfg: dict, layers: int, context: int) -> MistralConfig:
 
 
 def load_weights(path: Path, layers: int, dtype: torch.dtype, layer_offset: int = 0) -> dict:
-    """Charge paresseusement les tenseurs du décodeur (couches [layer_offset, layer_offset+layers))."""
+    """Lazily load decoder tensors (layers [layer_offset, layer_offset+layers))."""
     sd = {}
     with safe_open(path, framework="pt", device="cpu") as f:
         for k in f.keys():
@@ -323,44 +323,44 @@ async def main() -> None:
     ap.add_argument("--out", type=Path, required=True)
     ap.add_argument("--model-dir", type=Path, default=MODEL_DIR)
     ap.add_argument("--query-lens", type=str, default="8,16,64",
-                    help="longueurs de requête des rungs transformeur (défaut Apple : 8,16,64)")
+                    help="query lengths for transformer rungs (Apple default: 8,16,64)")
     ap.add_argument("--gather-query-lens", type=str, default=None,
-                    help="longueurs de requête du gather (défaut : identique à --query-lens)")
+                    help="query lengths for gather (default: same as --query-lens)")
     ap.add_argument("--min-cache-len", type=int, default=256,
-                    help="plus petite longueur de cache de l'échelle (double jusqu'au contexte)")
+                    help="smallest cache length in the ladder (doubles up to context)")
     ap.add_argument("--fp16-default", action="store_true",
-                    help="init fp16 direct via set_default_dtype (économise la RAM à 26 couches)")
+                    help="direct fp16 init via set_default_dtype (saves RAM at 26 layers)")
     ap.add_argument("--split-lm-head", action="store_true",
-                    help="extend retourne les hidden states ; lm_head exporté dans un asset séparé "
-                         "(contourne la limite ANE du dequant 805 Mo fusionné à 26 couches)")
+                    help="extend returns hidden states; lm_head exported in a separate asset "
+                         "(works around the ANE limit on fused 805 MB dequant at 26 layers)")
     ap.add_argument("--layer-offset", type=int, default=0,
-                    help="première couche du checkpoint exportée (chunking : graphes chaînés)")
+                    help="first checkpoint layer to export (chunking: chained graphs)")
     ap.add_argument("--no-final-norm", action="store_true",
-                    help="ne pas appliquer la norm finale (chunks intermédiaires de la chaîne)")
+                    help="skip final norm (intermediate chunks in the chain)")
     ap.add_argument("--disable-embedding-quantization", action="store_true",
-                    help="table d'embedding en fp16 (pas int8) : le graphe lm_head fusionné "
-                         "n'embarque alors PAS de dequant par appel (évite l intermediaire "
-                         "fp16 de 805 Mo qui fait planter l'inférence ANE)")
+                    help="keep embedding table in fp16 (not int8): fused lm_head graph then "
+                         "does NOT embed per-call dequant (avoids the 805 MB fp16 intermediate "
+                         "that crashes ANE inference)")
     ap.add_argument("--palettize", default=None,
                     choices=("4bit_weight_palettized_group32", "4bit_weight_palettized_group8"),
-                    help="palettise les poids avec coreai-opt avant l'export iOS (défaut : off)")
+                    help="palettize weights with coreai-opt before iOS export (default: off)")
     ap.add_argument("--palettize-workers", type=int, default=1,
-                    help="workers CPU pour le k-means de palettisation (défaut : 1)")
+                    help="CPU workers for palettization k-means (default: 1)")
     args = ap.parse_args()
 
     global LAYER_OFFSET, APPLY_FINAL_NORM
     LAYER_OFFSET = args.layer_offset
     APPLY_FINAL_NORM = not args.no_final_norm
 
-    # Params initialisés directement en fp16 : à 26 couches, une init fp32
-    # (13,7 Go) + state dict fp16 (6,9 Go) déborderait les 32 Go de RAM.
-    # ATTENTION : change aussi les constantes créées sans dtype explicite
-    # pendant le tracing — à valider empiriquement (bisect en cours).
+    # Params initialized directly in fp16: at 26 layers, an fp32 init (13.7 GB)
+    # + fp16 state dict (6.9 GB) would overflow 32 GB of RAM.
+    # WARNING: also affects constants created without an explicit dtype during
+    # tracing — validate empirically (bisect in progress).
     if args.fp16_default:
         torch.set_default_dtype(torch.float16)
 
-    # Échelle de rungs static pilotable (attributs de classe lus par
-    # export_static_shape_configs au moment de l'export).
+    # Configurable static rung ladder (class attributes read by
+    # export_static_shape_configs at export time).
     VoxtralTextForCausalLMForiOS.IOS_STATIC_QUERY_LENS = tuple(
         int(x) for x in args.query_lens.split(",") if x.strip()
     )
@@ -386,12 +386,12 @@ async def main() -> None:
         config, model_device="cpu",
         disable_embedding_quantization=args.disable_embedding_quantization)
     sd = load_weights(args.model_dir / "model.safetensors", args.layers, torch.float16, LAYER_OFFSET)
-    print(f"{len(sd)} tenseurs chargés", flush=True)
+    print(f"{len(sd)} tensors loaded", flush=True)
     model._mutate_state_dict(sd)
     missing, unexpected = model.load_state_dict(sd, strict=False)
     print(f"missing keys: {missing}", flush=True)
     print(f"unexpected keys: {unexpected}", flush=True)
-    del sd  # libère la copie fp16 des poids avant le tracing (RAM)
+    del sd  # free the fp16 weight copy before tracing (RAM)
     gc.collect()
     model = model.to(torch.float16).eval()
     if args.palettize:

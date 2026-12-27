@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Client local lightweight pour runtime/ane_worker.py (stdlib uniquement)."""
+"""Lightweight local client for runtime/ane_worker.py (stdlib only)."""
 from __future__ import annotations
 
 import argparse
@@ -30,9 +30,9 @@ def _temperatures(value: str) -> list[float]:
     try:
         result = [float(item) for item in value.split(",") if item.strip()]
     except ValueError as error:
-        raise argparse.ArgumentTypeError("températures attendues, ex. 0.2,0.4") from error
+        raise argparse.ArgumentTypeError("expected temperatures, e.g. 0.2,0.4") from error
     if not result or any(item <= 0 for item in result):
-        raise argparse.ArgumentTypeError("les températures doivent être > 0")
+        raise argparse.ArgumentTypeError("temperatures must be > 0")
     return result
 
 
@@ -88,7 +88,7 @@ def main():
     try:
         result = request(args.socket, payload, timeout=args.timeout)
     except WorkerProtocolError as error:
-        parser.exit(1, f"erreur: {error}\n")
+        parser.exit(1, f"error: {error}\n")
     wall_seconds = time.perf_counter() - started
 
     if args.command != "transcribe":
@@ -96,7 +96,7 @@ def main():
         return
 
     timing = dict(result["timing"])
-    # `total_seconds` reste le temps chaud du worker, hors chargement initial.
+    # `total_seconds` remains the warm worker time, excluding initial load.
     timing["client_wall_seconds"] = float(wall_seconds)
     timing["worker_load_seconds"] = float(result["worker"]["load_seconds"])
     timing["worker_startup_seconds"] = float(result["worker"]["startup_seconds"])
@@ -105,8 +105,8 @@ def main():
     generated = result["generated_ids"]
     print(f"\n=== TRANSCRIPTION WORKER ===\n{text}\n =============================", flush=True)
     print(
-        f"worker chaud: {timing['total_seconds']:.3f}s | wall client: {wall_seconds:.3f}s | "
-        f"chargement initial: {timing['worker_load_seconds']:.3f}s | "
+        f"warm worker: {timing['total_seconds']:.3f}s | client wall: {wall_seconds:.3f}s | "
+        f"initial load: {timing['worker_load_seconds']:.3f}s | "
         f"fallback: {timing['fallback_gate']} ({timing['selected_attempt']})",
         flush=True,
     )
@@ -124,7 +124,7 @@ def main():
         (destination / "detection.json").write_text(
             json.dumps(detection, ensure_ascii=False, indent=2, allow_nan=False)
         )
-        print(f"artefacts: {destination}", flush=True)
+        print(f"artifacts: {destination}", flush=True)
 
 
 if __name__ == "__main__":

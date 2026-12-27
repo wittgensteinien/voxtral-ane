@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Découpage audio long sur silences et fusion avec garde-fous.
+"""Long-audio silence-based chunking and guarded text merging.
 
-Le planificateur utilise une hystérésis simple : les trames basses sont fusionnées
-à travers de courtes interruptions modérées, puis seules les silences assez longs
-sont des candidats. Les coupes par défaut sont sans recouvrement ; un mode
-`allow_forced` explicite ajoute un recouvrement et marque la fusion non fiable si
-le recouvrement textual ne peut pas être résolu.
+The planner uses simple hysteresis: low-energy frames are bridged across short,
+moderate interruptions, then only sufficiently long silences become cut
+candidates. Default cuts have zero overlap; an explicit `allow_forced` mode
+adds overlap and flags the merge as unreliable when textual overlap cannot be
+resolved.
 """
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ class NoSilenceCutError(ValueError):
 @dataclass
 class SilenceRun:
     start_frame: int
-    end_frame: int  # exclusif
+    end_frame: int  # exclusive
     start_seconds: float
     end_seconds: float
     safe_start_seconds: float
@@ -60,15 +60,16 @@ def silence_runs(
     frame_ms: int = 30,
     hop_ms: int = 10,
 ):
-    """Retourne `(runs, metrics)` pour les silences utilisables comme coupes.
+    """Return `(runs, metrics)` for silences usable as cut points.
 
-    `low` déclenche une zone candidate, `high` interdit de combler une interruption
-    trop sonore. Les trous de <= max_gap_ms entre deux zones basses sont fusionnés
-    seulement s'ils restent sous `high` : c'est l'hystérésis anti-mots coupés.
+    `low` triggers a candidate silence region, while `high` forbids bridging
+    across an overly loud interruption. Gaps of <= max_gap_ms between two low
+    regions are merged only if they remain below `high`: this hysteresis avoids
+    cutting mid-word.
     """
     wav = np.asarray(wav, dtype=np.float32).reshape(-1)
     if not len(wav):
-        raise ValueError("WAV vide")
+        raise ValueError("empty WAV")
     db = frame_dbfs(wav, sr, frame_ms=frame_ms, hop_ms=hop_ms)
     noise = float(np.percentile(db, 20))
     peak = float(db.max())
@@ -137,8 +138,8 @@ def silence_runs(
 
 def _choose_cut(runs, start, duration, target, min_segment, max_segment):
     window_start = start + min_segment
-    # Si une coupe laisse moins de `min_segment` à la fin, la dernière tranche
-    # serait trop courte. On réserve donc cette queue avant de chercher un silence.
+    # If a cut leaves less than `min_segment` at the end, the trailing slice
+    # would be too short. Reserve that tail before searching for a silence.
     window_end = min(start + max_segment, duration - min_segment)
     if window_end < window_start:
         return None
@@ -149,7 +150,7 @@ def _choose_cut(runs, start, duration, target, min_segment, max_segment):
         if left > right:
             continue
         cut = min(max(target, left), right)
-        # Privilégie la proximité de la cible, puis la plus longue silence.
+        # Prefer proximity to target, then the longest silence run.
         score = (abs(cut - target), -(run.end_seconds - run.start_seconds), cut)
         candidates.append((score, cut, run))
     if not candidates:
@@ -168,20 +169,20 @@ def plan_vad_segments(
     allow_forced: bool = False,
     **vad_kwargs,
 ):
-    """Plan glouton **sans backtracking** de segments.
+    """Greedy segment planner **without backtracking**.
 
-    Chaque coupe réserve au moins `min_seconds` pour la queue. Sans mode forcé,
-    `NoSilenceCutError` signifie que *ce parcours glouton* n'a pas trouvé de
-    silence sûr : une autre combinaison de coupes peut encore exister. Il faut
-    alors changer cible/maximum ou demander explicitement les coupes forcées.
+    Each cut reserves at least `min_seconds` for the tail. Without forced mode,
+    `NoSilenceCutError` means *this greedy scan* found no safe silence: another
+    combination of cuts may still exist. In that case, adjust target/max or
+    explicitly allow forced cuts.
     """
     if not (0 < min_seconds <= target_seconds <= max_seconds):
-        raise ValueError("il faut 0 < min <= target <= max")
+        raise ValueError("must satisfy 0 < min <= target <= max")
     if overlap_seconds < 0 or overlap_seconds >= min_seconds:
-        raise ValueError("recouvrement invalide")
+        raise ValueError("invalid overlap")
     duration = len(wav) / sr
     if duration <= 0:
-        raise ValueError("durée audio nulle")
+        raise ValueError("zero audio duration")
     runs, metrics = silence_runs(wav, sr, **vad_kwargs)
     segments = []
     start = 0.0
@@ -194,23 +195,23 @@ def plan_vad_segments(
             if not allow_forced:
                 latest_cut = min(start + max_seconds, duration - min_seconds)
                 raise NoSilenceCutError(
-                    f"aucun silence sûr dans [{start + min_seconds:.2f}, "
-                    f"{latest_cut:.2f}] s (queue minimale réservée) ; recherche gloutonne "
-                    "sans retour en arrière : une autre combinaison peut exister. "
-                    "Changer target/max_seconds, utiliser encoder3000 ou autoriser les coupes forcées"
+                    f"no safe silence in [{start + min_seconds:.2f}, "
+                    f"{latest_cut:.2f}] s (minimum tail reserved); greedy search "
+                    "without backtracking: another combination may exist. "
+                    "Adjust target/max_seconds, use encoder3000, or allow forced cuts"
                 )
-            # En mode forcé, respecter aussi la queue minimale au lieu de créer
-            # une dernière tranche de quelques centaines de millisecondes.
+            # In forced mode, also respect the minimum tail rather than creating
+            # a final slice of a few hundred milliseconds.
             cut = min(start + max_seconds, duration - min_seconds)
             run = None
         else:
             cut, run = choice
         if cut <= start + 0.05:
-            raise NoSilenceCutError(f"coupe sans progression à {cut:.3f} s")
+            raise NoSilenceCutError(f"cut made no progress at {cut:.3f} s")
         if cut < start + min_seconds - 1e-9:
             raise NoSilenceCutError(
-                f"impossible de réserver {min_seconds:.2f} s pour chaque tranche "
-                f"à partir de {start:.3f} s"
+                f"cannot reserve {min_seconds:.2f} s for each slice "
+                f"starting at {start:.3f} s"
             )
         segments.append({
             "index": index,
@@ -225,13 +226,13 @@ def plan_vad_segments(
             "silence": run.view() if run is not None else None,
         })
         index += 1
-        # Une coupe forcée utilise le recouvrement demandé ; une coupe dans un
-        # silence n'en utilise aucun et ne duplique donc pas l'audio.
+        # A forced cut uses the requested overlap; a silence cut uses none and
+        # therefore does not duplicate audio.
         start = max(start + 0.05, cut - overlap_seconds) if forced else cut
 
     if segments and duration - start < min_seconds - 1e-6:
         raise NoSilenceCutError(
-            f"dernière tranche trop courte ({duration - start:.3f} s < {min_seconds:.3f} s)"
+            f"final slice too short ({duration - start:.3f} s < {min_seconds:.3f} s)"
         )
     if start < duration:
         segments.append({
@@ -246,7 +247,7 @@ def plan_vad_segments(
             "overlap_seconds": (overlap_seconds if segments and segments[-1]["forced"] else 0.0),
             "silence": None,
         })
-    # Le recouvrement appartient au segment qui commence après la coupe.
+    # Overlap belongs to the segment starting after the cut.
     for i in range(1, len(segments)):
         previous = segments[i - 1]
         current = segments[i]
@@ -266,7 +267,7 @@ def plan_vad_segments(
 
 
 def read_pcm16_wav(path: Path, expected_sr: int = 16000):
-    """Lit un WAV mono PCM16 sans réencodage pour des coupes exactes."""
+    """Read a mono PCM16 WAV without re-encoding for sample-exact cuts."""
     try:
         with wave.open(str(path), "rb") as handle:
             channels = handle.getnchannels()
@@ -275,11 +276,11 @@ def read_pcm16_wav(path: Path, expected_sr: int = 16000):
             frames = handle.getnframes()
             raw = handle.readframes(frames)
     except (wave.Error, EOFError) as error:
-        raise ValueError(f"{path}: WAV PCM16 illisible: {error}") from error
+        raise ValueError(f"{path}: unreadable PCM16 WAV: {error}") from error
     if channels != 1 or width != 2:
-        raise ValueError(f"{path}: WAV mono PCM16 requis")
+        raise ValueError(f"{path}: mono PCM16 WAV required")
     if sr != expected_sr:
-        raise ValueError(f"{path}: {sr} Hz reçu, {expected_sr} Hz attendu")
+        raise ValueError(f"{path}: got {sr} Hz, expected {expected_sr} Hz")
     wav = np.frombuffer(raw, dtype="<i2").astype(np.float32) / 32768.0
     return wav, sr, raw
 
@@ -294,15 +295,15 @@ def write_pcm16_segment(path: Path, raw: bytes, sr: int, start_sample: int, end_
 
 
 def merge_vad_texts(texts, segments, threshold=FUSION_THRESHOLD):
-    """Fusionne les textes en respectant le recouvrement audio de chaque couture.
+    """Merge transcripts respecting the audio overlap at each seam.
 
-    Sans recouvrement, on concatène sans supprimer de mots ; une duplication
-    textuelle suspecte rend la couture non fiable au lieu d'être silencieusement
-    corrigée. Avec recouvrement, on réutilise la règle de similarité de
-    `runtime/fusion.py` et on signale tout échec.
+    Without overlap, segments are concatenated without dropping words; any
+    suspicious textual duplication marks the seam unreliable rather than
+    silently editing it. With overlap, the similarity rule from
+    `runtime/fusion.py` is reused and any failure is reported.
     """
     if len(texts) != len(segments):
-        raise ValueError("textes et segments désalignés")
+        raise ValueError("texts and segments length mismatch")
     merged_tokens, merged_norms = [], []
     seams, warnings = [], []
     for index, (text, meta) in enumerate(zip(texts, segments)):
@@ -324,19 +325,19 @@ def merge_vad_texts(texts, segments, threshold=FUSION_THRESHOLD):
             kind = "overlap"
             if not reliable:
                 warnings.append(
-                    f"segment {index}: recouvrement non fiable (k={k}, score={score:.3f}) ; "
-                    "concaténation directe"
+                    f"segment {index}: unreliable overlap (k={k}, score={score:.3f}); "
+                    "direct concatenation"
                 )
         else:
-            # Pas de duplication audio à supprimer. Si le texte se recouvre
-            # malgré tout, on conserve les mots et on invalide la couture.
+            # No audio duplication to strip. If text still overlaps, keep the
+            # words and mark the seam unreliable.
             reliable = not textual_overlap
             cut = 0
             kind = "silence"
             if not reliable:
                 warnings.append(
-                    f"segment {index}: duplication textuelle possible sans recouvrement audio "
-                    f"(k={k}, score={score:.3f}) ; mots conservés"
+                    f"segment {index}: possible textual duplication without audio overlap "
+                    f"(k={k}, score={score:.3f}); words kept"
                 )
         seams.append({
             "segment": index,

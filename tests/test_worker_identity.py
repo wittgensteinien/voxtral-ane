@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests des empreintes de chargement, avec pipeline factice et sans ANE."""
+"""Tests for load-time identity fingerprints, with a fake pipeline and no ANE."""
 from __future__ import annotations
 
 import asyncio
@@ -64,7 +64,7 @@ def make_args(root: Path, model, encoder, chunk, lm_head):
 class WorkerIdentityTest(unittest.TestCase):
     def test_json_safe_preserves_transcribed_text(self):
         home = str(Path.home())
-        text = f"dictée littérale {home}/chemin"
+        text = f"literal dictation {home}/path"
         self.assertEqual(worker_module.json_safe({"text": text})["text"], text)
 
     def test_worker_reports_load_time_identity_after_asset_replacement(self):
