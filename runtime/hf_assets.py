@@ -319,22 +319,56 @@ def _scan_aimodel_content(root: Path) -> tuple[set[str], set[str]]:
     return files, bundles
 
 
+_VALID_SUBSETS = frozenset({"streaming", "offline"})
+
+
+def _select_subset_entries(
+    entries: list[dict[str, Any]], subset: str | None
+) -> list[dict[str, Any]]:
+    """Filter manifest entries by an optional download/verification subset."""
+    if subset is None:
+        return entries
+    if subset not in _VALID_SUBSETS:
+        raise ValueError(
+            f"unsupported subset {subset!r}; expected None, 'streaming', or 'offline'"
+        )
+    if subset == "streaming":
+        selected = [
+            entry
+            for entry in entries
+            if "/" not in entry["path"] or entry["path"].startswith("streaming/")
+        ]
+        if not any(entry["path"].startswith("streaming/") for entry in selected):
+            raise ManifestError("manifest does not declare any streaming/ assets")
+        return selected
+    selected = [
+        entry for entry in entries if not entry["path"].startswith("streaming/")
+    ]
+    if not selected:
+        raise ManifestError("manifest does not declare any offline assets")
+    return selected
+
+
 def verify_snapshot(
-    root: str | os.PathLike[str], manifest: Mapping[str, Any]
+    root: str | os.PathLike[str],
+    manifest: Mapping[str, Any],
+    *,
+    subset: str | None = None,
 ) -> VerifiedSnapshot:
-    """Verify the schema, every digest, and bundle completeness.
+    """Verify the schema, every selected digest, and bundle completeness.
 
     Only files inside ``.aimodel`` directories are checked for undeclared
     files. ``manifest.json`` does not need to hash itself and may be omitted
     from ``files`` without error.
     """
     entries, declared_bundles = _validate_manifest(manifest)
+    selected_entries = _select_subset_entries(entries, subset)
     root_path = Path(root)
     if not root_path.is_dir():
         raise AssetVerificationError("snapshot root is not a directory")
 
     declared_paths = {entry["path"] for entry in entries}
-    for entry in entries:
+    for entry in selected_entries:
         _verify_entry(root_path, entry)
 
     disk_files, disk_bundles = _scan_aimodel_content(root_path)
@@ -352,7 +386,7 @@ def verify_snapshot(
     return VerifiedSnapshot(
         root=root_path,
         manifest=copy.deepcopy(dict(manifest)),
-        files=tuple(copy.deepcopy(entry) for entry in entries),
+        files=tuple(copy.deepcopy(entry) for entry in selected_entries),
     )
 
 
@@ -385,8 +419,13 @@ def download_and_verify(
     local_dir: str | os.PathLike[str] | None = None,
     token: str | None = None,
     manifest_sha256: str | None = None,
+    subset: str | None = None,
 ) -> VerifiedSnapshot:
     """Download the manifest first, then only the declared files.
+
+    When ``subset`` is ``"streaming"`` or ``"offline"``, only the files for
+    that profile (plus root configuration/tokenizer files) are downloaded and
+    verified against the full pinned manifest.
 
     The manifest is re-read after the second download call and compared against
     the first copy. The token is forwarded to ``snapshot_download`` and is
@@ -396,6 +435,10 @@ def download_and_verify(
     # tests can supply a fake module without network access.
     from huggingface_hub import snapshot_download
 
+    if subset is not None and subset not in _VALID_SUBSETS:
+        raise ValueError(
+            f"unsupported subset {subset!r}; expected None, 'streaming', or 'offline'"
+        )
     common_kwargs = {
         "revision": revision,
         "cache_dir": cache_dir,
@@ -414,8 +457,9 @@ def download_and_verify(
         # Check the digest before downloading large files.
         _check_manifest_sha256(first_payload, manifest_sha256)
     first_entries, _ = _validate_manifest(first_manifest)
+    selected_entries = _select_subset_entries(first_entries, subset)
 
-    allow_patterns = [_MANIFEST_NAME] + [entry["path"] for entry in first_entries]
+    allow_patterns = [_MANIFEST_NAME] + [entry["path"] for entry in selected_entries]
     second_root = Path(
         snapshot_download(
             repo_id,
@@ -428,7 +472,7 @@ def download_and_verify(
         raise ManifestError("manifest.json changed between download phases")
     if manifest_sha256 is not None:
         _check_manifest_sha256(second_payload, manifest_sha256)
-    return verify_snapshot(second_root, second_manifest)
+    return verify_snapshot(second_root, second_manifest, subset=subset)
 
 
 def _snapshot_paths(snapshot: VerifiedSnapshot) -> set[str]:
@@ -481,7 +525,7 @@ async def load_aimodel(
     manifest_entries, declared_bundles = _validate_manifest(snapshot.manifest)
     manifest_paths = {entry["path"] for entry in manifest_entries}
     verified_paths = _snapshot_paths(snapshot)
-    if verified_paths != manifest_paths:
+    if not verified_paths or not verified_paths.issubset(manifest_paths):
         raise AssetVerificationError(
             "verified files do not match the snapshot manifest"
         )

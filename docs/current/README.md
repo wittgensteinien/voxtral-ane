@@ -1,5 +1,6 @@
 # Current documentation
 
+- [STREAMING.md](STREAMING.md): real-time incremental ANE streaming (v0.2.0) — quick start, live microphone, mixed-precision recipe, IOSurface leak fix, and 40-clip FLEURS validation.
 - [MODEL-CARD.md](MODEL-CARD.md): Hugging Face model card, verified download, usage, results, and limitations.
 - [CLEANROOM.md](CLEANROOM.md): fresh-clone installation, verified download, functional transcription, cold specialization, and test evidence.
 - [ARCHITECTURE.md](ARCHITECTURE.md): assets, inference chain, and runtime invariants.

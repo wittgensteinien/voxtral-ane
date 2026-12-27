@@ -309,6 +309,50 @@ class DownloadTest(unittest.TestCase):
         with self.assertRaises(ManifestError):
             self.download()
 
+    def test_subset_streaming_downloads_and_verifies_streaming_plus_root_only(self) -> None:
+        streaming_contents = dict(FILE_CONTENTS)
+        streaming_contents.update({
+            "streaming/encoder/encoder.aimodel/metadata.json": b'{"s": 1}',
+            "streaming/encoder/encoder.aimodel/main.mlirb": b"enc-stream",
+            "streaming/encoder/encoder.aimodel/main.hash": b"\x01\x02",
+            "streaming/embed_tokens.fp16.npy": b"embed-table",
+        })
+        write_files(self.source, streaming_contents)
+        self.manifest = {
+            "format_version": 1,
+            "files": [make_file_entry(self.source, rel) for rel in streaming_contents],
+        }
+        self.payload = write_manifest(self.source, self.manifest)
+        pin = hashlib.sha256(self.payload).hexdigest()
+
+        verified = self.download(manifest_sha256=pin, subset="streaming")
+        verified_paths = {entry["path"] for entry in verified.files}
+        self.assertIn("tokenizer.json", verified_paths)
+        self.assertIn("streaming/embed_tokens.fp16.npy", verified_paths)
+        self.assertIn("streaming/encoder/encoder.aimodel/main.mlirb", verified_paths)
+        self.assertNotIn(f"{BUNDLE}/main.mlirb", verified_paths)
+        self.assertFalse((verified.root / BUNDLE).exists())
+
+        loaded = asyncio.run(
+            load_aimodel(
+                verified,
+                "streaming/encoder/encoder.aimodel",
+                loader=lambda p: p,
+            )
+        )
+        self.assertEqual(loaded, str(verified.root / "streaming/encoder/encoder.aimodel"))
+        with self.assertRaises(AssetVerificationError):
+            asyncio.run(load_aimodel(verified, BUNDLE, loader=lambda p: p))
+
+        offline = self.download(manifest_sha256=pin, subset="offline")
+        offline_paths = {entry["path"] for entry in offline.files}
+        self.assertIn(f"{BUNDLE}/main.mlirb", offline_paths)
+        self.assertIn("tokenizer.json", offline_paths)
+        self.assertNotIn("streaming/embed_tokens.fp16.npy", offline_paths)
+
+        with self.assertRaises(ValueError):
+            self.download(manifest_sha256=pin, subset="unknown")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
