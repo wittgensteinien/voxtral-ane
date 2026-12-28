@@ -2,7 +2,7 @@
 
 **Real-time, local speech-to-text on your Mac's Apple Neural Engine — powered by Mistral's Voxtral Mini 4B Realtime.**
 
-Speak into your microphone in any of Voxtral's **13 supported languages** (even switching mid-sentence) and watch words stream live on-device with **no cloud, no GPU load, and ~2 W of system power**.
+Speak into your microphone in any of Voxtral's **13 supported languages** (even switching mid-sentence) and watch words stream live on-device with **no cloud, no GPU load, and ≈2 W of system power**.
 
 **[Pre-built Models (Hugging Face)](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Streaming Deep Dive](docs/current/STREAMING.md)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model Card](docs/current/MODEL-CARD.md)**
 
@@ -10,13 +10,13 @@ Speak into your microphone in any of Voxtral's **13 supported languages** (even 
 
 ## Why run Voxtral on the Apple Neural Engine?
 
-Running a 4-billion-parameter speech model locally on Mac usually means tying up the GPU at 60%+ utilization, pulling ~7 W, and still running slower than real time on an M1 Pro.
+Running a 4-billion-parameter speech model locally on Mac usually means tying up the GPU at 60%+ utilization, pulling about 7 W, and still running slower than real time on an M1 Pro.
 
 Every Apple Silicon Mac already has a dedicated **Apple Neural Engine (ANE)** built for low-power neural inference, yet most local speech tools leave it idle. By porting Mistral's **Voxtral Mini 4B Realtime** to Apple's **Core AI** framework, this project unlocks:
 
-- **True live streaming** — words appear incrementally as you speak (~76 ms per 80 ms audio step on an M1 Pro, `< 1.0×` real time), not delayed chunks stitched together after the fact.
-- **Up to 4.56× faster offline transcription** — transcribe audio files in half their duration, using **~92% less system energy** than PyTorch MPS FP16.
-- **Your GPU stays free and your Mac stays cool** — GPU utilization drops from ~60% to **< 0.2%**, and total system power drops from **~7 W to ~2 W**.
+- **True live streaming** — words appear incrementally as you speak (≈76 ms per 80 ms audio step on an M1 Pro, `< 1.0×` real time), not delayed chunks stitched together after the fact.
+- **Up to 4.56× faster offline transcription** — transcribe audio files in half their duration, using **≈92% less system energy** than PyTorch MPS FP16.
+- **Your GPU stays free and your Mac stays cool** — GPU utilization drops from ≈60% to **< 0.2%**, and total system power drops from **≈7 W to ≈2 W**.
 - **100% private, multilingual & local** — supports Mistral's full 13-language set (English, French, Spanish, German, Italian, Portuguese, Dutch, Arabic, Hindi, Russian, Chinese, Japanese, Korean; benchmarked below on French and English) with cryptographically verified downloads from Hugging Face.
 
 ![Offline transcription speed comparison: PyTorch MPS FP16 vs Apple Neural Engine](docs/assets/benchmark-wall-time.png)
@@ -139,7 +139,7 @@ PY
 
 Getting a 4B multimodal streaming model to stay fast and accurate on the Apple Neural Engine required solving a few hardware-specific constraints:
 
-- **Fitting inside ANE memory residency**: Loading too many gigabytes of weights onto the ANE triggers ~600–1,200 ms asset evictions on every token. Splitting the 26-layer decoder into two 13-layer chunks and moving the token embedding table to a memory-mapped FP16 lookup on CPU (~0.02 ms/step) keeps all four streaming models permanently resident on the ANE.
+- **Fitting inside ANE memory residency**: Loading too many gigabytes of weights onto the ANE triggers 600–1,200 ms asset evictions on every token. Splitting the 26-layer decoder into two 13-layer chunks and moving the token embedding table to a memory-mapped FP16 lookup on CPU (≈0.02 ms/step) keeps all four streaming models permanently resident on the ANE.
 - **Targeted mixed precision (4-bit / 6-bit)**: Uniform 4-bit quantization degraded early-sentence transcription quality. Keeping the highest-leverage weights (attention K/V projections and MLP down-projections) at 6-bit and the rest at fine-grained 4-bit restores near-FP16 accuracy while staying inside the residency budget.
 - **Speculative decoding for offline files**: In offline mode, predicting draft tokens in parallel lifts throughput by an additional 1.55×–1.76× over standard greedy ANE decoding with zero accuracy loss on the benchmark clips.
 - **Long-session stability**: Includes a clean workaround for an output-buffer retention leak in the Core AI Python runtime so live microphone sessions run indefinitely without memory growth.
@@ -151,7 +151,7 @@ Want the full technical breakdown, ablation tables, or export scripts to build t
 ## Current status & limitations
 
 - **Hardware**: Validated on a **MacBook Pro M1 Pro (32 GB, macOS 27.2.1)**. Other Apple Silicon chips and macOS builds should work conceptually but have not been tested yet.
-- **Rolling context in streaming mode**: Live streaming maintains a ~41-second sliding attention window (512 tokens) and up to ~11 minutes of continuous positional encoding per session. For arbitrarily long recordings, use the offline VAD workflow in the [Model Card](docs/current/MODEL-CARD.md).
+- **Rolling context in streaming mode**: Live streaming maintains an ≈41-second sliding attention window (512 tokens) and up to ≈11 minutes of continuous positional encoding per session. For arbitrarily long recordings, use the offline VAD workflow in the [Model Card](docs/current/MODEL-CARD.md).
 - **Edge cases**: On very quiet or abrupt clip starts, Voxtral's wait-vs-speak threshold can occasionally stay silent (observed on 1 of 40 FLEURS clips; PyTorch FP16 was silent on 2 of 40).
 - **Single-process ANE use**: Avoid running multiple ANE workloads concurrently. See [OPERATIONS.md](docs/current/OPERATIONS.md) for cache and temp-directory hygiene.
 
