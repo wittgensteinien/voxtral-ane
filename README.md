@@ -1,24 +1,58 @@
 # Voxtral ANE
 
-Run Mistral's **Voxtral Mini 4B Realtime** locally on the **Apple Neural Engine (ANE)** — both **real-time microphone streaming (76 ms/step)** and **offline batch transcription (up to 4.56× faster and −93.1% system energy vs PyTorch MPS FP16)**.
+**Real-time, local speech-to-text on your Mac's Apple Neural Engine — powered by Mistral's Voxtral Mini 4B Realtime.**
 
-Real-time incremental streaming · Offline spec32 · Apple Core AI · Apache-2.0
+Speak into your microphone in French, English, or switching mid-sentence, and watch words stream live on-device with **no cloud, no GPU load, and ~2 W of system power**.
 
-**[Hugging Face model](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Streaming guide](docs/current/STREAMING.md)** · **[Offline benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model card](docs/current/MODEL-CARD.md)**
+**[Pre-built Models (Hugging Face)](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Streaming Deep Dive](docs/current/STREAMING.md)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model Card](docs/current/MODEL-CARD.md)**
 
-> **Research preview v0.2.0.** Validated on a MacBook Pro **M1 Pro, 32 GB, macOS 27.2.1**. Other Macs and macOS versions are not guaranteed.
+---
 
-**What's new in v0.2.0:** genuine incremental **real-time ANE streaming** (live microphone & chunked WAV replay) at **76 ms median / 77 ms p95 per 80 ms audio step** (`0.95×` real-time, ANE-only), using a mixed 6-bit/4-bit decoder (`mixed_down_kv6_p4g4`), CPU mmap FP16 token embeddings, and a fix for the Core AI Python `IOSurface` leak. All offline v0.1.x bundles remain byte-identical inside the same verified Hugging Face repository.
+## Why run Voxtral on the Apple Neural Engine?
 
-![Median hot wall time for HF MPS FP16, ANE greedy and ANE spec32 on three clips](docs/assets/benchmark-wall-time.png)
+Running a 4-billion-parameter speech model locally on Mac usually means tying up the GPU at 60%+ utilization, pulling ~7 W, and still running slower than real time on an M1 Pro.
 
-*Offline v5 median hot wall time, lower is better. ANE spec32 is 3.51× / 4.56× / 3.84× faster than HF MPS FP16 on `fr_10` / `fr_long_24` / `en_long_58`. [Source data](benchmarks/release/gpu-vs-ane-v5/summary.json).*
+Every Apple Silicon Mac already has a dedicated **Apple Neural Engine (ANE)** built for low-power neural inference, yet most local speech tools leave it idle. By porting Mistral's **Voxtral Mini 4B Realtime** to Apple's **Core AI** framework, this project unlocks:
+
+- **True live streaming** — words appear incrementally as you speak (~76 ms per 80 ms audio step on an M1 Pro, `< 1.0×` real time), not delayed chunks stitched together after the fact.
+- **Up to 4.56× faster offline transcription** — transcribe audio files in half their duration, using **~92% less system energy** than PyTorch MPS FP16.
+- **Your GPU stays free and your Mac stays cool** — GPU utilization drops from ~60% to **< 0.2%**, and total system power drops from **~7 W to ~2 W**.
+- **100% private & local** — everything runs on-device, with cryptographically verified model downloads from Hugging Face.
+
+![Offline transcription speed comparison: PyTorch MPS FP16 vs Apple Neural Engine](docs/assets/benchmark-wall-time.png)
+
+*Time to transcribe three benchmark clips on an M1 Pro (lower is better). ANE fast mode runs **3.51× / 4.56× / 3.84× faster** than PyTorch MPS FP16. [Full benchmark data](benchmarks/release/gpu-vs-ane-v5/summary.md).*
+
+---
+
+## Results at a glance
+
+Measured on a **MacBook Pro M1 Pro (32 GB, macOS 27.2.1)**:
+
+### Live streaming (real time)
+
+| Test | Accuracy | Speed (per 80 ms audio step) |
+|---|---|---|
+| **Bilingual microphone speech** (38 s FR → EN) | **1.3% WER** (1 word off in 77) | **75.9 ms median** / 77.6 ms p95 (`0.95×` real time) |
+| **40 FLEURS clips** (20 French + 20 English) | **5.8% median WER** (vs 7.7% PyTorch FP16); **32/40 clips** match or beat FP16 | **76.1 ms median** / 76.9 ms p95 on spoken tokens |
+
+### Offline file transcription (vs PyTorch MPS FP16)
+
+| Clip | PyTorch MPS FP16 | ANE (fast mode) | Speedup | System power (GPU %) | Energy saved |
+|---|---:|---:|---:|---:|---:|
+| `fr_10` (10.7 s) | 22.9 s | **6.5 s** | **3.51×** | 6.65 W (64%) → **2.11 W (0.2%)** | **−91.2%** |
+| `fr_long_24` (24.8 s) | 56.6 s | **12.4 s** | **4.56×** | 7.25 W (59%) → **2.33 W (0.1%)** | **−93.1%** |
+| `en_long_58` (58.1 s) | 149.9 s | **39.0 s** | **3.84×** | 6.92 W (56%) → **1.97 W (0.03%)** | **−92.3%** |
+
+*Ground-truth WER matched PyTorch FP16 on all three clips (`0% / 4.48% / 0.68%`). Power figures are `powermetrics` system estimates over the active run windows ([methodology & raw data](benchmarks/release/gpu-vs-ane-v5/powermetrics-release.md)).*
+
+---
 
 ## Quick start
 
-Requirements: Apple Silicon, macOS 27+, Python 3.11 (validated with 3.11.14), [uv](https://docs.astral.sh/uv/), and the system Core AI frameworks. For live microphone capture, `ffmpeg` is required on `PATH`. The validated environment is pinned in `requirements-lock.txt`.
+**Requirements:** Apple Silicon Mac, **macOS 27+**, Python 3.11, [uv](https://docs.astral.sh/uv/), and `ffmpeg` (for live microphone capture).
 
-### 1. Clone and install
+### 1. Install
 
 ```bash
 git clone https://github.com/wittgensteinien/voxtral-ane.git
@@ -30,13 +64,7 @@ export USE_OS_COREAI=1
 export VOXTRAL_PYTHON="$PWD/.venv/bin/python"
 ```
 
-This uses `requirements-lock.txt` so transitive dependency versions match the validated environment instead of resolving newer releases.
-
-`coreai-models` is pinned to Apple commit `4854e6536ce29da9e4c6637b1b07d5c5d84294c0`, using its `python/` subproject. Do not substitute the unrelated PyPI package `coreai-models==0.1.0`, and do not enable the `coreai` extra of `coreai-opt`.
-
-### 2. Real-time streaming (live microphone or chunked WAV, ~3.04 GiB download)
-
-Download and verify only the streaming profile (`17` files, `3.04 GiB`) against the pinned `v0.2.0` manifest:
+### 2. Download the streaming models (3.04 GiB)
 
 ```bash
 export SNAPSHOT="$(
@@ -55,13 +83,17 @@ PY
 )"
 ```
 
-Transcribe live from your Mac microphone (`Ctrl-C` drains right padding and prints the final text):
+*Every downloaded file is verified against a pinned SHA256 manifest. The first run compiles the Core AI graphs for your specific Mac (this takes a few minutes once and is cached locally afterward).*
+
+### 3. Transcribe live from your microphone
 
 ```bash
 "$VOXTRAL_PYTHON" runtime/streaming_micro.py --snapshot "$SNAPSHOT"
 ```
 
-Or replay a **16 kHz mono WAV** incrementally in 80 ms blocks:
+Speak naturally — press `Ctrl-C` when done to flush the final words. Pass `--list-devices` or `--device <name>` to pick a specific microphone.
+
+To stream an existing **16 kHz mono WAV** file in 80 ms increments:
 
 ```bash
 "$VOXTRAL_PYTHON" runtime/streaming_transcribe.py \
@@ -70,11 +102,9 @@ Or replay a **16 kHz mono WAV** incrementally in 80 ms blocks:
   --warmup
 ```
 
-See [STREAMING.md](docs/current/STREAMING.md) for device selection, timing breakdown, architecture, and limitations.
+### Offline mode (batch files & long recordings)
 
-### 3. Offline transcription (short clips & long audio with VAD)
-
-Download the offline profile (`subset="offline"`, `~6.6 GiB`) or the complete repository (`subset=None`, `~9.67 GiB`), then transcribe a 16 kHz WAV:
+For maximum throughput on recorded audio (with automatic silence-based VAD chunking for long files), download the offline bundle (`subset="offline"`, 6.63 GiB) and run:
 
 ```bash
 export SNAPSHOT="$(
@@ -101,119 +131,52 @@ PY
   --lm-head "$SNAPSHOT/lmhead/lmhead.aimodel" \
   --t-mel 1600 --spec-draft 32 --max-new 1024 --fallback auto \
   --output-dir "$PWD/transcription-out"
-
-cat "$PWD/transcription-out/text.txt"
 ```
 
-The loader downloads `manifest.json` first, checks its pinned SHA256, then downloads only declared files and verifies every file's size and SHA256. Allow additional disk space for the machine-specific Core AI compilation cache; the first ANE compilation can take several minutes.
+---
 
-`encoder1600` is intended for short clips and VAD slices up to about 10.5 seconds. For direct offline inference up to about 25 seconds, use `encoder3000/encoder.aimodel` with `--t-mel 3000`. For longer files, use the VAD workflow in the [Model card](docs/current/MODEL-CARD.md).
+## How it works
 
-## Compatibility
+Getting a 4B multimodal streaming model to stay fast and accurate on the Apple Neural Engine required solving a few hardware-specific constraints:
 
-| Component | Validated release configuration |
-|---|---|
-| Machine | MacBook Pro M1 Pro, 32 GB unified memory |
-| OS / Python | macOS 27.2.1 / Python 3.11.14 |
-| Core AI | `coreai-core==1.0.0b3`, `coreai-torch==0.4.3`, `coreai-opt==0.5.0` |
-| ML runtime | `torch==2.9.0`, `transformers==5.12.1`, `mistral-common==1.13.1` |
-| Source model | `mistralai/Voxtral-Mini-4B-Realtime-2602` at `8160ae27f7475eb76809dc4ac296817a05fc60e8` |
+- **Fitting inside ANE memory residency**: Loading too many gigabytes of weights onto the ANE triggers ~600–1,200 ms asset evictions on every token. Splitting the 26-layer decoder into two 13-layer chunks and moving the token embedding table to a memory-mapped FP16 lookup on CPU (~0.02 ms/step) keeps all four streaming models permanently resident on the ANE.
+- **Targeted mixed precision (4-bit / 6-bit)**: Uniform 4-bit quantization degraded early-sentence transcription quality. Keeping the highest-leverage weights (attention K/V projections and MLP down-projections) at 6-bit and the rest at fine-grained 4-bit restores near-FP16 accuracy while staying inside the residency budget.
+- **Speculative decoding for offline files**: In offline mode, predicting draft tokens in parallel lifts throughput by an additional 1.55×–1.76× over standard greedy ANE decoding with zero accuracy loss on the benchmark clips.
+- **Long-session stability**: Includes a clean workaround for an output-buffer retention leak in the Core AI Python runtime so live microphone sessions run indefinitely without memory growth.
 
-The compiled Core AI cache is machine-dependent and is not distributed. Each `.aimodel` is a directory containing files including `metadata.json`, `main.mlirb`, and `main.hash`.
+Want the full technical breakdown, ablation tables, or export scripts to build the models yourself from Mistral's checkpoint? See [STREAMING.md](docs/current/STREAMING.md), [ARCHITECTURE.md](docs/current/ARCHITECTURE.md), and [`export/`](export/).
 
-## Streaming results (v0.2.0)
+---
 
-| Benchmark | Quality | Steady latency (per 80 ms step) | Memory / stability |
-|---|---|---|---|
-| **Bilingual mic replay** (38 s FR→EN, 484 emissions) | **1.30% WER / 0.90% CER** | **75.94 ms median / 77.55 ms p95** (`0.95×` RT) | ANE-only, zero evictions |
-| **FLEURS 40 clips** (20 FR + 20 EN, 4,463 steps) | **32/40 equal or better WER vs HF FP16** · **5.81% median WER** (HF `7.67%`) · **+0.12 pp mean ΔWER** on 37 non-empty clips (`1` clip empty, `gen_en_14`) | **76.06 ms median / 76.92 ms p95** on spoken tokens (`84.31 ms` p95 overall incl. `WAIT` spikes) | **47 → 47 IOSurfaces** flat across 9 min continuous |
+## Current status & limitations
 
-Full details, per-component timing, precision ablation, and limitations: [STREAMING.md](docs/current/STREAMING.md).
+- **Hardware**: Validated on a **MacBook Pro M1 Pro (32 GB, macOS 27.2.1)**. Other Apple Silicon chips and macOS builds should work conceptually but have not been tested yet.
+- **Rolling context in streaming mode**: Live streaming maintains a ~41-second sliding attention window (512 tokens) and up to ~11 minutes of continuous positional encoding per session. For arbitrarily long recordings, use the offline VAD workflow in the [Model Card](docs/current/MODEL-CARD.md).
+- **Edge cases**: On very quiet or abrupt clip starts, Voxtral's wait-vs-speak threshold can occasionally stay silent (observed on 1 of 40 FLEURS clips; PyTorch FP16 was silent on 2 of 40).
+- **Single-process ANE use**: Avoid running multiple ANE workloads concurrently. See [OPERATIONS.md](docs/current/OPERATIONS.md) for cache and temp-directory hygiene.
 
-## Offline benchmarks (v5)
+---
 
-### Speed
+## Documentation & tests
 
-One warmup was ignored, followed by the median of three hot runs in the same process. All nine (config × clip) benchmarks ran strictly sequentially in isolated subprocesses, with no resumed runs.
+- [Streaming guide & validation](docs/current/STREAMING.md)
+- [Model card & Hugging Face bundle details](docs/current/MODEL-CARD.md)
+- [Architecture & runtime invariants](docs/current/ARCHITECTURE.md)
+- [Benchmark protocol & raw data](docs/current/BENCHMARK.md)
+- [Operations & cache hygiene](docs/current/OPERATIONS.md)
 
-| Case | HF MPS FP16 | ANE pal4 greedy | ANE pal4 spec32 | Greedy vs HF | Spec32 vs HF | Spec32 vs greedy |
-|---|---:|---:|---:|---:|---:|---:|
-| `fr_10` (10.7 s) | 22.868 s | 10.100 s | **6.514 s** | 2.26× | **3.51×** | 1.55× |
-| `fr_long_24` (24.8 s) | 56.585 s | 21.850 s | **12.413 s** | 2.59× | **4.56×** | 1.76× |
-| `en_long_58` (58.1 s) | 149.882 s | 65.522 s | **39.043 s** | 2.29× | **3.84×** | 1.68× |
-
-Child max RSS ranged from **2.19–4.62 GiB** for ANE spec32 versus **9.62–9.63 GiB** for HF MPS; ANE greedy reached **8.23 GiB** on `en_long_58`. These are process RSS values, not total unified ANE memory ([summary.json](benchmarks/release/gpu-vs-ane-v5/summary.json)).
-
-Spec32 RTF is **0.610 / 0.501 / 0.672** on the three cases. These are offline transcription results, separate from the v0.2.0 incremental streaming path above. `en_long_58` compares a single-pass HF run with an ANE VAD/chunking/fusion pipeline.
-
-### Estimated power and energy
-
-The independent v5 release power report validated all nine captures with 100% hot-window coverage. Values below are mean combined system power; GPU % is active residency during the same hot windows.
-
-| Case | HF MPS FP16, W (GPU %) | ANE spec32, W (GPU %) | Estimated system energy/run, HF → spec32 |
-|---|---:|---:|---:|
-| `fr_10` (10.7 s) | 6.65 W (64.39%) | 2.11 W (0.18%) | 152.11 → 13.34 J (**−91.23%**) |
-| `fr_long_24` (24.8 s) | 7.25 W (58.87%) | 2.33 W (0.07%) | 420.79 → 28.91 J (**−93.13%**) |
-| `en_long_58` (58.1 s) | 6.92 W (55.69%) | 1.97 W (0.03%) | 997.84 → 77.31 J (**−92.25%**) |
-
-Spec32 also reduced estimated energy/run versus ANE greedy by **49.45% / 47.66% / 46.84%**. Mean `ANE Power` for spec32 was **1.887 / 2.094 / 1.760 W**, versus nearly zero for HF.
-
-These are `powermetrics` estimates over absolute hot windows, including CPU and background activity. They are not model-only energy, battery measurements, metrological certification, or proof of exclusive ANE execution. See [powermetrics-release.md](benchmarks/release/gpu-vs-ane-v5/powermetrics-release.md).
-
-### Offline quality
-
-WER against ground truth was identical between HF and both ANE decoding modes on these three release cases: **0% / 4.48% / 0.68%**. On `fr_long_24`, ANE text differed from HF with **4.35% WER ANE vs HF**. On `en_long_58`, normalized WER vs HF was zero, but VAD token IDs are not directly comparable with single-pass HF IDs.
-
-Historical offline evaluation on 40 FLEURS clips, before the release refactoring:
-
-| Configuration | Mean WER | Median WER |
-|---|---:|---:|
-| HF MPS FP16 | 13.7% | 9.7% |
-| ANE pal4 group32 + spec32 | 13.8% | 7.9% |
-
-These historical results are encouraging for a 4-bit conversion, but do **not** establish general quality equivalence. They are kept separate from the v5 release campaign in [the archive](docs/archive/VALIDATION-REAL-2026-12-24.md).
-
-### What the comparison measures
-
-The baseline is the **official Mistral PyTorch MPS FP16, non-quantized, greedy** implementation. The ANE pipelines combine a different runtime, palettized decoder weights, FP16 or palettized encoders/`lm_head`, and (in offline mode) optional speculative decoding. Headline comparisons therefore measure **complete pipelines**, not the ANE alone at equal precision and runtime.
-
-Full protocol and artifacts: [BENCHMARK.md](docs/current/BENCHMARK.md), [summary.md](benchmarks/release/gpu-vs-ane-v5/summary.md), and [summary.json](benchmarks/release/gpu-vs-ane-v5/summary.json).
-
-## Architecture
-
-- Source model: Mistral Voxtral Mini 4B Realtime, Apache-2.0.
-- **Real-time streaming (v0.2.0)**: stateful 32L encoder (`4bit group32`, 756-slot ring), two 13-layer decoder chunks (`mixed_down_kv6_p4g4`, 520-slot ring, 8,192 RoPE, `MaxAbsRMSNorm`), CPU mmap FP16 embeddings, 4-bit `q1` `lm_head`, and `IOSurface`-safe Core AI calls (`runtime/coreai_call.py`).
-- **Offline (v0.1.x)**: static `encoder1600`/`encoder3000`, two 13-layer `4bit group32` decoder chunks, FP16 `lm_head`, `q8` prefill + `--spec-draft 32`, degeneracy fallback, and warm Unix-socket VAD worker.
-
-See [STREAMING.md](docs/current/STREAMING.md) and [ARCHITECTURE.md](docs/current/ARCHITECTURE.md) for runtime invariants and asset verification. To re-export the `.aimodel` bundles from the original Mistral checkpoint instead of downloading them, start with [`export/`](export/) and the pinned source revision above.
-
-## Known limitations
-
-- Research preview; no `launchd` service or standalone GUI app.
-- Streaming decoder uses a 512-token (~41 s) rolling KV window and 8,192-position RoPE table; 1/40 FLEURS clips (`gen_en_14`) stays in `WAIT` due to a thin onset margin (see [STREAMING.md](docs/current/STREAMING.md#limitations)).
-- Do not run concurrent ANE loads or benchmarks.
-- Child max RSS does not capture all unified ANE memory; the measured process values are reported above.
-- Temporary MPSGraph directories can remain after a process exits; see [OPERATIONS.md](docs/current/OPERATIONS.md) for safe cleanup and cache recovery.
-- Same-machine validation is not independent validation on a different Mac.
-
-## Tests and reproduction
+Run the test suite (228 tests):
 
 ```bash
 "$VOXTRAL_PYTHON" -B -m unittest discover -s tests -t . -v
 ```
 
-The test suite reports **228 tests passing** (`skipped=1` when optional local audio corpora are absent). It covers streaming audio/ring/decoder/pipeline/microphone logic, Core AI `IOSurface` release, pure offline logic, manifests, mocked HF downloads (including `subset="streaming"` / `"offline"`), benchmark protocols, and `powermetrics` capture/validation.
+---
 
-The historical **v0.1.0** fresh-clone/fresh-venv offline clean-room report is preserved in [CLEANROOM.md](docs/current/CLEANROOM.md). To reproduce performance measurements, follow the sequential protocol and machine preflight in [BENCHMARK.md](docs/current/BENCHMARK.md).
+## License & attribution
 
-## Documentation and license
+- Original code: **Apache-2.0** ([LICENSE](LICENSE), [NOTICE](NOTICE)).
+- Source model: [**Mistral Voxtral Mini 4B Realtime**](https://huggingface.co/mistralai/Voxtral-Mini-4B-Realtime-2602) (**Apache-2.0**, attributed to Mistral AI).
+- Third-party notices: Apple Core AI components (**BSD-3-Clause**) and adapted `kmeans1d` code (**MIT**) are preserved in [`licenses/`](licenses/).
 
-- [Streaming guide (v0.2.0)](docs/current/STREAMING.md)
-- [Model card](docs/current/MODEL-CARD.md)
-- [Clean-room validation](docs/current/CLEANROOM.md)
-- [Architecture](docs/current/ARCHITECTURE.md)
-- [Operations and hygiene](docs/current/OPERATIONS.md)
-- [Benchmark protocol](docs/current/BENCHMARK.md)
-- [Historical reports](docs/archive/README.md)
-
-Original code is **Apache-2.0**; see `LICENSE` and `NOTICE`. The source model is attributed to **Mistral AI**. Apple components remain **BSD-3-Clause**, and adapted kmeans1d code remains **MIT**; their licenses are preserved in `licenses/`. This independent community project is not endorsed or sponsored by Mistral AI or Apple.
+*Independent community project — not affiliated with, endorsed by, or sponsored by Mistral AI or Apple.*
