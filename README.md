@@ -2,7 +2,7 @@
 
 **Real-time, local speech-to-text on your Mac's Apple Neural Engine — powered by Mistral's Voxtral Mini 4B Realtime.**
 
-Speak into your microphone in French, English, or switching mid-sentence, and watch words stream live on-device with **no cloud, no GPU load, and ~2 W of system power**.
+Speak into your microphone in any of Voxtral's **13 supported languages** (even switching mid-sentence) and watch words stream live on-device with **no cloud, no GPU load, and ~2 W of system power**.
 
 **[Pre-built Models (Hugging Face)](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Streaming Deep Dive](docs/current/STREAMING.md)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model Card](docs/current/MODEL-CARD.md)**
 
@@ -17,7 +17,7 @@ Every Apple Silicon Mac already has a dedicated **Apple Neural Engine (ANE)** bu
 - **True live streaming** — words appear incrementally as you speak (~76 ms per 80 ms audio step on an M1 Pro, `< 1.0×` real time), not delayed chunks stitched together after the fact.
 - **Up to 4.56× faster offline transcription** — transcribe audio files in half their duration, using **~92% less system energy** than PyTorch MPS FP16.
 - **Your GPU stays free and your Mac stays cool** — GPU utilization drops from ~60% to **< 0.2%**, and total system power drops from **~7 W to ~2 W**.
-- **100% private & local** — everything runs on-device, with cryptographically verified model downloads from Hugging Face.
+- **100% private, multilingual & local** — supports Mistral's full 13-language set (English, French, Spanish, German, Italian, Portuguese, Dutch, Arabic, Hindi, Russian, Chinese, Japanese, Korean; benchmarked below on French and English) with cryptographically verified downloads from Hugging Face.
 
 ![Offline transcription speed comparison: PyTorch MPS FP16 vs Apple Neural Engine](docs/assets/benchmark-wall-time.png)
 
