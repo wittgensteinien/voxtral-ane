@@ -1,0 +1,2733 @@
+{
+  "schema": "parakeet-vs-voxtral/1",
+  "generated_at_utc": "2027-01-01T16:48:12.665233+00:00",
+  "machine": {
+    "system": "Darwin",
+    "machine": "arm64",
+    "release": "27.2.0",
+    "macos_version": "27.2.1",
+    "cpu_brand": "Apple M1 Pro",
+    "memory_gib": 32.0
+  },
+  "v5_reference_summary_sha256": "1a20f1ad8602c679c2e9e64ab62999d201251c9d9d2f7660c6460dae71674d78",
+  "powermetrics_requested": false,
+  "v5_offline_comparison": {
+    "fr_10": {
+      "audio_seconds": 10.67,
+      "truth": "à l'aspect d'un monstre d'une grandeur si démesurée le pêcheur voulut prendre la fuite mais il se trouva si troublé et si effrayé qu'il ne put marcher salomon",
+      "voxtral_hf_mps_fp16": {
+        "cold_wall_seconds": 39.259777000000014,
+        "wall_median_seconds": 22.867843083999958,
+        "wall_min_seconds": 22.5873,
+        "wall_max_seconds": 23.182099249999965,
+        "rtf_median": 2.1431905420805957,
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "max_rss_bytes": 10327474176,
+        "combined_power_mean_w": 6.648244651411526,
+        "cpu_power_mean_w": 1.8916303596852966,
+        "ane_power_mean_w": 0.0,
+        "gpu_usage_power_mean_w": 4.756601724977217,
+        "gpu_active_residency_mean_percent": 64.38786072481231,
+        "energy_per_hot_run_j": 152.1062594845295
+      },
+      "voxtral_ane_greedy": {
+        "cold_wall_seconds": 17.41863037500002,
+        "wall_median_seconds": 10.100108417000001,
+        "wall_min_seconds": 9.490368167000042,
+        "wall_max_seconds": 10.775439499999948,
+        "rtf_median": 0.9465893549203375,
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "max_rss_bytes": 2842361856,
+        "combined_power_mean_w": 2.607715740685344,
+        "cpu_power_mean_w": 0.4118831702107513,
+        "ane_power_mean_w": 2.195483756285315,
+        "gpu_usage_power_mean_w": 0.00032869193998885405,
+        "gpu_active_residency_mean_percent": 0.11072555253691889,
+        "energy_per_hot_run_j": 26.395320432980856
+      },
+      "voxtral_ane_spec32": {
+        "cold_wall_seconds": 8.679276500000014,
+        "wall_median_seconds": 6.513796916000047,
+        "wall_min_seconds": 5.902853250000135,
+        "wall_max_seconds": 6.582065625000041,
+        "rtf_median": 0.6104776865979425,
+        "wer_truth": 0.0,
+        "cer_truth": 0.0,
+        "max_rss_bytes": 2352709632,
+        "combined_power_mean_w": 2.106831430369364,
+        "cpu_power_mean_w": 0.22009900896204013,
+        "ane_power_mean_w": 1.8865132388352857,
+        "gpu_usage_power_mean_w": 0.0001977958542744704,
+        "gpu_active_residency_mean_percent": 0.18244874063292027,
+        "energy_per_hot_run_j": 13.342408286333084
+      },
+      "parakeet_ane": {
+        "cold_wall_seconds": 0.33727216720581055,
+        "load_seconds": 0.165493083,
+        "median_wall_seconds": 0.10883841650000001,
+        "min_wall_seconds": 0.10683962500000001,
+        "max_wall_seconds": 0.11979958300000002,
+        "median_rtf": 0.010200413917525774,
+        "median_rtfx": 98.03523740167608,
+        "texts_identical_across_runs": true,
+        "text": "A l'aspect d'un monstre d'une grandeur si démesurée, le pêcheur voulut prendre la fuite, mais il se trouva si troublé et si effrayé qu'il ne put marcher.",
+        "wer_truth": 0.0625,
+        "cer_truth": 0.06299212598425197,
+        "max_rss_bytes": 84344832,
+        "model_cache_bytes": 483257242,
+        "power_burst": null,
+        "powermetrics": null
+      }
+    },
+    "fr_long_24": {
+      "audio_seconds": 24.76,
+      "truth": "à l'aspect d'un monstre d'une grandeur si démesurée le pêcheur voulut prendre la fuite mais il se trouva si troublé et si effrayé qu'il ne put marcher salomon s'écria d'abord le génie salomon grand prophète de dieu pardon pardon jamais je ne m'opposerai à vos volontés j'obéirai à tous vos commandements scheherazade apercevant le jour interrompit là son conte",
+      "voxtral_hf_mps_fp16": {
+        "cold_wall_seconds": 69.10382845800001,
+        "wall_median_seconds": 56.584773084000005,
+        "wall_min_seconds": 55.03060983400002,
+        "wall_max_seconds": 62.444057208999936,
+        "rtf_median": 2.2853300922455575,
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.017006802721088437,
+        "max_rss_bytes": 10337861632,
+        "combined_power_mean_w": 7.252495002082341,
+        "cpu_power_mean_w": 2.6793131025054278,
+        "ane_power_mean_w": 1.1968860174864326e-05,
+        "gpu_usage_power_mean_w": 4.573221561655882,
+        "gpu_active_residency_mean_percent": 58.872134993007634,
+        "energy_per_hot_run_j": 420.7898711231549
+      },
+      "voxtral_ane_greedy": {
+        "cold_wall_seconds": 25.070068125000034,
+        "wall_median_seconds": 21.849510250000094,
+        "wall_min_seconds": 21.790927249999868,
+        "wall_max_seconds": 21.971232291999968,
+        "rtf_median": 0.8824519487075966,
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.02040816326530612,
+        "max_rss_bytes": 4417388544,
+        "combined_power_mean_w": 2.525273336012827,
+        "cpu_power_mean_w": 0.2727946195940699,
+        "ane_power_mean_w": 2.2523957816476443,
+        "gpu_usage_power_mean_w": 7.64666781702144e-05,
+        "gpu_active_residency_mean_percent": 0.01936439093057158,
+        "energy_per_hot_run_j": 55.229328679958975
+      },
+      "voxtral_ane_spec32": {
+        "cold_wall_seconds": 15.208677083000111,
+        "wall_median_seconds": 12.412604583000075,
+        "wall_min_seconds": 12.40441279100014,
+        "wall_max_seconds": 12.418365624999979,
+        "rtf_median": 0.5013168248384521,
+        "wer_truth": 0.04477611940298507,
+        "cer_truth": 0.02040816326530612,
+        "max_rss_bytes": 2942304256,
+        "combined_power_mean_w": 2.3290224515427744,
+        "cpu_power_mean_w": 0.23514700532315197,
+        "ane_power_mean_w": 2.0936457429991395,
+        "gpu_usage_power_mean_w": 0.00022326589690680354,
+        "gpu_active_residency_mean_percent": 0.0684216428053454,
+        "energy_per_hot_run_j": 28.907440609693527
+      },
+      "parakeet_ane": {
+        "cold_wall_seconds": 0.45929408073425293,
+        "load_seconds": 0.135603166,
+        "median_wall_seconds": 0.289125,
+        "min_wall_seconds": 0.277521334,
+        "max_wall_seconds": 0.294585625,
+        "median_rtf": 0.011677100161550888,
+        "median_rtfx": 85.6376999567661,
+        "texts_identical_across_runs": true,
+        "text": "À l'aspect d'un monstre d'une grandeur si démesurée, le pêcheur voulut prendre la fuite, mais il se trouva si troublé et si effrayé qu'il ne put marcher. Salomon, s'écria d'abord le génie, Salomon, grand prophète de Dieu, pardon, pardon, jamais je ne m'opposerai à vos volontés. J'obéirai à tous vos commandements. Chérazad, apercevant le jour, interrompit là son conte.",
+        "wer_truth": 0.014925373134328358,
+        "cer_truth": 0.017006802721088437,
+        "max_rss_bytes": 106676224,
+        "model_cache_bytes": 483257242,
+        "power_burst": null,
+        "powermetrics": null
+      }
+    },
+    "en_long_58": {
+      "audio_seconds": 58.07,
+      "truth": "CONCORD RETURNED TO ITS PLACE AMIDST THE TENTS CONGRATULATIONS WERE POURED IN UPON THE PRINCESS EVERYWHERE DURING HER JOURNEY FROM THE RESPECT PAID HER ON ALL SIDES SHE SEEMED LIKE A QUEEN AND FROM THE ADORATION WITH WHICH SHE WAS TREATED BY TWO OR THREE SHE APPEARED AN OBJECT OF WORSHIP THE QUEEN MOTHER GAVE THE FRENCH THE MOST AFFECTIONATE RECEPTION FRANCE WAS HER NATIVE COUNTRY AND SHE HAD SUFFERED TOO MUCH UNHAPPINESS IN ENGLAND FOR ENGLAND TO HAVE MADE HER FORGET FRANCE SHE TAUGHT HER DAUGHTER THEN BY HER OWN AFFECTION FOR IT THAT LOVE FOR A COUNTRY WHERE THEY HAD BOTH BEEN HOSPITABLY RECEIVED AND WHERE A BRILLIANT FUTURE OPENED BEFORE THEM THE COUNT HAD THROWN HIMSELF BACK ON HIS SEAT LEANING HIS SHOULDERS AGAINST THE PARTITION OF THE TENT AND REMAINED THUS HIS FACE BURIED IN HIS HANDS WITH HEAVING CHEST AND RESTLESS LIMBS",
+      "voxtral_hf_mps_fp16": {
+        "cold_wall_seconds": 143.745928167,
+        "wall_median_seconds": 149.88242400000001,
+        "wall_min_seconds": 126.02587804100006,
+        "wall_max_seconds": 156.60919516600006,
+        "rtf_median": 2.5810646461167557,
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "max_rss_bytes": 10337894400,
+        "combined_power_mean_w": 6.9211550433281905,
+        "cpu_power_mean_w": 2.0736656845327475,
+        "ane_power_mean_w": 0.0,
+        "gpu_usage_power_mean_w": 4.847270680647478,
+        "gpu_active_residency_mean_percent": 55.68799631298243,
+        "energy_per_hot_run_j": 997.8436718838215
+      },
+      "voxtral_ane_greedy": {
+        "cold_wall_seconds": 69.67061504200001,
+        "wall_median_seconds": 65.52227429100003,
+        "wall_min_seconds": 65.3698851659999,
+        "wall_max_seconds": 65.69451158399988,
+        "rtf_median": 1.128332603599105,
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "max_rss_bytes": 8831942656,
+        "combined_power_mean_w": 2.2194143473717447,
+        "cpu_power_mean_w": 0.24132256532288326,
+        "ane_power_mean_w": 1.977953863626795,
+        "gpu_usage_power_mean_w": 0.00014858521290697795,
+        "gpu_active_residency_mean_percent": 0.05187665846539169,
+        "energy_per_hot_run_j": 145.4350951983134
+      },
+      "voxtral_ane_spec32": {
+        "cold_wall_seconds": 40.86561299999994,
+        "wall_median_seconds": 39.04298308300008,
+        "wall_min_seconds": 38.36796262500002,
+        "wall_max_seconds": 40.47788383300008,
+        "rtf_median": 0.6723434317720007,
+        "wer_truth": 0.006802721088435374,
+        "cer_truth": 0.004322766570605188,
+        "max_rss_bytes": 4962893824,
+        "combined_power_mean_w": 1.9673838076776435,
+        "cpu_power_mean_w": 0.20669205465795734,
+        "ane_power_mean_w": 1.7604784430312153,
+        "gpu_usage_power_mean_w": 0.00016423609980957164,
+        "gpu_active_residency_mean_percent": 0.029150542508207863,
+        "energy_per_hot_run_j": 77.31109713292122
+      },
+      "parakeet_ane": {
+        "cold_wall_seconds": 0.7914509773254395,
+        "load_seconds": 0.134592542,
+        "median_wall_seconds": 0.6155184790000001,
+        "min_wall_seconds": 0.6112491250000001,
+        "max_wall_seconds": 0.622809625,
+        "median_rtf": 0.010599594954365424,
+        "median_rtfx": 94.34322767099246,
+        "texts_identical_across_runs": true,
+        "text": "Concord returned to its place amidst the tents. Congratulations were poured in upon the princess everywhere during her journey. From the respect paid her on all sides she seemed like a queen, and from the adoration with which she was treated by two or three, she appeared an object of worship. The Queen Mother gave the French the most affectionate Affectionate reception. France was her native country, and she had suffered too much unhappiness in England for England to have made her forget France. She taught her daughter, then, by her own affection for it, that love for a country where they had both been hospitably received, and where a brilliant future opened for them. The Count had thrown himself back on his seat, leaning his shoulders against the partition of the tent, and remained thus, his face buried in his hands, with heaving chest and restless limbs.",
+        "wer_truth": 0.013605442176870748,
+        "cer_truth": 0.021613832853025938,
+        "max_rss_bytes": 131055616,
+        "model_cache_bytes": 483257242,
+        "power_burst": null,
+        "powermetrics": null
+      }
+    }
+  },
+  "fleurs_40_comparison": {
+    "parakeet_batch_timing": {
+      "model": "parakeet-tdt-0.6b-v3-coreml",
+      "fluidaudio_version": "0.18.8",
+      "encoder_precision": "int8",
+      "model_cache_bytes": 483257242,
+      "load_seconds": 0.134599625,
+      "warmup_seconds": 0.11718887500000001,
+      "total_audio_seconds": 324.11999999999995,
+      "total_wall_seconds": 3.5093780889999997,
+      "overall_rtf": 0.010827403705417748,
+      "overall_rtfx": 92.3582446177403,
+      "median_clip_wall_seconds": 0.08615058350000002,
+      "median_clip_rtf": 0.010963070059523811,
+      "median_clip_rtfx": 91.22247664345039,
+      "max_rss_bytes": 92258304
+    },
+    "aggregates": {
+      "all_40": {
+        "n_clips": 40,
+        "total_ref_words": 839,
+        "total_audio_seconds": 324.12,
+        "parakeet_tdt_v3_ane": {
+          "median_wer": 0.054093567251461985,
+          "mean_wer": 0.06164639597023057,
+          "mean_wer_non_empty": 0.06164639597023057,
+          "corpus_wer": 0.05959475566150179,
+          "median_cer": 0.011271529888551166,
+          "mean_cer": 0.029942842770851397,
+          "corpus_cer": 0.029465449804432855,
+          "exact_matches": 14,
+          "empty_clips": 0
+        },
+        "voxtral_ane_streaming": {
+          "median_wer": 0.05808080808080808,
+          "mean_wer": 0.13481307727273414,
+          "mean_wer_non_empty": 0.08927692344498332,
+          "corpus_wer": 0.12157330154946365,
+          "median_cer": 0.02794005588011176,
+          "mean_cer": 0.09412056696597658,
+          "corpus_cer": 0.08135593220338982,
+          "exact_matches": 12,
+          "empty_clips": 2
+        },
+        "voxtral_ane_offline_pal4": {
+          "median_wer": 0.0787878787878788,
+          "mean_wer": 0.13833026287911412,
+          "mean_wer_non_empty": 0.11623616705550167,
+          "corpus_wer": 0.1263408820023838,
+          "median_cer": 0.045307917888563046,
+          "mean_cer": 0.08385960083171927,
+          "corpus_cer": 0.07483702737940026,
+          "exact_matches": 10,
+          "empty_clips": 1
+        },
+        "voxtral_hf_mps_fp16": {
+          "median_wer": 0.09717868338557994,
+          "mean_wer": 0.13680371871437377,
+          "mean_wer_non_empty": 0.0913723354888145,
+          "corpus_wer": 0.12276519666269368,
+          "median_cer": 0.032196969696969696,
+          "mean_cer": 0.09333746845461864,
+          "corpus_cer": 0.08161668839634942,
+          "exact_matches": 12,
+          "empty_clips": 2
+        }
+      },
+      "fr_20": {
+        "n_clips": 20,
+        "total_ref_words": 457,
+        "total_audio_seconds": 167.22,
+        "parakeet_tdt_v3_ane": {
+          "median_wer": 0.05718954248366013,
+          "mean_wer": 0.06193212832918715,
+          "mean_wer_non_empty": 0.06193212832918715,
+          "corpus_wer": 0.061269146608315096,
+          "median_cer": 0.012828947368421053,
+          "mean_cer": 0.030845492050924354,
+          "corpus_cer": 0.03182496270512183,
+          "exact_matches": 7,
+          "empty_clips": 0
+        },
+        "voxtral_ane_streaming": {
+          "median_wer": 0.07196969696969696,
+          "mean_wer": 0.1015463947816889,
+          "mean_wer_non_empty": 0.1015463947816889,
+          "corpus_wer": 0.0962800875273523,
+          "median_cer": 0.02370478983382209,
+          "mean_cer": 0.05540635952929144,
+          "corpus_cer": 0.05320735952262556,
+          "exact_matches": 7,
+          "empty_clips": 0
+        },
+        "voxtral_ane_offline_pal4": {
+          "median_wer": 0.09090909090909091,
+          "mean_wer": 0.11831161485573251,
+          "mean_wer_non_empty": 0.11831161485573251,
+          "corpus_wer": 0.10940919037199125,
+          "median_cer": 0.04069658719027583,
+          "mean_cer": 0.06013802954897989,
+          "corpus_cer": 0.057682744903033316,
+          "exact_matches": 6,
+          "empty_clips": 0
+        },
+        "voxtral_hf_mps_fp16": {
+          "median_wer": 0.10795454545454546,
+          "mean_wer": 0.10581332882803471,
+          "mean_wer_non_empty": 0.10581332882803471,
+          "corpus_wer": 0.10065645514223195,
+          "median_cer": 0.03653073833796725,
+          "mean_cer": 0.05633427685871096,
+          "corpus_cer": 0.057682744903033316,
+          "exact_matches": 7,
+          "empty_clips": 0
+        }
+      },
+      "en_20": {
+        "n_clips": 20,
+        "total_ref_words": 382,
+        "total_audio_seconds": 156.9,
+        "parakeet_tdt_v3_ane": {
+          "median_wer": 0.05012531328320802,
+          "mean_wer": 0.061360663611273986,
+          "mean_wer_non_empty": 0.061360663611273986,
+          "corpus_wer": 0.05759162303664921,
+          "median_cer": 0.00951867816091954,
+          "mean_cer": 0.029040193490778445,
+          "corpus_cer": 0.0268640350877193,
+          "exact_matches": 7,
+          "empty_clips": 0
+        },
+        "voxtral_ane_streaming": {
+          "median_wer": 0.054093567251461985,
+          "mean_wer": 0.1680797597637794,
+          "mean_wer_non_empty": 0.07564417751531045,
+          "corpus_wer": 0.1518324607329843,
+          "median_cer": 0.031190868583287554,
+          "mean_cer": 0.13283477440266173,
+          "corpus_cer": 0.11239035087719298,
+          "exact_matches": 5,
+          "empty_clips": 2
+        },
+        "voxtral_ane_offline_pal4": {
+          "median_wer": 0.06458333333333333,
+          "mean_wer": 0.15834891090249575,
+          "mean_wer_non_empty": 0.11405148516052185,
+          "corpus_wer": 0.14659685863874344,
+          "median_cer": 0.05662557781201849,
+          "mean_cer": 0.10758117211445865,
+          "corpus_cer": 0.09375,
+          "exact_matches": 4,
+          "empty_clips": 1
+        },
+        "voxtral_hf_mps_fp16": {
+          "median_wer": 0.08297413793103448,
+          "mean_wer": 0.16779410860071284,
+          "mean_wer_non_empty": 0.07532678733412539,
+          "corpus_wer": 0.14921465968586387,
+          "median_cer": 0.032196969696969696,
+          "mean_cer": 0.13034066005052633,
+          "corpus_cer": 0.10800438596491228,
+          "exact_matches": 5,
+          "empty_clips": 2
+        }
+      }
+    },
+    "head_to_head": {
+      "parakeet_vs_voxtral_streaming_all": {
+        "system_a": "parakeet_tdt_v3_ane",
+        "system_b": "voxtral_ane_streaming",
+        "a_better": 15,
+        "ties": 20,
+        "b_better": 5
+      },
+      "parakeet_vs_voxtral_streaming_fr": {
+        "system_a": "parakeet_tdt_v3_ane",
+        "system_b": "voxtral_ane_streaming",
+        "a_better": 7,
+        "ties": 11,
+        "b_better": 2
+      },
+      "parakeet_vs_voxtral_streaming_en": {
+        "system_a": "parakeet_tdt_v3_ane",
+        "system_b": "voxtral_ane_streaming",
+        "a_better": 8,
+        "ties": 9,
+        "b_better": 3
+      },
+      "parakeet_vs_voxtral_offline_all": {
+        "system_a": "parakeet_tdt_v3_ane",
+        "system_b": "voxtral_ane_offline_pal4",
+        "a_better": 18,
+        "ties": 18,
+        "b_better": 4
+      },
+      "parakeet_vs_hf_fp16_all": {
+        "system_a": "parakeet_tdt_v3_ane",
+        "system_b": "voxtral_hf_mps_fp16",
+        "a_better": 19,
+        "ties": 15,
+        "b_better": 6
+      }
+    },
+    "top_parakeet_wins_vs_voxtral_streaming": [
+      {
+        "clip": "gen_en_14",
+        "lang": "en",
+        "truth": "in some areas boiling water for a minute is enough in others several minutes are needed",
+        "parakeet_text": "In some areas, boiling water for a minute is enough in others several minutes are needed.",
+        "parakeet_wer": 0.0,
+        "voxtral_streaming_text": "",
+        "voxtral_streaming_wer": 1.0,
+        "voxtral_hf_wer": 0.125
+      },
+      {
+        "clip": "gen_en_08",
+        "lang": "en",
+        "truth": "through the night between 150 and 200 copies were made now known as dunlap broadsides",
+        "parakeet_text": "With the night between 150 and 200 copies were made, now known as denlap broadsides.",
+        "parakeet_wer": 0.13333333333333333,
+        "voxtral_streaming_text": "",
+        "voxtral_streaming_wer": 1.0,
+        "voxtral_hf_wer": 1.0
+      },
+      {
+        "clip": "gen_fr_18",
+        "lang": "fr",
+        "truth": "les porcs sont porteurs de la maladie qui est ensuite transmise à l'homme par les moustiques",
+        "parakeet_text": "Les pores sont porteurs de la maladie, qui est ensuite transmise à l'homme par les moustiques.",
+        "parakeet_wer": 0.058823529411764705,
+        "voxtral_streaming_text": "Son porteur de la maladie, qui est ensuite transmis à l'homme par les moustiques.",
+        "voxtral_streaming_wer": 0.29411764705882354,
+        "voxtral_hf_wer": 0.23529411764705882
+      },
+      {
+        "clip": "gen_fr_03",
+        "lang": "fr",
+        "truth": "le rugissement du tigre ne ressemble pas au rugissement ample du lion mais plutôt à une phrase dont les mots seraient des cris et des grondements",
+        "parakeet_text": "Le rugissement du tigre ne ressemble pas au rugissement ampludion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+        "parakeet_wer": 0.11538461538461539,
+        "voxtral_streaming_text": "Le justement du TIG ne ressemble pas au justement en plus du lien, mais plutôt à une phrase dont les mots seraient des cris et des grands mots.",
+        "voxtral_streaming_wer": 0.3076923076923077,
+        "voxtral_hf_wer": 0.3076923076923077
+      },
+      {
+        "clip": "gen_en_15",
+        "lang": "en",
+        "truth": "anyone who's going to drive at high latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+        "parakeet_text": "Anyone who is going to drive at high latitudes or over, mountain passes should consider the possibility of snow, ice or freezing temperatures.",
+        "parakeet_wer": 0.043478260869565216,
+        "voxtral_streaming_text": "Anyone who's going to drive a hat light at least or over, mountain passes should consider the possibility of snow, ice, or freezing temperatures.",
+        "voxtral_streaming_wer": 0.21739130434782608,
+        "voxtral_hf_wer": 0.21739130434782608
+      }
+    ],
+    "top_voxtral_streaming_wins_vs_parakeet": [
+      {
+        "clip": "gen_en_01",
+        "lang": "en",
+        "truth": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 year",
+        "parakeet_text": "However, due to the slow communication channels, styles in the wag behind by 25-30 years.",
+        "parakeet_wer": 0.2631578947368421,
+        "voxtral_streaming_text": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+        "voxtral_streaming_wer": 0.05263157894736842,
+        "voxtral_hf_wer": 0.05263157894736842
+      },
+      {
+        "clip": "gen_en_05",
+        "lang": "en",
+        "truth": "the northern marianas emergency management office said that there were no damages reported in the nation",
+        "parakeet_text": "The Northern Mariana's Emergency Management office said that there were no damages reported in the nation.",
+        "parakeet_wer": 0.125,
+        "voxtral_streaming_text": "The Northern Marianas Emergency Management Office said that there were no damages reported in the nation.",
+        "voxtral_streaming_wer": 0.0,
+        "voxtral_hf_wer": 0.0
+      },
+      {
+        "clip": "gen_fr_08",
+        "lang": "fr",
+        "truth": "par exemple le format de photographie le plus courant au monde est le 35 mm c'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques",
+        "parakeet_text": "Par exemple, le format de photographie le plus courant du monde est le trente-cinq millimètres c'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+        "parakeet_wer": 0.12121212121212122,
+        "voxtral_streaming_text": "Par exemple, le format de photographie le plus courant du monde est le 35 mm. C'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+        "voxtral_streaming_wer": 0.030303030303030304,
+        "voxtral_hf_wer": 0.030303030303030304
+      },
+      {
+        "clip": "gen_fr_09",
+        "lang": "fr",
+        "truth": "le bus 403 de scotturb se rend régulièrement à sintra avec un arrêt à cabo da roca",
+        "parakeet_text": "Le bus 403 de Scooterb se rend régulièrement à Cintra, avec un arrêt à Cabo d'Aroka.",
+        "parakeet_wer": 0.23529411764705882,
+        "voxtral_streaming_text": "Le bus 403 de Scotterb se rend régulièrement à Sintra, avec un arrêt à Cabo d'Aroca.",
+        "voxtral_streaming_wer": 0.17647058823529413,
+        "voxtral_hf_wer": 0.29411764705882354
+      },
+      {
+        "clip": "gen_en_18",
+        "lang": "en",
+        "truth": "alloys are basically a mixture of two or more metals don't forget that there are many elements on the periodic table",
+        "parakeet_text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the PRI table.",
+        "parakeet_wer": 0.09090909090909091,
+        "voxtral_streaming_text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the periodic table.",
+        "voxtral_streaming_wer": 0.045454545454545456,
+        "voxtral_hf_wer": 0.045454545454545456
+      }
+    ],
+    "clips": [
+      {
+        "clip": "gen_en_01",
+        "lang": "en",
+        "audio_seconds": 10.56,
+        "ref_words": 19,
+        "ref_chars": 81,
+        "truth": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 year",
+        "truth_norm": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 year",
+        "parakeet_wall_seconds": 0.081787125,
+        "parakeet_rtfx": 129.11567682566175,
+        "voxtral_streaming_median_ms": 76.15989549958613,
+        "voxtral_streaming_p95_ms": 77.2703305730829,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "However, due to the slow communication channels, styles in the wag behind by 25-30 years.",
+            "norm": "however due to the slow communication channels styles in the wag behind by 25 30 years",
+            "wer": 0.2631578947368421,
+            "cer": 0.14814814814814814,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 12
+          },
+          "voxtral_ane_streaming": {
+            "text": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+            "norm": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years",
+            "wer": 0.05263157894736842,
+            "cer": 0.012345679012345678,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+            "norm": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years",
+            "wer": 0.05263157894736842,
+            "cer": 0.012345679012345678,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "However, due to the slow communication channels, styles in the West could lag behind by 25 to 30 years.",
+            "norm": "however due to the slow communication channels styles in the west could lag behind by 25 to 30 years",
+            "wer": 0.05263157894736842,
+            "cer": 0.012345679012345678,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_en_02",
+        "lang": "en",
+        "audio_seconds": 8.76,
+        "ref_words": 21,
+        "ref_chars": 88,
+        "truth": "all nouns alongside the word sie for you always begin with a capital letter even in the middle of a sentence",
+        "truth_norm": "all nouns alongside the word sie for you always begin with a capital letter even in the middle of a sentence",
+        "parakeet_wall_seconds": 0.080630375,
+        "parakeet_rtfx": 108.64391986270682,
+        "voxtral_streaming_median_ms": 76.25079150602687,
+        "voxtral_streaming_p95_ms": 77.51349018217297,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "All nouns alongside the word say for you always begin with a capital letter even in the middle of a sentence.",
+            "norm": "all nouns alongside the word say for you always begin with a capital letter even in the middle of a sentence",
+            "wer": 0.047619047619047616,
+            "cer": 0.022727272727272728,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 2
+          },
+          "voxtral_ane_streaming": {
+            "text": "All nouns alongside the word safe for you always begin with a capital letter, even in the middle of a sentence.",
+            "norm": "all nouns alongside the word safe for you always begin with a capital letter even in the middle of a sentence",
+            "wer": 0.047619047619047616,
+            "cer": 0.022727272727272728,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 2
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "All nouns alongside the world's safe for you. Always begin with a capital letter, even in the middle of a sentence.",
+            "norm": "all nouns alongside the world s safe for you always begin with a capital letter even in the middle of a sentence",
+            "wer": 0.14285714285714285,
+            "cer": 0.045454545454545456,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 4
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "All nouns alongside the word say for you, always begin with a capital letter, even in the middle of a sentence.",
+            "norm": "all nouns alongside the word say for you always begin with a capital letter even in the middle of a sentence",
+            "wer": 0.047619047619047616,
+            "cer": 0.022727272727272728,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 2
+          }
+        }
+      },
+      {
+        "clip": "gen_en_03",
+        "lang": "en",
+        "audio_seconds": 5.76,
+        "ref_words": 15,
+        "ref_chars": 75,
+        "truth": "the cabbage juice changes color depending on how acidic or basic alkaline the chemical is",
+        "truth_norm": "the cabbage juice changes color depending on how acidic or basic alkaline the chemical is",
+        "parakeet_wall_seconds": 0.07559729200000001,
+        "parakeet_rtfx": 76.19320543915778,
+        "voxtral_streaming_median_ms": 76.06299950566608,
+        "voxtral_streaming_p95_ms": 752.0436482358491,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "The cabbage juice changes color depending on how acidic, basic alkaline the chemical is.",
+            "norm": "the cabbage juice changes color depending on how acidic basic alkaline the chemical is",
+            "wer": 0.06666666666666667,
+            "cer": 0.02666666666666667,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 2
+          },
+          "voxtral_ane_streaming": {
+            "text": "Cabbage juice changes color depending on how acidic, basic, alkaline the chemical is.",
+            "norm": "cabbage juice changes color depending on how acidic basic alkaline the chemical is",
+            "wer": 0.13333333333333333,
+            "cer": 0.06666666666666667,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 5
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "The tabas do change its color depending on how acidic, basic, alkaline the chemical is.",
+            "norm": "the tabas do change its color depending on how acidic basic alkaline the chemical is",
+            "wer": 0.3333333333333333,
+            "cer": 0.17333333333333334,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 13
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Cabbage juice changes color depending on how acidic, basic, alkaline the chemical is.",
+            "norm": "cabbage juice changes color depending on how acidic basic alkaline the chemical is",
+            "wer": 0.13333333333333333,
+            "cer": 0.06666666666666667,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 5
+          }
+        }
+      },
+      {
+        "clip": "gen_en_04",
+        "lang": "en",
+        "audio_seconds": 4.32,
+        "ref_words": 16,
+        "ref_chars": 71,
+        "truth": "many people don't think about them as dinosaurs because they have feathers and can fly",
+        "truth_norm": "many people don t think about them as dinosaurs because they have feathers and can fly",
+        "parakeet_wall_seconds": 0.06894691700000001,
+        "parakeet_rtfx": 62.65689878490143,
+        "voxtral_streaming_median_ms": 75.99081250373274,
+        "voxtral_streaming_p95_ms": 649.1566875512915,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+            "norm": "many people don t think about them as dinosaurs because they have feathers and can fly",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Many people don't think about them as dinosaurs because they have feathers and can fly.",
+            "norm": "many people don t think about them as dinosaurs because they have feathers and can fly",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "",
+            "norm": "",
+            "wer": 1.0,
+            "cer": 1.0,
+            "exact": false,
+            "empty": true,
+            "word_edits": 16,
+            "char_edits": 71
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "",
+            "norm": "",
+            "wer": 1.0,
+            "cer": 1.0,
+            "exact": false,
+            "empty": true,
+            "word_edits": 16,
+            "char_edits": 71
+          }
+        }
+      },
+      {
+        "clip": "gen_en_05",
+        "lang": "en",
+        "audio_seconds": 10.8,
+        "ref_words": 16,
+        "ref_chars": 89,
+        "truth": "the northern marianas emergency management office said that there were no damages reported in the nation",
+        "truth_norm": "the northern marianas emergency management office said that there were no damages reported in the nation",
+        "parakeet_wall_seconds": 0.08207375,
+        "parakeet_rtfx": 131.58896723983003,
+        "voxtral_streaming_median_ms": 75.98041699384339,
+        "voxtral_streaming_p95_ms": 93.76523359678662,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "The Northern Mariana's Emergency Management office said that there were no damages reported in the nation.",
+            "norm": "the northern mariana s emergency management office said that there were no damages reported in the nation",
+            "wer": 0.125,
+            "cer": 0.0,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "The Northern Marianas Emergency Management Office said that there were no damages reported in the nation.",
+            "norm": "the northern marianas emergency management office said that there were no damages reported in the nation",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "The Northern Marianas Emergency Management Office said that there were no damages reported in the nation.",
+            "norm": "the northern marianas emergency management office said that there were no damages reported in the nation",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "The Northern Marianas Emergency Management Office said that there were no damages reported in the nation.",
+            "norm": "the northern marianas emergency management office said that there were no damages reported in the nation",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_en_06",
+        "lang": "en",
+        "audio_seconds": 6.96,
+        "ref_words": 16,
+        "ref_chars": 88,
+        "truth": "twentieth century research has shown that there are two pools of genetic variation hidden and expressed",
+        "truth_norm": "twentieth century research has shown that there are two pools of genetic variation hidden and expressed",
+        "parakeet_wall_seconds": 0.080497708,
+        "parakeet_rtfx": 86.46208908208914,
+        "voxtral_streaming_median_ms": 75.98004199098796,
+        "voxtral_streaming_p95_ms": 92.7423169952817,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Twentieth century research has shown that there are two pools of genetic variation hidden and expressed.",
+            "norm": "twentieth century research has shown that there are two pools of genetic variation hidden and expressed",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "20th century research has shown that there are two pools of genetic variation hidden and expressed.",
+            "norm": "20th century research has shown that there are two pools of genetic variation hidden and expressed",
+            "wer": 0.0625,
+            "cer": 0.07954545454545454,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 7
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "20th century research has shown that there are two pools of genetic variation hidden and expressed.",
+            "norm": "20th century research has shown that there are two pools of genetic variation hidden and expressed",
+            "wer": 0.0625,
+            "cer": 0.07954545454545454,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 7
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "20th century research has shown that there are two pools of genetic variation hidden and expressed.",
+            "norm": "20th century research has shown that there are two pools of genetic variation hidden and expressed",
+            "wer": 0.0625,
+            "cer": 0.07954545454545454,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 7
+          }
+        }
+      },
+      {
+        "clip": "gen_en_07",
+        "lang": "en",
+        "audio_seconds": 9.9,
+        "ref_words": 33,
+        "ref_chars": 141,
+        "truth": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+        "truth_norm": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+        "parakeet_wall_seconds": 0.10086829200000001,
+        "parakeet_rtfx": 98.14779058616358,
+        "voxtral_streaming_median_ms": 75.99166649742983,
+        "voxtral_streaming_p95_ms": 76.80871249322081,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses easier to reach than those built in modern times.",
+            "norm": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+            "norm": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+            "norm": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+            "norm": "as light pollution in their heyday was not the kind of problem it is today they are usually located in cities or at campuses easier to reach than those built in modern times",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_en_08",
+        "lang": "en",
+        "audio_seconds": 4.8,
+        "ref_words": 15,
+        "ref_chars": 71,
+        "truth": "through the night between 150 and 200 copies were made now known as dunlap broadsides",
+        "truth_norm": "through the night between 150 and 200 copies were made now known as dunlap broadsides",
+        "parakeet_wall_seconds": 0.084803417,
+        "parakeet_rtfx": 56.601492838431255,
+        "voxtral_streaming_median_ms": 76.31585399212781,
+        "voxtral_streaming_p95_ms": 1278.39948109322,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "With the night between 150 and 200 copies were made, now known as denlap broadsides.",
+            "norm": "with the night between 150 and 200 copies were made now known as denlap broadsides",
+            "wer": 0.13333333333333333,
+            "cer": 0.09859154929577464,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 7
+          },
+          "voxtral_ane_streaming": {
+            "text": "",
+            "norm": "",
+            "wer": 1.0,
+            "cer": 1.0,
+            "exact": false,
+            "empty": true,
+            "word_edits": 15,
+            "char_edits": 71
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "The night between 150 and 200 copies remained, now known as the map broadside.",
+            "norm": "the night between 150 and 200 copies remained now known as the map broadside",
+            "wer": 0.4,
+            "cer": 0.23943661971830985,
+            "exact": false,
+            "empty": false,
+            "word_edits": 6,
+            "char_edits": 17
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "",
+            "norm": "",
+            "wer": 1.0,
+            "cer": 1.0,
+            "exact": false,
+            "empty": true,
+            "word_edits": 15,
+            "char_edits": 71
+          }
+        }
+      },
+      {
+        "clip": "gen_en_09",
+        "lang": "en",
+        "audio_seconds": 10.92,
+        "ref_words": 29,
+        "ref_chars": 129,
+        "truth": "lion prides act much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey",
+        "truth_norm": "lion prides act much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey",
+        "parakeet_wall_seconds": 0.098630375,
+        "parakeet_rtfx": 110.71639948646651,
+        "voxtral_streaming_median_ms": 76.09600000432692,
+        "voxtral_streaming_p95_ms": 77.44713731226511,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey.",
+            "norm": "lion prides act much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Lion Pride's acts, much like packs of wolves or dogs, animals surprisingly similar to lions, but not other big cats, in behavior, can also be very deadly to their prey.",
+            "norm": "lion pride s acts much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior can also be very deadly to their prey",
+            "wer": 0.1724137931034483,
+            "cer": 0.03875968992248062,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 5
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Lion Pride's much like the packs of wolves or dogs, animals surprisingly similar to lions, but not other big cats in behavior, can also be very deadly to their prey.",
+            "norm": "lion pride s much like the packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior can also be very deadly to their prey",
+            "wer": 0.1724137931034483,
+            "cer": 0.07751937984496124,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 10
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Lion Pride's acts much like packs of wolves or dogs, animals surprisingly similar to lions, but not other big cats in behavior, and also very deadly to their prey.",
+            "norm": "lion pride s acts much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey",
+            "wer": 0.10344827586206896,
+            "cer": 0.007751937984496124,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_en_10",
+        "lang": "en",
+        "audio_seconds": 5.72,
+        "ref_words": 10,
+        "ref_chars": 66,
+        "truth": "the internet combines elements of both mass and interpersonal communication",
+        "truth_norm": "the internet combines elements of both mass and interpersonal communication",
+        "parakeet_wall_seconds": 0.06992100000000001,
+        "parakeet_rtfx": 81.80661031735815,
+        "voxtral_streaming_median_ms": 76.04064550832845,
+        "voxtral_streaming_p95_ms": 739.6882744200411,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "The Internet combines elements of both mass and interpersonal communication.",
+            "norm": "the internet combines elements of both mass and interpersonal communication",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "The internet combines elements of both mass and interpersonal communication.",
+            "norm": "the internet combines elements of both mass and interpersonal communication",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "The internet combines elements of both mass and interpersonal communication.",
+            "norm": "the internet combines elements of both mass and interpersonal communication",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "The internet combines elements of both mass and interpersonal communication.",
+            "norm": "the internet combines elements of both mass and interpersonal communication",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_en_11",
+        "lang": "en",
+        "audio_seconds": 8.64,
+        "ref_words": 19,
+        "ref_chars": 100,
+        "truth": "the term safari in popular use refers to overland travel to view the stunning african wildlife particularly on savanna",
+        "truth_norm": "the term safari in popular use refers to overland travel to view the stunning african wildlife particularly on savanna",
+        "parakeet_wall_seconds": 0.08656841700000001,
+        "parakeet_rtfx": 99.80545214312974,
+        "voxtral_streaming_median_ms": 76.01227150007617,
+        "voxtral_streaming_p95_ms": 76.72075984301046,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "The term safari in popular loose refers to overland travel to view the stunning African wildlife - particularly on savanna.",
+            "norm": "the term safari in popular loose refers to overland travel to view the stunning african wildlife particularly on savanna",
+            "wer": 0.05263157894736842,
+            "cer": 0.03,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savannah.",
+            "norm": "the term safari in popular use refers to overland travel to view the stunning african wildlife particularly on savannah",
+            "wer": 0.05263157894736842,
+            "cer": 0.01,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "The term safari in popular use refers to overland travel to view the stunning African wildlife, particularly on savannah.",
+            "norm": "the term safari in popular use refers to overland travel to view the stunning african wildlife particularly on savannah",
+            "wer": 0.05263157894736842,
+            "cer": 0.01,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "The term safari in popular leagues refers to overland travel to view the stunning African wildlife, particularly on savannah.",
+            "norm": "the term safari in popular leagues refers to overland travel to view the stunning african wildlife particularly on savannah",
+            "wer": 0.10526315789473684,
+            "cer": 0.07,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 7
+          }
+        }
+      },
+      {
+        "clip": "gen_en_12",
+        "lang": "en",
+        "audio_seconds": 5.36,
+        "ref_words": 15,
+        "ref_chars": 59,
+        "truth": "but there are a lot of things about birds that still look like a dinosaur",
+        "truth_norm": "but there are a lot of things about birds that still look like a dinosaur",
+        "parakeet_wall_seconds": 0.07268912500000001,
+        "parakeet_rtfx": 73.73867824107113,
+        "voxtral_streaming_median_ms": 76.1647500039544,
+        "voxtral_streaming_p95_ms": 322.2968162095655,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "But there are a lot of things about birds that still look like a dinosaur.",
+            "norm": "but there are a lot of things about birds that still look like a dinosaur",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "But there are a lot of things about birds that still look like a dinosaur.",
+            "norm": "but there are a lot of things about birds that still look like a dinosaur",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "But there are a lot of things about Earth that still look like a dinosaur.",
+            "norm": "but there are a lot of things about earth that still look like a dinosaur",
+            "wer": 0.06666666666666667,
+            "cer": 0.06779661016949153,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 4
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "But there are a lot of things about birds that still look like a dinosaur.",
+            "norm": "but there are a lot of things about birds that still look like a dinosaur",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_en_13",
+        "lang": "en",
+        "audio_seconds": 10.14,
+        "ref_words": 18,
+        "ref_chars": 94,
+        "truth": "women it is recommended that any women travellers say that they are married regardless of actual marital status",
+        "truth_norm": "women it is recommended that any women travellers say that they are married regardless of actual marital status",
+        "parakeet_wall_seconds": 0.08198125,
+        "parakeet_rtfx": 123.68681863230921,
+        "voxtral_streaming_median_ms": 76.14550000289455,
+        "voxtral_streaming_p95_ms": 82.23274158663104,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Women. It is recommended that any women travelers say that they are married regardless of actual marital status.",
+            "norm": "women it is recommended that any women travelers say that they are married regardless of actual marital status",
+            "wer": 0.05555555555555555,
+            "cer": 0.010638297872340425,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Women. It's recommended that any women travelers say that they are married, regardless of actual marital status.",
+            "norm": "women it s recommended that any women travelers say that they are married regardless of actual marital status",
+            "wer": 0.1111111111111111,
+            "cer": 0.02127659574468085,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 2
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Women. Is recommended that any women travelers say that they are married regardless of actual marital status.",
+            "norm": "women is recommended that any women travelers say that they are married regardless of actual marital status",
+            "wer": 0.1111111111111111,
+            "cer": 0.031914893617021274,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 3
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Women. It's recommended that any women travelers say that they are married regardless of actual marital status.",
+            "norm": "women it s recommended that any women travelers say that they are married regardless of actual marital status",
+            "wer": 0.1111111111111111,
+            "cer": 0.02127659574468085,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 2
+          }
+        }
+      },
+      {
+        "clip": "gen_en_14",
+        "lang": "en",
+        "audio_seconds": 5.64,
+        "ref_words": 16,
+        "ref_chars": 72,
+        "truth": "in some areas boiling water for a minute is enough in others several minutes are needed",
+        "truth_norm": "in some areas boiling water for a minute is enough in others several minutes are needed",
+        "parakeet_wall_seconds": 0.074464084,
+        "parakeet_rtfx": 75.74121236756233,
+        "voxtral_streaming_median_ms": 76.00441700196825,
+        "voxtral_streaming_p95_ms": 753.8906669942662,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "In some areas, boiling water for a minute is enough in others several minutes are needed.",
+            "norm": "in some areas boiling water for a minute is enough in others several minutes are needed",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "",
+            "norm": "",
+            "wer": 1.0,
+            "cer": 1.0,
+            "exact": false,
+            "empty": true,
+            "word_edits": 16,
+            "char_edits": 72
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "In some areas, boiling water for a minute is enough, in others several minutes are needed.",
+            "norm": "in some areas boiling water for a minute is enough in others several minutes are needed",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "In some areas, boiling water for a minute is enough, and other several minutes are needed.",
+            "norm": "in some areas boiling water for a minute is enough and other several minutes are needed",
+            "wer": 0.125,
+            "cer": 0.041666666666666664,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 3
+          }
+        }
+      },
+      {
+        "clip": "gen_en_15",
+        "lang": "en",
+        "audio_seconds": 8.58,
+        "ref_words": 23,
+        "ref_chars": 116,
+        "truth": "anyone who's going to drive at high latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+        "truth_norm": "anyone who s going to drive at high latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+        "parakeet_wall_seconds": 0.09023800000000001,
+        "parakeet_rtfx": 95.08189454553512,
+        "voxtral_streaming_median_ms": 76.12552049977239,
+        "voxtral_streaming_p95_ms": 76.92072239588015,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Anyone who is going to drive at high latitudes or over, mountain passes should consider the possibility of snow, ice or freezing temperatures.",
+            "norm": "anyone who is going to drive at high latitudes or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+            "wer": 0.043478260869565216,
+            "cer": 0.008620689655172414,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Anyone who's going to drive a hat light at least or over, mountain passes should consider the possibility of snow, ice, or freezing temperatures.",
+            "norm": "anyone who s going to drive a hat light at least or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+            "wer": 0.21739130434782608,
+            "cer": 0.08620689655172414,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 10
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Everyone who's going to drive a hat light at his or over. Mountain passes should consider the possibility of snow, ice, or freezing temperatures.",
+            "norm": "everyone who s going to drive a hat light at his or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+            "wer": 0.2608695652173913,
+            "cer": 0.11206896551724138,
+            "exact": false,
+            "empty": false,
+            "word_edits": 6,
+            "char_edits": 13
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Anyone who's going to drive a hat light at his or over, mountain passes should consider the possibility of snow, ice, or freezing temperatures.",
+            "norm": "anyone who s going to drive a hat light at his or over mountain passes should consider the possibility of snow ice or freezing temperatures",
+            "wer": 0.21739130434782608,
+            "cer": 0.07758620689655173,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 9
+          }
+        }
+      },
+      {
+        "clip": "gen_en_16",
+        "lang": "en",
+        "audio_seconds": 9.6,
+        "ref_words": 29,
+        "ref_chars": 127,
+        "truth": "it was ruled by the vichy french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+        "truth_norm": "it was ruled by the vichy french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+        "parakeet_wall_seconds": 0.09795275,
+        "parakeet_rtfx": 98.0064367769154,
+        "voxtral_streaming_median_ms": 76.1699580179993,
+        "voxtral_streaming_p95_ms": 150.8293535007394,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "It was ruled by the Vicky French. These were French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them.",
+            "norm": "it was ruled by the vicky french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+            "wer": 0.034482758620689655,
+            "cer": 0.007874015748031496,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "It was ruled by the Viki French. These were French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them.",
+            "norm": "it was ruled by the viki french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+            "wer": 0.034482758620689655,
+            "cer": 0.023622047244094488,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 3
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "It was ruled by the Vicky French. These were French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them.",
+            "norm": "it was ruled by the vicky french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+            "wer": 0.034482758620689655,
+            "cer": 0.007874015748031496,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "It was ruled by the Vicky French. These were French people who had made peace with the Germans in 1940 and worked with the invaders instead of fighting them.",
+            "norm": "it was ruled by the vicky french these were french people who had made peace with the germans in 1940 and worked with the invaders instead of fighting them",
+            "wer": 0.034482758620689655,
+            "cer": 0.007874015748031496,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_en_17",
+        "lang": "en",
+        "audio_seconds": 10.12,
+        "ref_words": 15,
+        "ref_chars": 80,
+        "truth": "on 15 august 1940 the allies invaded southern france the invasion was called operation dragoon",
+        "truth_norm": "on 15 august 1940 the allies invaded southern france the invasion was called operation dragoon",
+        "parakeet_wall_seconds": 0.089927166,
+        "parakeet_rtfx": 112.53551568610534,
+        "voxtral_streaming_median_ms": 76.1059169890359,
+        "voxtral_streaming_p95_ms": 77.47314960579388,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "On August 15 1940 the Allies invaded southern France and the invasion was called Operation Dragoon.",
+            "norm": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon",
+            "wer": 0.2,
+            "cer": 0.0875,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          },
+          "voxtral_ane_streaming": {
+            "text": "On August 15, 1940, the Allies invaded southern France and the invasion was called Operation Dragoon.",
+            "norm": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon",
+            "wer": 0.2,
+            "cer": 0.0875,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "On August 15, 1940, the Allies invaded southern France and the invasion was called Operation Dragoon.",
+            "norm": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon",
+            "wer": 0.2,
+            "cer": 0.0875,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "On August 15, 1940, the Allies invaded southern France and the invasion was called Operation Dragoon.",
+            "norm": "on august 15 1940 the allies invaded southern france and the invasion was called operation dragoon",
+            "wer": 0.2,
+            "cer": 0.0875,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          }
+        }
+      },
+      {
+        "clip": "gen_en_18",
+        "lang": "en",
+        "audio_seconds": 8.38,
+        "ref_words": 22,
+        "ref_chars": 95,
+        "truth": "alloys are basically a mixture of two or more metals don't forget that there are many elements on the periodic table",
+        "truth_norm": "alloys are basically a mixture of two or more metals don t forget that there are many elements on the periodic table",
+        "parakeet_wall_seconds": 0.08378983300000001,
+        "parakeet_rtfx": 100.01213393037793,
+        "voxtral_streaming_median_ms": 75.99795798887499,
+        "voxtral_streaming_p95_ms": 79.71377920184749,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the PRI table.",
+            "norm": "alloys are basically a mixture of two or more metals don t forget there are many elements on the pri table",
+            "wer": 0.09090909090909091,
+            "cer": 0.09473684210526316,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 9
+          },
+          "voxtral_ane_streaming": {
+            "text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the periodic table.",
+            "norm": "alloys are basically a mixture of two or more metals don t forget there are many elements on the periodic table",
+            "wer": 0.045454545454545456,
+            "cer": 0.042105263157894736,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 4
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the periodic table.",
+            "norm": "alloys are basically a mixture of two or more metals don t forget there are many elements on the periodic table",
+            "wer": 0.045454545454545456,
+            "cer": 0.042105263157894736,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 4
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Alloys are basically a mixture of two or more metals. Don't forget there are many elements on the periodic table.",
+            "norm": "alloys are basically a mixture of two or more metals don t forget there are many elements on the periodic table",
+            "wer": 0.045454545454545456,
+            "cer": 0.042105263157894736,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 4
+          }
+        }
+      },
+      {
+        "clip": "gen_en_19",
+        "lang": "en",
+        "audio_seconds": 6.3,
+        "ref_words": 17,
+        "ref_chars": 86,
+        "truth": "danielle lantagne a un expert on the disease stated the outbreak was likely caused by the peacekeepers",
+        "truth_norm": "danielle lantagne a un expert on the disease stated the outbreak was likely caused by the peacekeepers",
+        "parakeet_wall_seconds": 0.083506125,
+        "parakeet_rtfx": 75.44356776224498,
+        "voxtral_streaming_median_ms": 76.10995799768716,
+        "voxtral_streaming_p95_ms": 738.8763414055572,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Danielle Landagi, a UN expert on the disease, stated the outbreak was likely caused by the peacekeepers.",
+            "norm": "danielle landagi a un expert on the disease stated the outbreak was likely caused by the peacekeepers",
+            "wer": 0.058823529411764705,
+            "cer": 0.03488372093023256,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "Daniel Lentigui, a UN expert on the disease, stated an outbreak was likely caused by the peacekeepers.",
+            "norm": "daniel lentigui a un expert on the disease stated an outbreak was likely caused by the peacekeepers",
+            "wer": 0.17647058823529413,
+            "cer": 0.09302325581395349,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 8
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Daniel Lentigui, a UN expert on the disease, stated that outbreak was likely caused by the peacekeepers.",
+            "norm": "daniel lentigui a un expert on the disease stated that outbreak was likely caused by the peacekeepers",
+            "wer": 0.17647058823529413,
+            "cer": 0.08139534883720931,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Danielle Lantigui, a UN expert on the disease, stated an outbreak was likely caused by the peacekeepers.",
+            "norm": "danielle lantigui a un expert on the disease stated an outbreak was likely caused by the peacekeepers",
+            "wer": 0.11764705882352941,
+            "cer": 0.06976744186046512,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 6
+          }
+        }
+      },
+      {
+        "clip": "gen_en_20",
+        "lang": "en",
+        "audio_seconds": 5.64,
+        "ref_words": 18,
+        "ref_chars": 96,
+        "truth": "virtual teams are held to the same standards of excellence as conventional teams but there are subtle differences",
+        "truth_norm": "virtual teams are held to the same standards of excellence as conventional teams but there are subtle differences",
+        "parakeet_wall_seconds": 0.081998625,
+        "parakeet_rtfx": 68.78164115556815,
+        "voxtral_streaming_median_ms": 76.26520798658021,
+        "voxtral_streaming_p95_ms": 78.33054198999889,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Virtual teams are held to the same standard of excellence as conventional teams but there are subtle differences.",
+            "norm": "virtual teams are held to the same standard of excellence as conventional teams but there are subtle differences",
+            "wer": 0.05555555555555555,
+            "cer": 0.010416666666666666,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Racing teams are held to the same standards of excellence as conventional teams, but there are subtle differences.",
+            "norm": "racing teams are held to the same standards of excellence as conventional teams but there are subtle differences",
+            "wer": 0.05555555555555555,
+            "cer": 0.07291666666666667,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 7
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Graceland teams are held to the same standards of excellence as conventional teams, but there are subtle differences.",
+            "norm": "graceland teams are held to the same standards of excellence as conventional teams but there are subtle differences",
+            "wer": 0.05555555555555555,
+            "cer": 0.08333333333333333,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 8
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Virtual teams are held to the same standards of excellence as conventional teams, but there are subtle differences.",
+            "norm": "virtual teams are held to the same standards of excellence as conventional teams but there are subtle differences",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_01",
+        "lang": "fr",
+        "audio_seconds": 10.2,
+        "ref_words": 20,
+        "ref_chars": 91,
+        "truth": "l'accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+        "truth_norm": "l accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+        "parakeet_wall_seconds": 0.087425125,
+        "parakeet_rtfx": 116.67126584034051,
+        "voxtral_streaming_median_ms": 76.32689599995501,
+        "voxtral_streaming_p95_ms": 77.14511436643079,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "L'accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
+            "norm": "l accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "L'accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
+            "norm": "l accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "L'accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant.",
+            "norm": "l accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "L'accident a eu lieu en terrain montagneux, et il semblerait que cela ait été causé par un incendie malveillant.",
+            "norm": "l accident a eu lieu en terrain montagneux et il semblerait que cela ait été causé par un incendie malveillant",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_02",
+        "lang": "fr",
+        "audio_seconds": 8.28,
+        "ref_words": 26,
+        "ref_chars": 138,
+        "truth": "il a ajouté qu’« on ne devrait cependant pas leur demander d’assumer des obligations qui dépassent leur stade de développement leur responsabilité et leurs capacités. »",
+        "truth_norm": "il a ajouté qu on ne devrait cependant pas leur demander d assumer des obligations qui dépassent leur stade de développement leur responsabilité et leurs capacités",
+        "parakeet_wall_seconds": 0.10066575000000001,
+        "parakeet_rtfx": 82.25240461626719,
+        "voxtral_streaming_median_ms": 76.16866650641896,
+        "voxtral_streaming_p95_ms": 77.41972499788972,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Il ajouté qu'on ne devrait cependant pas leur demander d'assumer des obligations qui dépassent leur stade de développement, leurs responsabilités et leurs capacités.",
+            "norm": "il ajouté qu on ne devrait cependant pas leur demander d assumer des obligations qui dépassent leur stade de développement leurs responsabilités et leurs capacités",
+            "wer": 0.11538461538461539,
+            "cer": 0.021739130434782608,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "Il a ajouté qu'on ne devrait cependant pas leur demander d'assumer des obligations qui dépassent leur stade de développement, de responsabilité et leur capacité.",
+            "norm": "il a ajouté qu on ne devrait cependant pas leur demander d assumer des obligations qui dépassent leur stade de développement de responsabilité et leur capacité",
+            "wer": 0.11538461538461539,
+            "cer": 0.036231884057971016,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 5
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Il a ajouté qu'on ne devrait cependant pas leur demander d'assumer des obligations qui dépassent leur stade de développement, de responsabilité et leur capacité.",
+            "norm": "il a ajouté qu on ne devrait cependant pas leur demander d assumer des obligations qui dépassent leur stade de développement de responsabilité et leur capacité",
+            "wer": 0.11538461538461539,
+            "cer": 0.036231884057971016,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 5
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Il ajoutait qu'on ne devrait cependant pas leur demander d'assumer des obligations qui dépassent leur stade de développement, de responsabilité et leur capacité.",
+            "norm": "il ajoutait qu on ne devrait cependant pas leur demander d assumer des obligations qui dépassent leur stade de développement de responsabilité et leur capacité",
+            "wer": 0.19230769230769232,
+            "cer": 0.06521739130434782,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 9
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_03",
+        "lang": "fr",
+        "audio_seconds": 10.2,
+        "ref_words": 26,
+        "ref_chars": 120,
+        "truth": "le rugissement du tigre ne ressemble pas au rugissement ample du lion mais plutôt à une phrase dont les mots seraient des cris et des grondements",
+        "truth_norm": "le rugissement du tigre ne ressemble pas au rugissement ample du lion mais plutôt à une phrase dont les mots seraient des cris et des grondements",
+        "parakeet_wall_seconds": 0.09949200000000001,
+        "parakeet_rtfx": 102.52080569292002,
+        "voxtral_streaming_median_ms": 76.05135400081053,
+        "voxtral_streaming_p95_ms": 76.89577940036543,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Le rugissement du tigre ne ressemble pas au rugissement ampludion, mais plutôt à une phrase dont les mots seraient des cris et des grondements.",
+            "norm": "le rugissement du tigre ne ressemble pas au rugissement ampludion mais plutôt à une phrase dont les mots seraient des cris et des grondements",
+            "wer": 0.11538461538461539,
+            "cer": 0.025,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "Le justement du TIG ne ressemble pas au justement en plus du lien, mais plutôt à une phrase dont les mots seraient des cris et des grands mots.",
+            "norm": "le justement du tig ne ressemble pas au justement en plus du lien mais plutôt à une phrase dont les mots seraient des cris et des grands mots",
+            "wer": 0.3076923076923077,
+            "cer": 0.15833333333333333,
+            "exact": false,
+            "empty": false,
+            "word_edits": 8,
+            "char_edits": 19
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Logissement du TIG ne ressemble pas au gisement angulien, mais plutôt à une phrase dans les mots serait décrit et dégomment.",
+            "norm": "logissement du tig ne ressemble pas au gisement angulien mais plutôt à une phrase dans les mots serait décrit et dégomment",
+            "wer": 0.5,
+            "cer": 0.23333333333333334,
+            "exact": false,
+            "empty": false,
+            "word_edits": 13,
+            "char_edits": 28
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Le mouvement du TIG ne ressemble pas au mouvement en plus du lien, mais plutôt à une phrase dont les mots seraient des cris et des grands mots.",
+            "norm": "le mouvement du tig ne ressemble pas au mouvement en plus du lien mais plutôt à une phrase dont les mots seraient des cris et des grands mots",
+            "wer": 0.3076923076923077,
+            "cer": 0.19166666666666668,
+            "exact": false,
+            "empty": false,
+            "word_edits": 8,
+            "char_edits": 23
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_04",
+        "lang": "fr",
+        "audio_seconds": 8.34,
+        "ref_words": 26,
+        "ref_chars": 98,
+        "truth": "le même mois un autre avion de ligne a fait une sortie de piste à mashhad et a heurté un mur tuant ainsi dix-sept personnes",
+        "truth_norm": "le même mois un autre avion de ligne a fait une sortie de piste à mashhad et a heurté un mur tuant ainsi dix sept personnes",
+        "parakeet_wall_seconds": 0.090128542,
+        "parakeet_rtfx": 92.53450477430334,
+        "voxtral_streaming_median_ms": 76.23404200421646,
+        "voxtral_streaming_p95_ms": 76.7994455061853,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Le même mois, un autre avion de ligne a fait une sortie de piste à Machad et heurté un mur, tuant ainsi dix-sept personnes.",
+            "norm": "le même mois un autre avion de ligne a fait une sortie de piste à machad et heurté un mur tuant ainsi dix sept personnes",
+            "wer": 0.07692307692307693,
+            "cer": 0.030612244897959183,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "Le Mémoire, un autre avion de ligne, a fait une sortie de piste à Machad et heurté un mur, tuant ainsi 17 personnes.",
+            "norm": "le mémoire un autre avion de ligne a fait une sortie de piste à machad et heurté un mur tuant ainsi 17 personnes",
+            "wer": 0.23076923076923078,
+            "cer": 0.15306122448979592,
+            "exact": false,
+            "empty": false,
+            "word_edits": 6,
+            "char_edits": 15
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Le même mois, un autre avion de ligne a fait une sortie de piste à Machad et heurté un mur, tuant ainsi 17 personnes.",
+            "norm": "le même mois un autre avion de ligne a fait une sortie de piste à machad et heurté un mur tuant ainsi 17 personnes",
+            "wer": 0.15384615384615385,
+            "cer": 0.10204081632653061,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 10
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Le même mois, un autre avion de ligne a fait une sortie de piste à Machad et heurté un mur, tuant ainsi 17 personnes.",
+            "norm": "le même mois un autre avion de ligne a fait une sortie de piste à machad et heurté un mur tuant ainsi 17 personnes",
+            "wer": 0.15384615384615385,
+            "cer": 0.10204081632653061,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 10
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_05",
+        "lang": "fr",
+        "audio_seconds": 7.2,
+        "ref_words": 18,
+        "ref_chars": 83,
+        "truth": "giancarlo fisichella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+        "truth_norm": "giancarlo fisichella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+        "parakeet_wall_seconds": 0.084084459,
+        "parakeet_rtfx": 85.62818962776463,
+        "voxtral_streaming_median_ms": 76.02031251008157,
+        "voxtral_streaming_p95_ms": 172.10903540690032,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Giancarlo Ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+            "norm": "giancarlo ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+            "wer": 0.05555555555555555,
+            "cer": 0.03614457831325301,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 3
+          },
+          "voxtral_ane_streaming": {
+            "text": "Jean-Carlo Ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+            "norm": "jean carlo ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+            "wer": 0.16666666666666666,
+            "cer": 0.060240963855421686,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 5
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Jean-Carlo Ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+            "norm": "jean carlo ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+            "wer": 0.16666666666666666,
+            "cer": 0.060240963855421686,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 5
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Jean-Carlo Ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage.",
+            "norm": "jean carlo ficella a perdu le contrôle de sa voiture et a terminé la course peu après le démarrage",
+            "wer": 0.16666666666666666,
+            "cer": 0.060240963855421686,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 5
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_06",
+        "lang": "fr",
+        "audio_seconds": 8.4,
+        "ref_words": 28,
+        "ref_chars": 103,
+        "truth": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie-break une fois que le score a atteint 6-6",
+        "truth_norm": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie break une fois que le score a atteint 6 6",
+        "parakeet_wall_seconds": 0.09290516700000001,
+        "parakeet_rtfx": 90.41477746872786,
+        "voxtral_streaming_median_ms": 75.93191601336002,
+        "voxtral_streaming_p95_ms": 76.7915250005899,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Malgré le net avantage de Del Potro pendant le deuxième set, il a fallu passer par un tie break une fois que le score a atteint 6-6.",
+            "norm": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie break une fois que le score a atteint 6 6",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Malgré le net avantage de Del Potro pendant le deuxième set, il a fallu passer par un tie-break une fois que le score a atteint 6-6.",
+            "norm": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie break une fois que le score a atteint 6 6",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Malgré le net avantage de Del Potro pendant le deuxième set, il a fallu passer par un tie-break une fois que le score a atteint 6-6.",
+            "norm": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie break une fois que le score a atteint 6 6",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Malgré le net avantage de Del Potro pendant le deuxième set, il a fallu passer par un tie-break une fois que le score a atteint 6-6.",
+            "norm": "malgré le net avantage de del potro pendant le deuxième set il a fallu passer par un tie break une fois que le score a atteint 6 6",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_07",
+        "lang": "fr",
+        "audio_seconds": 7.68,
+        "ref_words": 26,
+        "ref_chars": 128,
+        "truth": "les deux composés réagissent l'un avec l'autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l'université",
+        "truth_norm": "les deux composés réagissent l un avec l autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l université",
+        "parakeet_wall_seconds": 0.09706004200000001,
+        "parakeet_rtfx": 79.1262793807569,
+        "voxtral_streaming_median_ms": 76.12964551663026,
+        "voxtral_streaming_p95_ms": 77.74976024666103,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Les deux composés réagissent l'un avec l'autre pour former des cristaux qui peuvent bloquer la fonction rénale, ont déclaré des chercheurs de l'université.",
+            "norm": "les deux composés réagissent l un avec l autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l université",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Les deux composés réagissent l'un avec l'autre pour former des cristaux qui peuvent bloquer la fonction rénale, ont déclaré des chercheurs de l'université.",
+            "norm": "les deux composés réagissent l un avec l autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l université",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Les deux composés réagissent l'un avec l'autre pour former des cristaux qui peuvent bloquer la fonction rénale, ont déclaré des chercheurs de l'université.",
+            "norm": "les deux composés réagissent l un avec l autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l université",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Les deux composés réagissent l'un avec l'autre pour former des cristaux qui peuvent bloquer la fonction rénale, ont déclaré des chercheurs de l'université.",
+            "norm": "les deux composés réagissent l un avec l autre pour former des cristaux qui peuvent bloquer la fonction rénale ont déclaré des chercheurs de l université",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_08",
+        "lang": "fr",
+        "audio_seconds": 8.1,
+        "ref_words": 33,
+        "ref_chars": 130,
+        "truth": "par exemple le format de photographie le plus courant au monde est le 35 mm c'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques",
+        "truth_norm": "par exemple le format de photographie le plus courant au monde est le 35 mm c était le format de pellicule le plus répandu à la fin de l ère des films analogiques",
+        "parakeet_wall_seconds": 0.10950770900000001,
+        "parakeet_rtfx": 73.96739529999664,
+        "voxtral_streaming_median_ms": 76.13050049985759,
+        "voxtral_streaming_p95_ms": 770.7438001481931,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Par exemple, le format de photographie le plus courant du monde est le trente-cinq millimètres c'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+            "norm": "par exemple le format de photographie le plus courant du monde est le trente cinq millimètres c était le format de pellicule le plus répandu à la fin de l ère des films analogiques",
+            "wer": 0.12121212121212122,
+            "cer": 0.15384615384615385,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 20
+          },
+          "voxtral_ane_streaming": {
+            "text": "Par exemple, le format de photographie le plus courant du monde est le 35 mm. C'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+            "norm": "par exemple le format de photographie le plus courant du monde est le 35 mm c était le format de pellicule le plus répandu à la fin de l ère des films analogiques",
+            "wer": 0.030303030303030304,
+            "cer": 0.007692307692307693,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Par exemple, le format de photographie le plus courant du monde est le 35 mm. C'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+            "norm": "par exemple le format de photographie le plus courant du monde est le 35 mm c était le format de pellicule le plus répandu à la fin de l ère des films analogiques",
+            "wer": 0.030303030303030304,
+            "cer": 0.007692307692307693,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Par exemple, le format de photographie le plus courant du monde est le 35 mm. C'était le format de pellicule le plus répandu à la fin de l'ère des films analogiques.",
+            "norm": "par exemple le format de photographie le plus courant du monde est le 35 mm c était le format de pellicule le plus répandu à la fin de l ère des films analogiques",
+            "wer": 0.030303030303030304,
+            "cer": 0.007692307692307693,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_09",
+        "lang": "fr",
+        "audio_seconds": 10.2,
+        "ref_words": 17,
+        "ref_chars": 66,
+        "truth": "le bus 403 de scotturb se rend régulièrement à sintra avec un arrêt à cabo da roca",
+        "truth_norm": "le bus 403 de scotturb se rend régulièrement à sintra avec un arrêt à cabo da roca",
+        "parakeet_wall_seconds": 0.09170450000000001,
+        "parakeet_rtfx": 111.22682093027058,
+        "voxtral_streaming_median_ms": 75.96124999690801,
+        "voxtral_streaming_p95_ms": 76.79074650222901,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Le bus 403 de Scooterb se rend régulièrement à Cintra, avec un arrêt à Cabo d'Aroka.",
+            "norm": "le bus 403 de scooterb se rend régulièrement à cintra avec un arrêt à cabo d aroka",
+            "wer": 0.23529411764705882,
+            "cer": 0.06060606060606061,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 4
+          },
+          "voxtral_ane_streaming": {
+            "text": "Le bus 403 de Scotterb se rend régulièrement à Sintra, avec un arrêt à Cabo d'Aroca.",
+            "norm": "le bus 403 de scotterb se rend régulièrement à sintra avec un arrêt à cabo d aroca",
+            "wer": 0.17647058823529413,
+            "cer": 0.015151515151515152,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 1
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Le bus 403 de Scotterb sera régulièrement à Sintra, avec un arrêt à Cabo d'Aroca.",
+            "norm": "le bus 403 de scotterb sera régulièrement à sintra avec un arrêt à cabo d aroca",
+            "wer": 0.29411764705882354,
+            "cer": 0.06060606060606061,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 4
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Le bus 403 de Scotterb sera régulièrement à Sintra, avec un arrêt à Cabo d'Aroca.",
+            "norm": "le bus 403 de scotterb sera régulièrement à sintra avec un arrêt à cabo d aroca",
+            "wer": 0.29411764705882354,
+            "cer": 0.06060606060606061,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 4
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_10",
+        "lang": "fr",
+        "audio_seconds": 10.74,
+        "ref_words": 22,
+        "ref_chars": 84,
+        "truth": "sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et duré jusqu'à 1100 environ",
+        "truth_norm": "sa réputation en tant qu épicentre du luxe a débuté aux environs de l an 400 et duré jusqu à 1100 environ",
+        "parakeet_wall_seconds": 0.09928925000000001,
+        "parakeet_rtfx": 108.16880981576554,
+        "voxtral_streaming_median_ms": 75.97908299067058,
+        "voxtral_streaming_p95_ms": 76.69770001084544,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et a duré jusqu'à 1100 environ.",
+            "norm": "sa réputation en tant qu épicentre du luxe a débuté aux environs de l an 400 et a duré jusqu à 1100 environ",
+            "wer": 0.045454545454545456,
+            "cer": 0.011904761904761904,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et a duré jusqu'à 1100 environ.",
+            "norm": "sa réputation en tant qu épicentre du luxe a débuté aux environs de l an 400 et a duré jusqu à 1100 environ",
+            "wer": 0.045454545454545456,
+            "cer": 0.011904761904761904,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et a duré jusqu'à 1100 environ.",
+            "norm": "sa réputation en tant qu épicentre du luxe a débuté aux environs de l an 400 et a duré jusqu à 1100 environ",
+            "wer": 0.045454545454545456,
+            "cer": 0.011904761904761904,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Sa réputation en tant qu'épicentre du luxe a débuté aux environs de l'an 400 et a duré jusqu'à 1100 environ.",
+            "norm": "sa réputation en tant qu épicentre du luxe a débuté aux environs de l an 400 et a duré jusqu à 1100 environ",
+            "wer": 0.045454545454545456,
+            "cer": 0.011904761904761904,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_11",
+        "lang": "fr",
+        "audio_seconds": 7.8,
+        "ref_words": 24,
+        "ref_chars": 118,
+        "truth": "la plupart des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations balnéaires de luxe",
+        "truth_norm": "la plupart des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations balnéaires de luxe",
+        "parakeet_wall_seconds": 0.09434262500000001,
+        "parakeet_rtfx": 82.67736879273816,
+        "voxtral_streaming_median_ms": 76.08699999400415,
+        "voxtral_streaming_p95_ms": 78.31857519922778,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "La plupart des petites îles sont des nations indépendantes ou associées à la France, et sont connues pour être des stations bannéaires de luxe.",
+            "norm": "la plupart des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations bannéaires de luxe",
+            "wer": 0.041666666666666664,
+            "cer": 0.00847457627118644,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Plus par des petites îles sont des nations indépendantes ou associées à la France et sont connues pour être des stations balnéaires de luxe.",
+            "norm": "plus par des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations balnéaires de luxe",
+            "wer": 0.08333333333333333,
+            "cer": 0.03389830508474576,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 4
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "La plupart des petites îles sont des nations indépendantes ou associées à la France et sont connues pour être des stations bannières de luxe.",
+            "norm": "la plupart des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations bannières de luxe",
+            "wer": 0.041666666666666664,
+            "cer": 0.03389830508474576,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 4
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "La plupart des petites îles sont des nations indépendantes ou associées à la France et sont connues pour être des stations balnéaires de luxe.",
+            "norm": "la plupart des petites îles sont des nations indépendantes ou associées à la france et sont connues pour être des stations balnéaires de luxe",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_12",
+        "lang": "fr",
+        "audio_seconds": 10.08,
+        "ref_words": 24,
+        "ref_chars": 107,
+        "truth": "l'île de hong kong donne son nom au territoire de hong kong et représente le principal centre d'intérêt pour de nombreux touristes",
+        "truth_norm": "l île de hong kong donne son nom au territoire de hong kong et représente le principal centre d intérêt pour de nombreux touristes",
+        "parakeet_wall_seconds": 0.09268445900000001,
+        "parakeet_rtfx": 108.75609685546094,
+        "voxtral_streaming_median_ms": 76.01472950773314,
+        "voxtral_streaming_p95_ms": 76.76628125045681,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "L'île de Hong Kong donne son nom au territoire de Hong Kong et représente le principal centre d'intérêt pour de nombreux touristes.",
+            "norm": "l île de hong kong donne son nom au territoire de hong kong et représente le principal centre d intérêt pour de nombreux touristes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "L'île de Hong Kong donne son nom au territoire de Hong Kong, et représente le principal centre d'intérêt pour de nombreux touristes.",
+            "norm": "l île de hong kong donne son nom au territoire de hong kong et représente le principal centre d intérêt pour de nombreux touristes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "L'île de Hong Kong donne son nom au territoire de Hong Kong et représente le principal centre d'intérêt pour de nombreux touristes.",
+            "norm": "l île de hong kong donne son nom au territoire de hong kong et représente le principal centre d intérêt pour de nombreux touristes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "L'île de Hong Kong donne son nom au territoire de Hong Kong et représente le principal centre d'intérêt pour de nombreux touristes.",
+            "norm": "l île de hong kong donne son nom au territoire de hong kong et représente le principal centre d intérêt pour de nombreux touristes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_13",
+        "lang": "fr",
+        "audio_seconds": 8.28,
+        "ref_words": 27,
+        "ref_chars": 108,
+        "truth": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l'argent et l'or",
+        "truth_norm": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l argent et l or",
+        "parakeet_wall_seconds": 0.09531987500000001,
+        "parakeet_rtfx": 86.86540975845801,
+        "voxtral_streaming_median_ms": 76.06445800047368,
+        "voxtral_streaming_p95_ms": 77.86523309041513,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Des éléments comme le calcium et le potassium sont considérés comme des métaux. Bien sûr, il y a aussi des métaux comme l'argent et l'or.",
+            "norm": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l argent et l or",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Des éléments comme le calcium et le potassium sont considérés comme des métaux. Bien sûr, il y a aussi des métaux comme l'argent et l'or.",
+            "norm": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l argent et l or",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Des éléments comme le calcium et le potassium sont considérés comme des métaux. Bien sûr, il y a aussi des métaux comme l'argent et l'or.",
+            "norm": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l argent et l or",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Des éléments comme le calcium et le potassium sont considérés comme des métaux. Bien sûr, il y a aussi des métaux comme l'argent et l'or.",
+            "norm": "des éléments comme le calcium et le potassium sont considérés comme des métaux bien sûr il y a aussi des métaux comme l argent et l or",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_14",
+        "lang": "fr",
+        "audio_seconds": 5.04,
+        "ref_words": 16,
+        "ref_chars": 78,
+        "truth": "le chocolat chaud est conforme aux normes belges les jus de fruits sont chers mais excellents",
+        "truth_norm": "le chocolat chaud est conforme aux normes belges les jus de fruits sont chers mais excellents",
+        "parakeet_wall_seconds": 0.080277417,
+        "parakeet_rtfx": 62.782289071408464,
+        "voxtral_streaming_median_ms": 76.12704200437292,
+        "voxtral_streaming_p95_ms": 960.1721499988302,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Le chocolat chaud est conforme aux normes belges : les jus de fruits sont chers mais excellents.",
+            "norm": "le chocolat chaud est conforme aux normes belges les jus de fruits sont chers mais excellents",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Le chocolat chaud est conforme aux normes belges, les jus de fruits sont chers mais excellents.",
+            "norm": "le chocolat chaud est conforme aux normes belges les jus de fruits sont chers mais excellents",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Chocolaté conforme aux normes belges. Les jus de fruits sont chers mais excellents.",
+            "norm": "chocolaté conforme aux normes belges les jus de fruits sont chers mais excellents",
+            "wer": 0.25,
+            "cer": 0.1282051282051282,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 10
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "L'échocolat chaud est conforme aux normes belges. Les jus de fruits sont chers mais excellents.",
+            "norm": "l échocolat chaud est conforme aux normes belges les jus de fruits sont chers mais excellents",
+            "wer": 0.125,
+            "cer": 0.01282051282051282,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 1
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_15",
+        "lang": "fr",
+        "audio_seconds": 7.2,
+        "ref_words": 14,
+        "ref_chars": 80,
+        "truth": "martelly a intronisé hier un nouveau conseil électoral provisoire cep composé de neuf membres",
+        "truth_norm": "martelly a intronisé hier un nouveau conseil électoral provisoire cep composé de neuf membres",
+        "parakeet_wall_seconds": 0.08561875000000001,
+        "parakeet_rtfx": 84.09372946930432,
+        "voxtral_streaming_median_ms": 75.91331201547291,
+        "voxtral_streaming_p95_ms": 76.52630653174128,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Martelli a intronisé hier un nouveau conseil électoral provisoire, CEP, composé de neuf membres.",
+            "norm": "martelli a intronisé hier un nouveau conseil électoral provisoire cep composé de neuf membres",
+            "wer": 0.07142857142857142,
+            "cer": 0.0125,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Marténier a intronisé hier un nouveau conseil électoral provisoire, CEP, composé de 9 membres.",
+            "norm": "marténier a intronisé hier un nouveau conseil électoral provisoire cep composé de 9 membres",
+            "wer": 0.14285714285714285,
+            "cer": 0.1125,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 9
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Martigny a intronisé hier un nouveau conseil électoral provisoire, CEP composé de 9 membres.",
+            "norm": "martigny a intronisé hier un nouveau conseil électoral provisoire cep composé de 9 membres",
+            "wer": 0.14285714285714285,
+            "cer": 0.0875,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 7
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Marténier a intronisé hier un nouveau conseil électoral provisoire, CEP, composé de 9 membres.",
+            "norm": "marténier a intronisé hier un nouveau conseil électoral provisoire cep composé de 9 membres",
+            "wer": 0.14285714285714285,
+            "cer": 0.1125,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 9
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_16",
+        "lang": "fr",
+        "audio_seconds": 10.08,
+        "ref_words": 33,
+        "ref_chars": 155,
+        "truth": "bien que goma soit raisonnablement sûre toute visite à l'extérieur de goma doit faire l'objet de recherches pour comprendre l'état des combats qui persistent dans la province du nord-kivu",
+        "truth_norm": "bien que goma soit raisonnablement sûre toute visite à l extérieur de goma doit faire l objet de recherches pour comprendre l état des combats qui persistent dans la province du nord kivu",
+        "parakeet_wall_seconds": 0.10952929200000001,
+        "parakeet_rtfx": 92.0301758181729,
+        "voxtral_streaming_median_ms": 76.12920850806404,
+        "voxtral_streaming_p95_ms": 77.35453174245777,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Bien que Goma soit raisonnement sûr, toute visite à l'extérieur de Goma doit faire l'objet de recherches pour comprendre l'état des combats qui persistent dans la province du nord Kivu.",
+            "norm": "bien que goma soit raisonnement sûr toute visite à l extérieur de goma doit faire l objet de recherches pour comprendre l état des combats qui persistent dans la province du nord kivu",
+            "wer": 0.06060606060606061,
+            "cer": 0.025806451612903226,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 4
+          },
+          "voxtral_ane_streaming": {
+            "text": "L'inclure Goma soit raisonnablement sûre, toute visite à l'extérieur de Goma doit faire l'objet de recherches pour comprendre l'état des combats qui persistent dans la province du Nord Kivu.",
+            "norm": "l inclure goma soit raisonnablement sûre toute visite à l extérieur de goma doit faire l objet de recherches pour comprendre l état des combats qui persistent dans la province du nord kivu",
+            "wer": 0.06060606060606061,
+            "cer": 0.03225806451612903,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 5
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Nakul Goma soit raisonnablement sûr, toute visite à l'extérieur de Goma doit faire l'objet de recherches pour comprendre l'état des combats qui persistent dans la province du Nord Kivu.",
+            "norm": "nakul goma soit raisonnablement sûr toute visite à l extérieur de goma doit faire l objet de recherches pour comprendre l état des combats qui persistent dans la province du nord kivu",
+            "wer": 0.09090909090909091,
+            "cer": 0.04516129032258064,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 7
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "L'incul gomma soit sûr, toute visite à l'extérieur de gomma doit faire l'objet de recherches pour comprendre l'état des combats qui persistent dans la province du Nord Kivu.",
+            "norm": "l incul gomma soit sûr toute visite à l extérieur de gomma doit faire l objet de recherches pour comprendre l état des combats qui persistent dans la province du nord kivu",
+            "wer": 0.18181818181818182,
+            "cer": 0.14193548387096774,
+            "exact": false,
+            "empty": false,
+            "word_edits": 6,
+            "char_edits": 22
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_17",
+        "lang": "fr",
+        "audio_seconds": 8.16,
+        "ref_words": 20,
+        "ref_chars": 94,
+        "truth": "en 1976 trente pour cent du machu picchu avait été restauré et cette restauration se poursuit jusqu'à aujourd'hui",
+        "truth_norm": "en 1976 trente pour cent du machu picchu avait été restauré et cette restauration se poursuit jusqu à aujourd hui",
+        "parakeet_wall_seconds": 0.08823541700000001,
+        "parakeet_rtfx": 92.47987120636603,
+        "voxtral_streaming_median_ms": 76.0217289935099,
+        "voxtral_streaming_p95_ms": 76.91679374984233,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "En 1976, 30 % du Machu Picchu avait été restauré et cette restauration se poursuit jusqu'à aujourd'hui.",
+            "norm": "en 1976 30 du machu picchu avait été restauré et cette restauration se poursuit jusqu à aujourd hui",
+            "wer": 0.15,
+            "cer": 0.14893617021276595,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 14
+          },
+          "voxtral_ane_streaming": {
+            "text": "En 1976, 30% du Machu Picchu avait été restauré et cette restauration se poursuit jusqu'à aujourd'hui.",
+            "norm": "en 1976 30 du machu picchu avait été restauré et cette restauration se poursuit jusqu à aujourd hui",
+            "wer": 0.15,
+            "cer": 0.14893617021276595,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 14
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "En 1976, 30% du Machu Picchu avait été restauré et cette restauration se poursuit jusqu'à aujourd'hui.",
+            "norm": "en 1976 30 du machu picchu avait été restauré et cette restauration se poursuit jusqu à aujourd hui",
+            "wer": 0.15,
+            "cer": 0.14893617021276595,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 14
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "En 1976, 30% du Machu Picchu avait été restauré et cette restauration se poursuit jusqu'à aujourd'hui.",
+            "norm": "en 1976 30 du machu picchu avait été restauré et cette restauration se poursuit jusqu à aujourd hui",
+            "wer": 0.15,
+            "cer": 0.14893617021276595,
+            "exact": false,
+            "empty": false,
+            "word_edits": 3,
+            "char_edits": 14
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_18",
+        "lang": "fr",
+        "audio_seconds": 6.66,
+        "ref_words": 17,
+        "ref_chars": 76,
+        "truth": "les porcs sont porteurs de la maladie qui est ensuite transmise à l'homme par les moustiques",
+        "truth_norm": "les porcs sont porteurs de la maladie qui est ensuite transmise à l homme par les moustiques",
+        "parakeet_wall_seconds": 0.078387709,
+        "parakeet_rtfx": 84.96229938293004,
+        "voxtral_streaming_median_ms": 76.19060399883892,
+        "voxtral_streaming_p95_ms": 935.3087249037314,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Les pores sont porteurs de la maladie, qui est ensuite transmise à l'homme par les moustiques.",
+            "norm": "les pores sont porteurs de la maladie qui est ensuite transmise à l homme par les moustiques",
+            "wer": 0.058823529411764705,
+            "cer": 0.013157894736842105,
+            "exact": false,
+            "empty": false,
+            "word_edits": 1,
+            "char_edits": 1
+          },
+          "voxtral_ane_streaming": {
+            "text": "Son porteur de la maladie, qui est ensuite transmis à l'homme par les moustiques.",
+            "norm": "son porteur de la maladie qui est ensuite transmis à l homme par les moustiques",
+            "wer": 0.29411764705882354,
+            "cer": 0.14473684210526316,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 11
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Son porteur de la maladie, qui est ensuite transmise à l'homme par des moustiques.",
+            "norm": "son porteur de la maladie qui est ensuite transmise à l homme par des moustiques",
+            "wer": 0.29411764705882354,
+            "cer": 0.14473684210526316,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 11
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Son porteur de la maladie, qui est ensuite transmise à l'homme par les moustiques.",
+            "norm": "son porteur de la maladie qui est ensuite transmise à l homme par les moustiques",
+            "wer": 0.23529411764705882,
+            "cer": 0.13157894736842105,
+            "exact": false,
+            "empty": false,
+            "word_edits": 4,
+            "char_edits": 10
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_19",
+        "lang": "fr",
+        "audio_seconds": 5.94,
+        "ref_words": 22,
+        "ref_chars": 88,
+        "truth": "aux femmes il est recommandé à toute femme qui voyage de dire qu'elle est mariée quel que soit son état civil",
+        "truth_norm": "aux femmes il est recommandé à toute femme qui voyage de dire qu elle est mariée quel que soit son état civil",
+        "parakeet_wall_seconds": 0.08573275000000001,
+        "parakeet_rtfx": 69.28507484012819,
+        "voxtral_streaming_median_ms": 76.04495799751021,
+        "voxtral_streaming_p95_ms": 604.2021745932271,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Aux femmes, il recommandait à toute femme qui voyage de dire qu'elle est mariée, quel que soit son état civil.",
+            "norm": "aux femmes il recommandait à toute femme qui voyage de dire qu elle est mariée quel que soit son état civil",
+            "wer": 0.09090909090909091,
+            "cer": 0.06818181818181818,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 6
+          },
+          "voxtral_ane_streaming": {
+            "text": "Enfin, il est encore en main à toute femme qui voyage de dire qu'elle est mariée, quel que soit son état civil.",
+            "norm": "enfin il est encore en main à toute femme qui voyage de dire qu elle est mariée quel que soit son état civil",
+            "wer": 0.22727272727272727,
+            "cer": 0.19318181818181818,
+            "exact": false,
+            "empty": false,
+            "word_edits": 5,
+            "char_edits": 17
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Il est recommandé à toute femme qui voyage de dire qu'elle est mariée, quel que soit son état civil.",
+            "norm": "il est recommandé à toute femme qui voyage de dire qu elle est mariée quel que soit son état civil",
+            "wer": 0.09090909090909091,
+            "cer": 0.10227272727272728,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 9
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Ouf, il est recommandé à toute femme qui voyage de dire qu'elle est mariée, quel que soit son état civil.",
+            "norm": "ouf il est recommandé à toute femme qui voyage de dire qu elle est mariée quel que soit son état civil",
+            "wer": 0.09090909090909091,
+            "cer": 0.07954545454545454,
+            "exact": false,
+            "empty": false,
+            "word_edits": 2,
+            "char_edits": 7
+          }
+        }
+      },
+      {
+        "clip": "gen_fr_20",
+        "lang": "fr",
+        "audio_seconds": 8.64,
+        "ref_words": 18,
+        "ref_chars": 66,
+        "truth": "un curry est un plat à base d'herbes et d'épices accompagné de viande ou de légumes",
+        "truth_norm": "un curry est un plat à base d herbes et d épices accompagné de viande ou de légumes",
+        "parakeet_wall_seconds": 0.08011562500000001,
+        "parakeet_rtfx": 107.84413152865,
+        "voxtral_streaming_median_ms": 76.15758350584656,
+        "voxtral_streaming_p95_ms": 771.2891892544574,
+        "systems": {
+          "parakeet_tdt_v3_ane": {
+            "text": "Un curry est un plat à base d'herbes et d'épices accompagné de viande ou de légumes.",
+            "norm": "un curry est un plat à base d herbes et d épices accompagné de viande ou de légumes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_streaming": {
+            "text": "Un curry est un plat à base d'herbes et d'épices, accompagné de viande ou de légumes.",
+            "norm": "un curry est un plat à base d herbes et d épices accompagné de viande ou de légumes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_ane_offline_pal4": {
+            "text": "Un curry est un plat à base d'herbes et d'épices, accompagné de viande ou de légumes.",
+            "norm": "un curry est un plat à base d herbes et d épices accompagné de viande ou de légumes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          },
+          "voxtral_hf_mps_fp16": {
+            "text": "Un curry est un plat à base d'herbes et d'épices, accompagné de viande ou de légumes.",
+            "norm": "un curry est un plat à base d herbes et d épices accompagné de viande ou de légumes",
+            "wer": 0.0,
+            "cer": 0.0,
+            "exact": true,
+            "empty": false,
+            "word_edits": 0,
+            "char_edits": 0
+          }
+        }
+      }
+    ]
+  }
+}

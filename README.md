@@ -4,7 +4,10 @@
 
 Speak into your microphone in any of Voxtral's **13 supported languages** (even switching mid-sentence) and watch words stream live on-device with **no cloud, no GPU load, and ≈2 W of system power**.
 
-**[Pre-built Models (Hugging Face)](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Streaming Deep Dive](docs/current/STREAMING.md)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model Card](docs/current/MODEL-CARD.md)**
+**[Pre-built Models (Hugging Face)](https://huggingface.co/wittgensteinien/Voxtral-Mini-4B-Realtime-2602-ANE-pal4)** · **[Post-Mortem & Parakeet Benchmark](docs/current/POST-MORTEM.md)** · **[Streaming Deep Dive](docs/current/STREAMING.md)** · **[Benchmarks](benchmarks/release/gpu-vs-ane-v5/summary.md)** · **[Model Card](docs/current/MODEL-CARD.md)**
+
+> [!NOTE]
+> **Project status (`v0.2.0` — research reference & post-mortem):** Before building a Mac dictation app or local STT server on top of `voxtral-ane`, we ran an honest head-to-head benchmark against **Parakeet TDT 0.6B v3 on ANE (FluidAudio / CoreML)**. For most local Mac speech-to-text use cases (batch transcription, dictation, European languages), Parakeet wins decisively (**43×–63× faster offline**, **7× smaller**, **5.96% vs 12.16% corpus WER** on 40 FLEURS FR+EN clips). Read the **[Post-Mortem](docs/current/POST-MORTEM.md)** and **[full Parakeet vs Voxtral benchmark](benchmarks/release/parakeet-vs-voxtral/summary.md)** for the complete data, where Voxtral still has an edge (true `480 ms` causal streaming, non-EU languages, LLM prior/ITN), and the Apple Core AI / ANE lessons learned.
 
 ---
 
@@ -159,6 +162,7 @@ Want the full technical breakdown, ablation tables, or export scripts to build t
 
 ## Documentation & tests
 
+- [Post-Mortem & Parakeet TDT v3 comparison](docs/current/POST-MORTEM.md) ([full benchmark data](benchmarks/release/parakeet-vs-voxtral/summary.md))
 - [Streaming guide & validation](docs/current/STREAMING.md)
 - [Model card & Hugging Face bundle details](docs/current/MODEL-CARD.md)
 - [Architecture & runtime invariants](docs/current/ARCHITECTURE.md)

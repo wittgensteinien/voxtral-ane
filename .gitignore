@@ -4,6 +4,7 @@ env/
 venv/
 *.egg-info/
 build/
+.build/
 dist/
 
 # Model weights, assets, and local external checkouts
